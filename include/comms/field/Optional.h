@@ -14,9 +14,9 @@
 
 #include "comms/Assert.h"
 #include "comms/ErrorStatus.h"
-#include "comms/field/basic/Optional.h"
+#include "comms/field/basic/BasicOptional.h"
 #include "comms/field/details/AdaptBasicField.h"
-#include "comms/field/details/OptionsParser.h"
+#include "comms/field/details/FieldOptionsParser.h"
 #include "comms/field/OptionalMode.h"
 
 #include <cstddef>
@@ -45,13 +45,15 @@ namespace field
 ///     @li @ref comms::option::def::HasName
 ///     @li @ref comms::option::def::MissingOnInvalid
 ///     @li @ref comms::option::def::MissingOnReadFail
+///     @li @ref comms::option::def::ReadAlign
 ///     @li @ref comms::option::def::VersionStorage
+///     @li @ref comms::option::def::WritePadAlign
 /// @extends comms::Field
 /// @headerfile comms/field/Optional.h
 template <typename TField, typename... TOptions>
-class Optional : public details::AdaptBasicFieldT<basic::Optional<TField>, TOptions...>
+class Optional : public details::AdaptBasicFieldT<basic::BasicOptional<TField>, TOptions...>
 {
-    using BaseImpl = details::AdaptBasicFieldT<basic::Optional<TField>, TOptions...>;
+    using BaseImpl = details::AdaptBasicFieldT<basic::BasicOptional<TField>, TOptions...>;
 public:
     /// @brief Endian used for serialisation.
     using Endian = typename BaseImpl::Endian;
@@ -60,7 +62,7 @@ public:
     using VersionType = typename BaseImpl::VersionType;
 
     /// @brief All the options provided to this class bundled into struct.
-    using ParsedOptions = details::OptionsParser<TOptions...>;
+    using ParsedOptions = details::FieldOptionsParser<TOptions...>;
 
     /// @brief Tag indicating type of the field
     using CommsTag = typename BaseImpl::CommsTag;
@@ -153,6 +155,20 @@ public:
     static constexpr bool hasName()
     {
         return ParsedOptions::HasName;
+    }
+
+    /// @brief Compile time inquiry of whether @ref comms::option::def::ReadAlign option
+    ///     has been used.
+    static constexpr bool hasReadAlign()
+    {
+        return ParsedOptions::HasReadAlign;
+    }
+
+    /// @brief Compile time inquiry of whether @ref comms::option::def::WritePadAlign option
+    ///     has been used.
+    static constexpr bool hasWritePadAlign()
+    {
+        return ParsedOptions::HasWritePadAlign;
     }
 
     /// @brief Check whether mode is equivalent to Mode::Tentative

@@ -13,8 +13,9 @@
 #pragma once
 
 #include "comms/ErrorStatus.h"
-#include "comms/field/basic/Bundle.h"
+#include "comms/field/basic/BasicBundle.h"
 #include "comms/field/details/AdaptBasicField.h"
+#include "comms/field/details/FieldOptionsParser.h"
 #include "comms/options.h"
 #include "comms/util/Tuple.h"
 
@@ -50,29 +51,31 @@ namespace field
 ///     @li @ref comms::option::def::HasCustomRefresh
 ///     @li @ref comms::option::def::HasName
 ///     @li @ref comms::option::def::HasVersionDependentMembers
+///     @li @ref comms::option::def::ReadAlign
 ///     @li @ref comms::option::def::RemLengthMemberField
 ///     @li @ref comms::option::def::VersionStorage
+///     @li @ref comms::option::def::WritePadAlign
 /// @extends comms::Field
 /// @headerfile comms/field/Bundle.h
-/// @see @ref COMMS_FIELD_MEMBERS_NAMES()
-/// @see @ref COMMS_FIELD_MEMBERS_ACCESS()
-/// @see @ref COMMS_FIELD_MEMBERS_ACCESS_NOTEMPLATE()
-/// @see @ref COMMS_FIELD_ALIAS()
+/// @see #COMMS_FIELD_MEMBERS_NAMES()
+/// @see #COMMS_FIELD_MEMBERS_ACCESS()
+/// @see #COMMS_FIELD_MEMBERS_ACCESS_NOTEMPLATE()
+/// @see #COMMS_FIELD_ALIAS()
 template <typename TFieldBase, typename TMembers, typename... TOptions>
 class Bundle : public
     details::AdaptBasicFieldT<
-        basic::Bundle<
+        basic::BasicBundle<
             TFieldBase,
-            details::OptionsParser<TOptions...>::ForcedMembersVersionDependency,
+            details::FieldOptionsParser<TOptions...>::ForcedMembersVersionDependency,
             TMembers>,
         TOptions...
     >
 {
     using BaseImpl =
         details::AdaptBasicFieldT<
-            basic::Bundle<
+            basic::BasicBundle<
                 TFieldBase,
-                details::OptionsParser<TOptions...>::ForcedMembersVersionDependency,
+                details::FieldOptionsParser<TOptions...>::ForcedMembersVersionDependency,
                 TMembers>,
             TOptions...
         >;
@@ -94,7 +97,7 @@ public:
     using VersionType = typename BaseImpl::VersionType;
 
     /// @brief All the options provided to this class bundled into struct.
-    using ParsedOptions = details::OptionsParser<TOptions...>;
+    using ParsedOptions = details::FieldOptionsParser<TOptions...>;
 
     /// @brief Tag indicating type of the field
     using CommsTag = typename BaseImpl::CommsTag;
@@ -165,6 +168,20 @@ public:
     static constexpr bool hasName()
     {
         return ParsedOptions::HasName;
+    }
+
+    /// @brief Compile time inquiry of whether @ref comms::option::def::ReadAlign option
+    ///     has been used.
+    static constexpr bool hasReadAlign()
+    {
+        return ParsedOptions::HasReadAlign;
+    }
+
+    /// @brief Compile time inquiry of whether @ref comms::option::def::WritePadAlign option
+    ///     has been used.
+    static constexpr bool hasWritePadAlign()
+    {
+        return ParsedOptions::HasWritePadAlign;
     }
 
     /// @brief Get access to the stored tuple of fields.

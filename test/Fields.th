@@ -1362,7 +1362,14 @@ void FieldsTestSuite::test28()
     TS_ASSERT(!field.valid());
     TS_ASSERT_EQUALS(field.value().size(), 10U);
 
+    COMMS_GNU_WARNING_PUSH
+#if COMMS_IS_GCC_13 && defined(NDEBUG)
+    COMMS_GNU_WARNING_DISABLE("-Wstringop-overflow")
+#endif // #if COMMS_IS_GCC_13 && defined(NDEBUG)
+
     field.value().resize(5);
+    COMMS_GNU_WARNING_POP
+
     static const char ExpectedBuf[] = {
         0x0, 0x5, 0x0, 0x1, 0x2, 0x3, 0x4
     };
@@ -2405,6 +2412,10 @@ struct Test50_Field : public comms::field::BitmaskValue<
 {
     COMMS_BITMASK_BITS(first, second, third, fourth, sixth=5, seventh, eighth);
     COMMS_BITMASK_BITS_ACCESS_NOTEMPLATE(first, second, third, fourth, sixth, seventh, eighth);
+
+    static constexpr ValueType FirstMask = bitAsMask(BitIdx_first);
+    static constexpr ValueType SecondMask = bitAsMask(BitIdx_second);
+    static_assert((FirstMask | SecondMask) == 0x3, "Invalid assumption");
 };
 
 template <typename... TExtraOpts>
@@ -2422,7 +2433,12 @@ class Test50_Field2 : public
             TExtraOpts...
         >;
 public:
+    using ValueType = typename Base::ValueType;
+
     COMMS_BITMASK_BITS_SEQ(first, second, third, fourth, fifth, sixth, seventh, eighth);
+
+    COMMS_BITMASK_MASK(M0, first, second);
+    static_assert(BitMask_M0 == 0x3, "Invalid mask");
 };
 
 void FieldsTestSuite::test50()
@@ -2454,10 +2470,24 @@ void FieldsTestSuite::test50()
 
     using Field2 = Test50_Field2<>;
     Field2 field2;
-    static_cast<void>(field2);
 
     static_assert(!Field2::isVersionDependent(),
         "Invalid version dependency assumption");
+
+    field2.setBitValue_first(true);
+    TS_ASSERT(field2.hasAnyBitsSet_M0());
+    TS_ASSERT(!field2.hasAllBitsSet_M0());
+
+    field2.setBitValue_second(true);
+    TS_ASSERT(field2.hasAllBitsSet_M0());
+    TS_ASSERT(!field2.hasAllBitsCleared_M0());
+
+    field2.clearBits_M0();
+    TS_ASSERT(field2.hasAllBitsCleared_M0());
+    TS_ASSERT(!field2.hasAllBitsSet_M0());
+
+    field2.setBits_M0();
+    TS_ASSERT(field2.hasAllBitsSet_M0());
 }
 
 class Field_51 : public comms::field::Bitfield<
@@ -4536,7 +4566,14 @@ void FieldsTestSuite::test87()
     TS_ASSERT(field.valid());
     TS_ASSERT_EQUALS(field.value().size(), 4U);
 
+    COMMS_GNU_WARNING_PUSH
+#if COMMS_IS_GCC_13 && defined(NDEBUG)
+    COMMS_GNU_WARNING_DISABLE("-Wstringop-overflow")
+#endif // #if COMMS_IS_GCC_13 && defined(NDEBUG)
+
     field.value().resize(5);
+    COMMS_GNU_WARNING_POP
+
     static const char ExpectedBuf[] = {
         0x0, 0x5, 0x1, 0x0, 0x1, 0x1, 0x1, 0x2, 0x1, 0x3, 0x1, 0x0
     };
@@ -5789,8 +5826,8 @@ TField FieldsTestSuite::readWriteField(
     auto diff = static_cast<std::size_t>(std::distance(buf, iter));
     TS_ASSERT_EQUALS(field.length(), diff);
 
-    std::unique_ptr<char[]> outDataBuf(new char[diff]);
-    auto writeIter = &outDataBuf[0];
+    std::vector<char> outDataBuf(diff);
+    auto writeIter = outDataBuf.data();
 
     status = field.write(writeIter, diff);
     TS_ASSERT_EQUALS(status, comms::ErrorStatus::Success);
@@ -5799,7 +5836,7 @@ TField FieldsTestSuite::readWriteField(
         std::cout << "Expected buffer: " << std::hex;
         std::copy_n(buf, diff, std::ostream_iterator<unsigned>(std::cout, " "));
         std::cout << "\nActual buffer: ";
-        std::copy_n(&outDataBuf[0], diff, std::ostream_iterator<unsigned>(std::cout, " "));
+        std::copy_n(outDataBuf.data(), diff, std::ostream_iterator<unsigned>(std::cout, " "));
         std::cout << std::dec << std::endl;
     }
     TS_ASSERT(bufAsExpected);
@@ -5817,22 +5854,22 @@ void FieldsTestSuite::writeReadField(
     std::size_t size,
     comms::ErrorStatus expectedStatus)
 {
-    std::unique_ptr<char[]> outDataBuf(new char[size]);
-    auto writeIter = &outDataBuf[0];
+    std::vector<char> outDataBuf(size);
+    auto writeIter = outDataBuf.data();
     auto es = field.write(writeIter, size);
     TS_ASSERT_EQUALS(es, expectedStatus);
-    bool bufAsExpected = std::equal(expectedBuf, expectedBuf + size, static_cast<const char*>(&outDataBuf[0]));
+    bool bufAsExpected = std::equal(expectedBuf, expectedBuf + size, outDataBuf.data());
     if (!bufAsExpected) {
         std::cout << "Expected buffer: " << std::hex;
         std::copy_n(expectedBuf, size, std::ostream_iterator<unsigned>(std::cout, " "));
         std::cout << "\nActual buffer: ";
-        std::copy_n(&outDataBuf[0], size, std::ostream_iterator<unsigned>(std::cout, " "));
+        std::copy_n(outDataBuf.data(), size, std::ostream_iterator<unsigned>(std::cout, " "));
         std::cout << std::dec << std::endl;
     }
     TS_ASSERT(bufAsExpected);
 
     if (es == comms::ErrorStatus::Success) {
-        auto readIter = &outDataBuf[0];
+        auto readIter = outDataBuf.data();
         typename std::decay<decltype(field)>::type newField;
         auto readEs = newField.read(readIter, size);
         TS_ASSERT_EQUALS(readEs, comms::ErrorStatus::Success);

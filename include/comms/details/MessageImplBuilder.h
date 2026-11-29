@@ -63,8 +63,14 @@ class MessageImplBuilder
     using PolymorphicStaticNumIdBase =
         typename ParsedOptions::template BuildMsgIdImpl<StaticNumIdBase>;
 
+    using ReadAlignBase =
+        typename ParsedOptions::template BuildReadAlignImpl<PolymorphicStaticNumIdBase>;
+
+    using WritePadAlignBase =
+        typename ParsedOptions::template BuildWritePadAlignImpl<ReadAlignBase>;
+
     using NameBase =
-        typename ParsedOptions::template BuildNameImpl<PolymorphicStaticNumIdBase>;
+        typename ParsedOptions::template BuildNameImpl<WritePadAlignBase>;
 
 public:
     using Options = ParsedOptions;

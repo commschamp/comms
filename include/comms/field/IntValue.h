@@ -15,8 +15,9 @@
 #include "comms/CompileControl.h"
 #include "comms/ErrorStatus.h"
 #include "comms/details/tag.h"
-#include "comms/field/basic/IntValue.h"
+#include "comms/field/basic/BasicIntValue.h"
 #include "comms/field/details/AdaptBasicField.h"
+#include "comms/field/details/FieldOptionsParser.h"
 #include "comms/options.h"
 #include "comms/util/type_traits.h"
 
@@ -64,6 +65,7 @@ namespace field
 ///     @li @ref comms::option::def::IgnoreInvalid
 ///     @li @ref comms::option::def::InvalidByDefault
 ///     @li @ref comms::option::def::NumValueSerOffset
+///     @li @ref comms::option::def::ReadAlign
 ///     @li @ref comms::option::def::ScalingRatio
 ///     @li @b comms::option::def::Units* - all variants of value units, see
 ///         @ref sec_field_tutorial_int_value_units for details.
@@ -72,12 +74,13 @@ namespace field
 ///     @li @ref comms::option::def::ValidRangesClear
 ///     @li @ref comms::option::def::VarLength
 ///     @li @ref comms::option::def::VersionStorage
+///     @li @ref comms::option::def::WritePadAlign
 /// @extends comms::Field
 /// @headerfile comms/field/IntValue.h
 template <typename TFieldBase, typename T, typename... TOptions>
-class IntValue : public details::AdaptBasicFieldT<basic::IntValue<TFieldBase, T>, TOptions...>
+class IntValue : public details::AdaptBasicFieldT<basic::BasicIntValue<TFieldBase, T>, TOptions...>
 {
-    using BaseImpl = details::AdaptBasicFieldT<basic::IntValue<TFieldBase, T>, TOptions...>;
+    using BaseImpl = details::AdaptBasicFieldT<basic::BasicIntValue<TFieldBase, T>, TOptions...>;
 public:
 
     /// @brief Base class provided in the first template parameter.
@@ -90,7 +93,7 @@ public:
     using VersionType = typename BaseImpl::VersionType;
 
     /// @brief All the options provided to this class bundled into struct.
-    using ParsedOptions = details::OptionsParser<TOptions...>;
+    using ParsedOptions = details::FieldOptionsParser<TOptions...>;
 
     /// @brief Tag indicating type of the field
     using CommsTag = typename BaseImpl::CommsTag;
@@ -203,6 +206,20 @@ public:
     static constexpr bool hasName()
     {
         return ParsedOptions::HasName;
+    }
+
+    /// @brief Compile time inquiry of whether @ref comms::option::def::ReadAlign option
+    ///     has been used.
+    static constexpr bool hasReadAlign()
+    {
+        return ParsedOptions::HasReadAlign;
+    }
+
+    /// @brief Compile time inquiry of whether @ref comms::option::def::WritePadAlign option
+    ///     has been used.
+    static constexpr bool hasWritePadAlign()
+    {
+        return ParsedOptions::HasWritePadAlign;
     }
 
     /// @brief Scales value according to ratio specified in provided

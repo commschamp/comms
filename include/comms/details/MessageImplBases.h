@@ -9,13 +9,17 @@
 
 #pragma once
 
+#include "comms/Assert.h"
 #include "comms/details/tag.h"
 #include "comms/ErrorStatus.h"
-#include "comms/field/basic/CommonFuncs.h"
+#include "comms/field/basic/BasicCommonFuncs.h"
 #include "comms/field/details/FieldOpHelpers.h"
+#include "comms/util/access.h"
 #include "comms/util/Tuple.h"
 
 #include <cstddef>
+#include <cstdint>
+#include <iterator>
 #include <tuple>
 #include <type_traits>
 
@@ -46,12 +50,12 @@ public:
 
     static constexpr bool areFieldsVersionDependent()
     {
-        return comms::field::basic::CommonFuncs::IsAnyFieldVersionDependentBoolType<TAllFields...>::value;
+        return comms::field::basic::BasicCommonFuncs::IsAnyFieldVersionDependentBoolType<TAllFields...>::value;
     }
 
     static constexpr bool doFieldsHaveNonDefaultRefresh()
     {
-        return comms::field::basic::CommonFuncs::AnyFieldHasNonDefaultRefreshBoolType<TAllFields...>::value;
+        return comms::field::basic::BasicCommonFuncs::AnyFieldHasNonDefaultRefreshBoolType<TAllFields...>::value;
     }
 
     template <typename TIter>
@@ -59,7 +63,7 @@ public:
     {
         using Tag =
             typename comms::util::LazyShallowConditional<
-                comms::field::basic::CommonFuncs::AllFieldsHaveReadNoStatusBoolType<TAllFields...>::value
+                comms::field::basic::BasicCommonFuncs::AllFieldsHaveReadNoStatusBoolType<TAllFields...>::value
             >::template Type<
                 NoStatusTag,
                 UseStatusTag
@@ -73,10 +77,9 @@ public:
         TIter& iter,
         std::size_t size) const
     {
-
         using Tag =
             typename comms::util::LazyShallowConditional<
-                comms::field::basic::CommonFuncs::AllFieldsHaveWriteNoStatusBoolType<TAllFields...>::value
+                comms::field::basic::BasicCommonFuncs::AllFieldsHaveWriteNoStatusBoolType<TAllFields...>::value
             >::template Type<
                 NoStatusTag,
                 UseStatusTag
@@ -477,7 +480,7 @@ public:
 
     bool doFieldsVersionUpdate()
     {
-        return comms::field::basic::CommonFuncs::setVersionForMembers(TBase::fields(), TBase::version());
+        return comms::field::basic::BasicCommonFuncs::setVersionForMembers(TBase::fields(), TBase::version());
     }
 
     template <typename TIter>
@@ -884,6 +887,110 @@ protected:
     virtual const char* nameImpl() const override
     {
         return static_cast<const TActual*>(this)->doName();
+    }
+};
+
+// ------------------------------------------------------
+
+template <typename TBase, typename TActual, std::size_t TAlign>
+class MessageImplReadAlignBase : public TBase
+{
+    static constexpr auto Align = TAlign;
+    static_assert((Align & (Align - 1U)) == 0, "Alignment parameter is expected to be power of 2");
+    static const auto AlignMask = Align - 1U;
+
+public:
+    template <typename TIter>
+    comms::ErrorStatus doRead(TIter& iter, std::size_t size)
+    {
+        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterCategory = typename std::iterator_traits<IterType>::iterator_category;
+        static_assert(std::is_base_of<std::random_access_iterator_tag, IterCategory>::value,
+            "Use random access iterators when using comms::option::def::ReadAlign option");
+
+        while (0U < size) {
+            if ((reinterpret_cast<std::uintptr_t>(&(*iter)) & AlignMask) == 0) {
+                return TBase::doRead(iter, size);
+            }
+
+            std::advance(iter, 1);
+            size -= 1U;
+        }
+
+        return ErrorStatus::NotEnoughData;
+    }
+};
+
+// ------------------------------------------------------
+
+template <typename TBase, typename TActual, std::size_t TAlign, bool TWritePadInLength>
+class MessageImplWritePadAlignBase : public TBase
+{
+    static constexpr auto Align = TAlign;
+    static_assert((Align & (Align - 1U)) == 0, "Alignment parameter is expected to be power of 2");
+    static const auto AlignMask = Align - 1U;
+    static const bool WritePadInLength = TWritePadInLength;
+
+public:
+    template <typename TIter>
+    comms::ErrorStatus doWrite(TIter& iter, std::size_t size) const
+    {
+        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterCategory = typename std::iterator_traits<IterType>::iterator_category;
+        static_assert(std::is_base_of<std::random_access_iterator_tag, IterCategory>::value,
+            "Use random access iterators when using comms::option::def::WritePadAlign option");
+
+        auto fromIter = iter;
+        COMMS_ASSERT((!WritePadInLength) || ((reinterpret_cast<std::uintptr_t>(&(*iter)) & AlignMask) == 0));
+        auto es = TBase::doWrite(iter, size);
+        if (es != comms::ErrorStatus::Success) {
+            return es;
+        }
+
+        auto consumed = static_cast<std::size_t>(std::distance(fromIter, iter));
+        COMMS_ASSERT(consumed <= size);
+        while (consumed < size) {
+            if ((reinterpret_cast<std::uintptr_t>(&(*iter)) & AlignMask) == 0) {
+                return es;
+            }
+
+            comms::util::writeBig(std::uint8_t(0), iter);
+            ++consumed;
+        }
+
+        return ErrorStatus::BufferOverflow;
+    }
+
+    std::size_t doLength() const
+    {
+        using Tag =
+            typename comms::util::LazyShallowConditional<
+                WritePadInLength
+            >::template Type<
+                PadInLengthTag,
+                InheritedLengthTag
+            >;
+
+        return doLengthInternal(Tag());
+    }
+
+private:
+    template <typename... TParams>
+    using PadInLengthTag = comms::details::tag::Tag1<>;
+
+    template <typename... TParams>
+    using InheritedLengthTag = comms::details::tag::Tag2<>;
+
+    template <typename... TParams>
+    std::size_t doLengthInternal(PadInLengthTag<TParams...>) const
+    {
+        return static_cast<std::size_t>((TBase::doLength() + AlignMask) & static_cast<std::size_t>(~AlignMask));
+    }
+
+    template <typename... TParams>
+    std::size_t doLengthInternal(InheritedLengthTag<TParams...>) const
+    {
+        return TBase::doLength();
     }
 };
 

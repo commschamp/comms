@@ -15,6 +15,7 @@
 #include "comms/ErrorStatus.h"
 #include "comms/field/OptionalMode.h"
 #include "comms/traits.h"
+#include "comms/util/SysEndian.h"
 #include "comms/util/type_traits.h"
 
 #include <cstddef>
@@ -179,6 +180,10 @@ using BigEndian = Endian<comms::traits::endian::Big>;
 /// @brief Alias option to Endian specifying Little endian.
 /// @headerfile comms/options.h
 using LittleEndian = Endian<comms::traits::endian::Little>;
+
+/// @brief Alias option to Endian specifying "system" endian.
+/// @headerfile comms/options.h
+using SystemEndian = Endian<comms::util::SysEndian>;
 
 /// @brief Option used to specify type of the ID.
 /// @tparam T Type of the message ID.
@@ -1273,6 +1278,22 @@ struct FixedValue {};
 /// @headerfile comms/options.h
 template <std::intmax_t TOffset>
 struct DisplayOffset {};
+
+/// @brief Option used to force adjustment of the read iterator to aligned address @b before performing read operation
+/// @tparam TAlign Alignment, expected to be power of 2.
+template <std::size_t TAlign>
+struct ReadAlign {
+    static_assert((TAlign & (TAlign - 1U)) == 0, "Alignment parameter is expected to be power of 2");
+};
+
+/// @brief Option used to pad the output buffer to force write iterator to an aligned address @b after performing write operation
+/// @tparam TAlign Alignment, expected to be power of 2.
+/// @tparam TWritePadInLength A flag that defines whether the padding is included in the field / message length calculation
+/// @pre When TWritePadInLength is @b true the field / message class using this option is expected to start write on the aligned address.
+template <std::size_t TAlign, bool TWritePadInLength = false>
+struct WritePadAlign {
+    static_assert((TAlign & (TAlign - 1U)) == 0, "Alignment parameter is expected to be power of 2");
+};
 
 } // namespace def
 
