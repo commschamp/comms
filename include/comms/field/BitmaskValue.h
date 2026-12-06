@@ -733,12 +733,6 @@ toFieldBase(const BitmaskValue<TFieldBase, TOptions...>& field)
 ///     @endcode
 /// @note Defined in "comms/field/BitmaskValue.h"
 #define COMMS_BITMASK_BITS_ACCESS(...) \
-    COMMS_AS_BITMASK_FUNC { \
-        return comms::field::toFieldBase(*this); \
-    }\
-    COMMS_AS_BITMASK_CONST_FUNC { \
-        return comms::field::toFieldBase(*this); \
-    } \
     COMMS_DO_BIT_ACC_FUNC(asBitmask(), __VA_ARGS__)
 
 /// @brief Similar to #COMMS_BITMASK_BITS_ACCESS(), but dedicated for

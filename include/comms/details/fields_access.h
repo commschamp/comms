@@ -9,7 +9,6 @@
 
 #pragma once
 
-#include "comms/details/base_detection.h"
 #include "comms/details/gen_enum.h"
 #include "comms/details/macro_common.h"
 
