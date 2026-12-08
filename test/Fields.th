@@ -4166,7 +4166,7 @@ class Test78_Field : public
     >
 {
 public:
-    COMMS_VARIANT_MEMBERS_ACCESS_NOTEMPLATE(mem1, mem2);
+    COMMS_VARIANT_MEMBERS_ACCESS(mem1, mem2);
 };
 
 void FieldsTestSuite::test78()

@@ -62,7 +62,7 @@ template <>
 struct ProcessMsgCastToMsgObjHelper<true, false>
 {
     template <typename T>
-    static auto cast(T& msg) -> decltype(msg)
+    static decltype(auto) cast(T& msg)
     {
         return msg;
     }
@@ -72,7 +72,7 @@ template <>
 struct ProcessMsgCastToMsgObjHelper<false, true>
 {
     template <typename T>
-    static auto cast(T& msg) -> decltype(*msg)
+    static decltype(auto) cast(T& msg)
     {
         return *msg;
     }
@@ -93,8 +93,7 @@ using ProcessMsgCastParamIsMsgPtr =
     >;
 
 template <typename T>
-auto processMsgCastToMsgObj(T& msg) ->
-    decltype(ProcessMsgCastToMsgObjHelper<ProcessMsgCastParamIsMessage<T>::value, ProcessMsgCastParamIsMsgPtr<T>::value>::cast(msg))
+decltype(auto) processMsgCastToMsgObj(T& msg)
 {
     return ProcessMsgCastToMsgObjHelper<ProcessMsgCastParamIsMessage<T>::value, ProcessMsgCastParamIsMsgPtr<T>::value>::cast(msg);
 }

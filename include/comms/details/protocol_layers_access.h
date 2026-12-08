@@ -111,14 +111,11 @@
 #define COMMS_DO_LAYER_CALL(B_, ...) \
     COMMS_EXPAND(COMMS_DO_LAYER_CALL_INTERNAL(COMMS_NUM_ARGS(__VA_ARGS__), B_))
 
-#define COMMS_ACCESS_LAYER_FUNC(c_, n_) FUNC_AUTO_REF_RETURN(COMMS_CONCATENATE(layer_, n_), decltype(COMMS_DO_LAYER_CALL_INTERNAL(c_, COMMS_EXPAND(comms::frame::toFrameLayerBase(*this)))))
-#define COMMS_ACCESS_LAYER_CONST_FUNC(c_, n_) FUNC_AUTO_REF_RETURN_CONST(COMMS_CONCATENATE(layer_, n_), decltype(COMMS_DO_LAYER_CALL_INTERNAL(c_, COMMS_EXPAND(comms::frame::toFrameLayerBase(*this)))))
-
 #define COMMS_ACCESS_LAYER_ACC_FUNC(c_, n_) \
-    COMMS_ACCESS_LAYER_FUNC(c_, n_) {\
+    decltype(auto) COMMS_CONCATENATE(layer_, n_)() {\
         return COMMS_DO_LAYER_CALL_INTERNAL(c_, comms::frame::toFrameLayerBase(*this)); \
     } \
-    COMMS_ACCESS_LAYER_CONST_FUNC(c_, n_) {\
+    decltype(auto) COMMS_CONCATENATE(layer_, n_)() const {\
         return COMMS_DO_LAYER_CALL_INTERNAL(c_, comms::frame::toFrameLayerBase(*this)); \
     }
 

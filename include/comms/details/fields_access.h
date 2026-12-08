@@ -16,10 +16,10 @@
 
 #define COMMS_FIELD_ACC_FUNC(T_, t_, n_) \
     decltype(auto) COMMS_CONCATENATE(field_, n_)() {\
-        return std::get<COMMS_CONCATENATE(FieldIdx_, n_)>(t_); \
+        return std::get<static_cast<std::size_t>(COMMS_CONCATENATE(FieldIdx_, n_))>(t_); \
     } \
     decltype(auto) COMMS_CONCATENATE(field_, n_)() const {\
-        return std::get<COMMS_CONCATENATE(FieldIdx_, n_)>(t_); \
+        return std::get<static_cast<std::size_t>(COMMS_CONCATENATE(FieldIdx_, n_))>(t_); \
     }
 
 #define COMMS_FIELD_ACC_FUNC_1(T_, t_, n_) COMMS_FIELD_ACC_FUNC(T_, t_, n_)

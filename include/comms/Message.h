@@ -573,7 +573,7 @@ using MessageIdType =
 /// @note Defined in "comms/Message.h"
 #define COMMS_MSG_TRANSPORT_FIELDS_ACCESS(...) \
     COMMS_EXPAND(COMMS_DEFINE_TRANSPORT_FIELD_ENUM(__VA_ARGS__)) \
-    COMMS_MSG_TRANSPORT_FIELDS_ACCESS_FUNC { \
+    decltype(auto) transportFields() { \
         auto& msgBase = comms::toMessage(*this); \
         using MsgBase = typename std::decay<decltype(msgBase)>::type; \
         static_assert(MsgBase::hasTransportFields(), \
@@ -583,7 +583,7 @@ using MessageIdType =
             "Invalid number of names for transport fields tuple"); \
         return msgBase.transportFields(); \
     } \
-    COMMS_MSG_TRANSPORT_FIELDS_ACCESS_CONST_FUNC { \
+    decltype(auto) transportFields() const { \
         return comms::toMessage(*this).transportFields(); \
     } \
     COMMS_EXPAND(COMMS_DO_TRANSPORT_FIELD_ACC_FUNC(TransportFields, transportFields(), __VA_ARGS__))

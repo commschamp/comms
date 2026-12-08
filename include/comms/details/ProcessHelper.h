@@ -55,7 +55,6 @@ struct ProcessHelper
                 {
                     std::advance(bufIter, consumed);
                 });
-        static_cast<void>(onExit);
 
         while (consumed < len) {
             auto begIter = comms::readIteratorFor(msg, bufIter + consumed);

@@ -46,7 +46,7 @@ public:
 
     static constexpr std::size_t VersionInExtraTransportFields = std::numeric_limits<std::size_t>::max();
 
-    template <typename TBase = MessageInterfaceEmptyBase>
+    template <typename TBase = comms::details::MessageInterfaceEmptyBase>
     using BuildEndian = TBase;
 
     template <typename TBase>

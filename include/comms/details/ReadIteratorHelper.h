@@ -64,7 +64,7 @@ class ReadIteratorHelper
         >;
 
     template <typename TMsg, typename TIter, typename... TParams>
-    static auto getInternal(TIter&& iter, HasReadIterTag<TParams...>) -> typename TMsg::ReadIterator
+    static decltype(auto) getInternal(TIter&& iter, HasReadIterTag<TParams...>)
     {
         static_assert(std::is_convertible<typename std::decay<decltype(iter)>::type, typename TMsg::ReadIterator>::value,
             "Provided iterator is not convertible to read iterator type used by message interface");
@@ -72,21 +72,20 @@ class ReadIteratorHelper
     }
 
     template <typename TMsg, typename TIter, typename... TParams>
-    static auto getInternal(TIter&& iter, CastTag<TParams...>) -> decltype(std::forward<TIter>(iter))
+    static decltype(auto) getInternal(TIter&& iter, CastTag<TParams...>)
     {
         return std::forward<TIter>(iter);
     }
 
     template <typename TMsg, typename TIter, typename... TParams>
-    static auto getInternal(TIter&& iter, MsgPointerTag<TParams...>) ->
-        decltype(getInternal<typename TMsg::element_type>(std::forward<TIter>(iter), Tag<typename TMsg::element_type>()))
+    static decltype(auto) getInternal(TIter&& iter, MsgPointerTag<TParams...>)
     {
         return getInternal<typename TMsg::element_type>(std::forward<TIter>(iter), Tag<typename TMsg::element_type>());
     }
 
 public:
     template <typename TMsg, typename TIter>
-    static auto get(TIter&& iter) -> decltype(getInternal<TMsg>(std::forward<TIter>(iter), Tag<TMsg>()))
+    static decltype(auto) get(TIter&& iter)
     {
         return getInternal<TMsg>(std::forward<TIter>(iter), Tag<TMsg>());
     }
