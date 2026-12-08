@@ -90,7 +90,7 @@ private:
 };
 
 template <typename TMessage>
-auto dispatchMsgGetMsgId() -> decltype(DispatchMsgIdRetrieveHelper<>::template doGetId<TMessage>())
+decltype(auto) dispatchMsgGetMsgId()
 {
     return DispatchMsgIdRetrieveHelper<>::template doGetId<TMessage>();
 }

@@ -45,17 +45,8 @@
     19,18,17,16,15,14,13,12,11,10,\
     9,8,7,6,5,4,3,2,1,0))
 
-#if COMMS_IS_CPP14
-
 #define FUNC_AUTO_REF_RETURN(name_, ret_) decltype(auto) name_ ()
 #define FUNC_AUTO_REF_RETURN_CONST(name_, ret_) decltype(auto) name_ () const
 #define FUNC_ARGS_AUTO_REF_RETURN(name_, args_, ret_) decltype(auto) name_(args_)
 #define FUNC_ARGS_AUTO_REF_RETURN_CONST(name_, args_, ret_) decltype(auto) name_(args_) const
 
-#else // #if COMMS_IS_CPP14
-#define FUNC_AUTO_REF_RETURN(name_, ret_) auto name_ () -> ret_
-#define FUNC_AUTO_REF_RETURN_CONST(name_, ret_) auto name_ () const -> ret_
-#define FUNC_ARGS_AUTO_REF_RETURN(name_, args_, ret_) auto name_(args_) -> ret_
-#define FUNC_ARGS_AUTO_REF_RETURN_CONST(name_, args_, ret_) auto name_(args_) const -> ret_
-
-#endif // #if COMMS_IS_CPP14

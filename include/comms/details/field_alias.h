@@ -35,8 +35,6 @@
 #define COMMS_DO_ALIAS_ALL_MEM_ACC(prefix_, ...) \
     COMMS_EXPAND(COMMS_ALIAS_ALL_MEM_ACC(COMMS_NUM_ARGS(__VA_ARGS__), prefix_, __VA_ARGS__))
 
-#if COMMS_IS_CPP14
-
 #define COMMS_DO_ALIAS(prefix_, f1_, ...) \
     decltype(auto) COMMS_CONCATENATE(prefix_, f1_) () \
     { \
@@ -48,41 +46,6 @@
     }
 
 #define COMMS_DO_ALIAS_NOTEMPLATE(prefix_, f1_, ...) COMMS_EXPAND(COMMS_DO_ALIAS(prefix_, f1_, __VA_ARGS__))
-
-#else // #if COMMS_IS_CPP14
-
-#ifndef COMMS_DO_ALIAS_RET_TYPE_PREFIX
-#define COMMS_DO_ALIAS_RET_TYPE_PREFIX
-#endif // #ifndef COMMS_DO_ALIAS_RET_TYPE_PREFIX
-
-#if defined(__GNUC__) && !defined(__clang__)
-#if __GNUC__ < 5
-#undef COMMS_DO_ALIAS_RET_TYPE_PREFIX
-#define COMMS_DO_ALIAS_RET_TYPE_PREFIX this->
-#endif // #if __GNUC__ < 5
-#endif // #if defined(__GNUC__) && !defined(__clang__)
-
-#define COMMS_DO_ALIAS(prefix_, f1_, ...) \
-    auto COMMS_CONCATENATE(prefix_, f1_) () -> decltype(COMMS_DO_ALIAS_RET_TYPE_PREFIX COMMS_DO_ALIAS_ALL_MEM_ACC(prefix_, __VA_ARGS__)) \
-    { \
-        return COMMS_DO_ALIAS_ALL_MEM_ACC(prefix_, __VA_ARGS__); \
-    }\
-    auto COMMS_CONCATENATE(prefix_, f1_) () const -> decltype(COMMS_DO_ALIAS_RET_TYPE_PREFIX COMMS_DO_ALIAS_ALL_MEM_ACC(prefix_, __VA_ARGS__)) \
-    { \
-        return COMMS_DO_ALIAS_ALL_MEM_ACC(prefix_, __VA_ARGS__); \
-    }
-
-#define COMMS_DO_ALIAS_NOTEMPLATE(prefix_, f1_, ...) \
-    auto COMMS_CONCATENATE(prefix_, f1_) () -> decltype(COMMS_DO_ALIAS_ALL_MEM_ACC(prefix_, __VA_ARGS__)) \
-    { \
-        return COMMS_DO_ALIAS_ALL_MEM_ACC(prefix_, __VA_ARGS__); \
-    }\
-    auto COMMS_CONCATENATE(prefix_, f1_) () const -> decltype(COMMS_DO_ALIAS_ALL_MEM_ACC(prefix_, __VA_ARGS__)) \
-    { \
-        return COMMS_DO_ALIAS_ALL_MEM_ACC(prefix_, __VA_ARGS__); \
-    }
-
-#endif // #if COMMS_IS_CPP14
 
 // ----------------------------------------------
 

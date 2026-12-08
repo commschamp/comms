@@ -633,27 +633,6 @@
 ///     COMMS_FRAME_LAYERS_ACCESS(payload, id, size, checksum, sync);
 /// };
 /// @endcode
-/// @b NOTE, that @b COMMS library also defines @b COMMS_MUST_DEFINE_BASE in
-/// case the base class definition is needed (going to be used). If the developed
-/// application is going to be multi-platform and compiled with various compilers
-/// (some of which may warn about unused private type) it is possible to use
-/// the defined symbol to add / remove the definition of the @b Base member type.
-/// @code
-/// template <
-///     typename TMessage, // common interface class defined by the application
-///     typename TInputMessages = AllMessages<TMessage>, // Input messages that need to be recognised
-///     typename TAllocationOptions = comms::option::app::EmptyOption // Extra options for MsgIdLayer
-/// >
-/// class Frame : public
-///     MySyncPrefix<TMessage, TInputMessages, TAllocationOptions>
-/// {
-/// #ifdef COMMS_MUST_DEFINE_BASE
-///     using Base = ...
-/// #endif
-/// public:
-///     COMMS_FRAME_LAYERS_ACCESS(payload, id, size, checksum, sync);
-/// };
-/// @endcode
 /// Since **v5.2** the COMMS library defines #COMMS_FRAME_LAYERS_NAMES() and
 /// #COMMS_FRAME_LAYERS_NAMES_OUTER() macros they are similar to
 /// the #COMMS_FRAME_LAYERS_NAMES() and #COMMS_FRAME_LAYERS_NAMES_OUTER()

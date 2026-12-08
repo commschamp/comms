@@ -646,23 +646,6 @@
 /// @endcode
 /// The same goes for COMMS_BITMASK_BITS_ACCESS() macro.
 ///
-/// @b NOTE, that @b COMMS library also defines @b COMMS_MUST_DEFINE_BASE in
-/// case the base class definition is needed (going to be used). If the developed
-/// application is going to be multi-platform and compiled with various compilers
-/// (some of which may warn about unused private type) it is possible to use
-/// the defined symbol to add / remove the definition of the @b Base member type.
-/// @code
-/// template <typename... TExtraOptions>
-/// class MyBitmask : public comms::field::BitmaskValue<...>
-/// {
-/// #ifdef COMMS_MUST_DEFINE_BASE
-///     using Base = ...;
-/// #endif
-/// public:
-///     COMMS_BITMASK_BITS_SEQ(first, second, third, fourth);
-/// }
-/// @endcode
-///
 /// @section sec_field_tutorial_bitfield Bitfield Fields
 /// Many communication protocols try to pack multiple independent values into
 /// a one or several bytes to save traffic on I/O link. For example, to encode

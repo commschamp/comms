@@ -24,10 +24,7 @@ struct HasInterfaceOptions : std::false_type
 };
 
 template <typename T>
-struct HasInterfaceOptions<
-    T,
-    std::void_t<typename T::InterfaceOptions>
-> : std::true_type
+struct HasInterfaceOptions<T, std::void_t<typename T::InterfaceOptions>> : std::true_type
 {
 };
 
@@ -36,48 +33,43 @@ constexpr bool hasInterfaceOptions()
 {
     return HasInterfaceOptions<T>::value;
 }
+// ----------------------------------------------------------
 
-template <class T, class R = void>
-struct EnableIfHasImplOptions { using Type = R; };
-
-template <class T, class Enable = void>
-struct HasImplOptions
+template <typename T, typename = void>
+struct HasImplOptions : std::false_type
 {
-    static const bool Value = false;
 };
 
-template <class T>
-struct HasImplOptions<T, typename EnableIfHasImplOptions<typename T::ImplOptions>::Type>
+template <typename T>
+struct HasImplOptions<T, std::void_t<typename T::ImplOptions>> : std::true_type
 {
-    static const bool Value = true;
 };
 
 template <class T>
 constexpr bool hasImplOptions()
 {
-    return HasImplOptions<T>::Value;
+    return HasImplOptions<T>::value;
 }
 
-template <class T, class R = void>
-struct EnableIfHasElementType { using Type = R; };
+// ----------------------------------------------------------
 
-template <class T, class Enable = void>
-struct HasElementType
+template <typename T, typename = void>
+struct HasElementType : std::false_type
 {
-    static const bool Value = false;
 };
 
-template <class T>
-struct HasElementType<T, typename EnableIfHasElementType<typename T::element_type>::Type>
+template <typename T>
+struct HasElementType<T, std::void_t<typename T::element_type>> : std::true_type
 {
-    static const bool Value = true;
 };
 
 template <class T>
 constexpr bool hasElementType()
 {
-    return HasElementType<T>::Value;
+    return HasElementType<T>::value;
 }
+
+// ----------------------------------------------------------
 
 } // namespace details
 

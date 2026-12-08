@@ -15,17 +15,6 @@
 #include <tuple>
 #include <utility>
 
-#ifdef COMMS_MUST_DEFINE_BASE
-#define COMMS_AS_VARIANT_FUNC Base& asVariant()
-#define COMMS_AS_VARIANT_CONST_FUNC const Base& asVariant() const
-#define COMMS_VARIANT_INIT_FIELD_FUNC(v_, n_) \
-    typename std::tuple_element<COMMS_CONCATENATE(FieldIdx_, n_), typename Base::Members>::type& COMMS_CONCATENATE(initField_, n_)(TArgs&&... args)
-#define COMMS_VARIANT_ACCESS_FIELD_FUNC(v_, n_) \
-    typename std::tuple_element<COMMS_CONCATENATE(FieldIdx_, n_), typename Base::Members>::type& COMMS_CONCATENATE(accessField_, n_)()
-#define COMMS_VARIANT_ACCESS_FIELD_CONST_FUNC(v_, n_) \
-    const typename std::tuple_element<COMMS_CONCATENATE(FieldIdx_, n_), typename Base::Members>::type& COMMS_CONCATENATE(accessField_, n_)() const
-
-#else // #ifdef COMMS_MUST_DEFINE_BASE
 #define COMMS_AS_VARIANT_FUNC FUNC_AUTO_REF_RETURN(asVariant, decltype(comms::field::toFieldBase(*this)))
 #define COMMS_AS_VARIANT_CONST_FUNC FUNC_AUTO_REF_RETURN_CONST(asVariant, decltype(comms::field::toFieldBase(*this)))
 #define COMMS_VARIANT_INIT_FIELD_FUNC(v_, n_) \
@@ -34,7 +23,6 @@
     FUNC_AUTO_REF_RETURN(COMMS_CONCATENATE(accessField_, n_), decltype(v_.template accessField<COMMS_CONCATENATE(FieldIdx_, n_)>()))
 #define COMMS_VARIANT_ACCESS_FIELD_CONST_FUNC(v_, n_) \
     FUNC_AUTO_REF_RETURN_CONST(COMMS_CONCATENATE(accessField_, n_), decltype(v_.template accessField<COMMS_CONCATENATE(FieldIdx_, n_)>()))
-#endif // #ifdef COMMS_MUST_DEFINE_BASE
 
 #define COMMS_VARIANT_MEM_ACC_FUNC(v_, n_) \
     template <typename... TArgs> \

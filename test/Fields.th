@@ -2507,7 +2507,7 @@ class Field_51 : public comms::field::Bitfield<
     >
 {
 public:
-    COMMS_FIELD_MEMBERS_ACCESS_NOTEMPLATE(name1, name2)
+    COMMS_FIELD_MEMBERS_ACCESS(name1, name2)
 };
 
 void FieldsTestSuite::test51()
@@ -3768,7 +3768,7 @@ struct Test71_Field : public
         comms::option::HasCustomRefresh
     >
 {
-    COMMS_FIELD_MEMBERS_ACCESS_NOTEMPLATE(mask, val);
+    COMMS_FIELD_MEMBERS_ACCESS(mask, val);
 
     template <typename TIter>
     comms::ErrorStatus read(TIter& iter, std::size_t len)

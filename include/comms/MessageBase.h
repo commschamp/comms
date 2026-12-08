@@ -941,14 +941,14 @@ constexpr bool isMessageBase()
 /// @note Defined in "comms/MessageBase.h"
 #define COMMS_MSG_FIELDS_ACCESS(...) \
     COMMS_EXPAND(COMMS_DEFINE_FIELD_ENUM(__VA_ARGS__)) \
-    COMMS_MSG_FIELDS_ACCESS_FUNC { \
+    decltype(auto) fields() { \
         auto& val = comms::toMessageBase(*this).fields(); \
         using AllFieldsTuple = typename std::decay<decltype(val)>::type; \
         static_assert(std::tuple_size<AllFieldsTuple>::value == FieldIdx_numOfValues, \
             "Invalid number of names for fields tuple"); \
         return val; \
     } \
-    COMMS_MSG_FIELDS_ACCESS_CONST_FUNC { \
+    decltype(auto) fields() const { \
         auto& val = comms::toMessageBase(*this).fields(); \
         using AllFieldsTuple =  typename std::decay<decltype(val)>::type; \
         static_assert(std::tuple_size<AllFieldsTuple>::value == FieldIdx_numOfValues, \

@@ -94,7 +94,6 @@ namespace field
 /// @headerfile comms/field/Bitfield.h
 /// @see #COMMS_FIELD_MEMBERS_NAMES()
 /// @see #COMMS_FIELD_MEMBERS_ACCESS()
-/// @see #COMMS_FIELD_MEMBERS_ACCESS_NOTEMPLATE()
 /// @see #COMMS_FIELD_ALIAS()
 template <typename TFieldBase, typename TMembers, typename... TOptions>
 class Bitfield : public
