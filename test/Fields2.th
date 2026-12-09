@@ -1332,6 +1332,7 @@ void FieldsTestSuite2::test16()
     writeField(field, &OutBuf[0], OutBufSize);
 }
 
+template <typename...>
 class Test17_LengthField : public
     comms::field::Bundle<
         FieldsTestSuite2::BeFieldBase,
@@ -1374,7 +1375,7 @@ public:
     template <typename U>
     void setValue(U&& val)
     {
-        if ((val != 0U) && (val <= std::numeric_limits<Field_first::ValueType>::max())) {
+        if ((val != 0U) && (val <= std::numeric_limits<typename Field_first::ValueType>::max())) {
             comms::cast_assign(field_first().value()) = val;
             field_second().setMissing();
             return;
@@ -1387,7 +1388,7 @@ public:
 
     static constexpr std::size_t maxValue()
     {
-        return std::numeric_limits<Field_second::Field::ValueType>::max();
+        return std::numeric_limits<typename Field_second::Field::ValueType>::max();
     }
 
     template <typename TIter>
@@ -1423,7 +1424,7 @@ class Test17_BundleField : public
     comms::field::Bundle<
         FieldsTestSuite2::BeFieldBase,
         std::tuple<
-            Test17_LengthField,
+            Test17_LengthField<>,
             comms::field::String<FieldsTestSuite2::BeFieldBase>
         >,
         comms::option::RemLengthMemberField<0>
@@ -1433,7 +1434,7 @@ class Test17_BundleField : public
         comms::field::Bundle<
             FieldsTestSuite2::BeFieldBase,
             std::tuple<
-                Test17_LengthField,
+                Test17_LengthField<>,
                 comms::field::String<FieldsTestSuite2::BeFieldBase>
             >,
             comms::option::RemLengthMemberField<0>
@@ -1491,7 +1492,7 @@ void FieldsTestSuite2::test17()
 
 void FieldsTestSuite2::test18()
 {
-    using LengthField = Test17_LengthField;
+    using LengthField = Test17_LengthField<>;
     using Field =
         comms::field::String<
             BeFieldBase,
@@ -1545,7 +1546,7 @@ void FieldsTestSuite2::test18()
 
 void FieldsTestSuite2::test19()
 {
-    using LengthField = Test17_LengthField;
+    using LengthField = Test17_LengthField<>;
     using Field =
         comms::field::String<
             BeFieldBase,
@@ -1599,7 +1600,7 @@ void FieldsTestSuite2::test19()
 
 void FieldsTestSuite2::test20()
 {
-    using LengthField = Test17_LengthField;
+    using LengthField = Test17_LengthField<>;
     using Field =
         comms::field::ArrayList<
             BeFieldBase,
