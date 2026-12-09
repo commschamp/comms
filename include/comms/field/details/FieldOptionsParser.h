@@ -638,12 +638,6 @@ class FieldOptionsParser<
 {
     using BaseImpl = FieldOptionsParser<TOptions...>;
 public:
-#ifdef COMMS_COMPILER_GCC47
-    static_assert(!BaseImpl::HasMultiRangeValidation,
-        "Sorry gcc-4.7 fails to compile valid C++11 code that allows multiple usage"
-        "of comms::option::def::ValidNumValueRange options. Either use it only once or"
-        "upgrade your compiler.");
-#endif
     using MultiRangeValidationRanges = MultiRangeAssemblerT<BaseImpl, std::intmax_t, TMinValue, TMaxValue>;
     static constexpr bool HasMultiRangeValidation = true;
 
@@ -673,12 +667,6 @@ class FieldOptionsParser<
 {
     using BaseImpl = FieldOptionsParser<TOptions...>;
 public:
-#ifdef COMMS_COMPILER_GCC47
-    static_assert(!BaseImpl::HasMultiRangeValidation,
-        "Sorry gcc-4.7 fails to compile valid C++11 code that allows multiple usage"
-        "of comms::option::def::ValidNumValueRange options. Either use it only once or"
-        "upgrade your compiler.");
-#endif
     using MultiRangeValidationRanges = MultiRangeAssemblerT<BaseImpl, std::uintmax_t, TMinValue, TMaxValue>;
     static constexpr bool HasMultiRangeValidation = true;
 
