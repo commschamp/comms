@@ -101,11 +101,14 @@
 #define COMMS_IS_MSVC_2017_OR_BELOW (COMMS_IS_MSVC && (_MSC_VER < 1920))
 #define COMMS_IS_MSVC_2015_OR_BELOW (COMMS_IS_MSVC && (_MSC_VER < 1910))
 
+#if !defined(COMMS_COMPILER_GCC47) && COMMS_IS_GCC_47_OR_BELOW
+#define COMMS_COMPILER_GCC47
+#endif
+
+#define COMMS_IS_CPP14 (__cplusplus >= 201402L)
 #define COMMS_IS_CPP17 (__cplusplus >= 201703L)
 #define COMMS_IS_CPP20 (__cplusplus >= 202002L)
 #define COMMS_IS_CPP23 (__cplusplus >= 202302L)
-
-static_assert(COMMS_IS_CPP17, "Minimal supported C++ standard is C++17");
 
 #if COMMS_IS_MSVC_2025_OR_BELOW
 #undef COMMS_IS_CPP23
