@@ -809,9 +809,8 @@ protected:
     /// @param[in] len Length of the input buffer
     /// @note May be non-static in the extending class
     template <typename TMsg, typename TIter>
-    static comms::ErrorStatus doReadField(const TMsg* msgPtr, Field& field, TIter& iter, std::size_t len)
+    static comms::ErrorStatus doReadField([[maybe_unused]] const TMsg* msgPtr, Field& field, TIter& iter, std::size_t len)
     {
-        static_cast<void>(msgPtr);
         return field.read(iter, len);
     }
 
@@ -824,9 +823,8 @@ protected:
     /// @param[in] len Length of the output buffer
     /// @note May be non-static in the extending class, but needs to be const.
     template <typename TMsg, typename TIter>
-    static comms::ErrorStatus doWriteField(const TMsg* msgPtr, const Field& field, TIter& iter, std::size_t len)
+    static comms::ErrorStatus doWriteField([[maybe_unused]] const TMsg* msgPtr, const Field& field, TIter& iter, std::size_t len)
     {
-        static_cast<void>(msgPtr);
         return field.write(iter, len);
     }
 
@@ -1363,15 +1361,12 @@ private:
         msg.reset();
     }
 
-    static void updateMissingSizeInternal(std::size_t size)
+    static void updateMissingSizeInternal([[maybe_unused]] std::size_t size)
     {
-        static_cast<void>(size);
     }
 
-    static void updateMissingSizeInternal(const Field& field, std::size_t size)
+    static void updateMissingSizeInternal([[maybe_unused]] const Field& field, [[maybe_unused]] std::size_t size)
     {
-        static_cast<void>(field);
-        static_cast<void>(size);
     }
 
     template <typename... TExtraValues>
@@ -1404,10 +1399,9 @@ private:
     template <typename T, typename... TExtraValues>
     void updateMissingSizeInternal(
         std::size_t size,
-        T retriever,
+        [[maybe_unused]] T retriever,
         TExtraValues... extraValues) const
     {
-        static_cast<void>(retriever);
         static_assert(
             !details::isMissingSizeRetriever<typename std::decay<decltype(retriever)>::type>(),
             "Mustn't be missing size retriever");
@@ -1418,19 +1412,17 @@ private:
     void updateMissingSizeInternal(
         const Field& field,
         std::size_t size,
-        T retriever,
+        [[maybe_unused]] T retriever,
         TExtraValues... extraValues) const
     {
-        static_cast<void>(retriever);
         static_assert(
             !details::isMissingSizeRetriever<typename std::decay<decltype(retriever)>::type>(),
             "Mustn't be missing size retriever");
         updateMissingSizeInternal(field, size, extraValues...);
     }
 
-    static void setMissingSizeInternal(std::size_t val)
+    static void setMissingSizeInternal([[maybe_unused]] std::size_t val)
     {
-        static_cast<void>(val);
     }
 
     template <typename... TExtraValues>
@@ -1446,10 +1438,9 @@ private:
     template <typename T, typename... TExtraValues>
     static void setMissingSizeInternal(
         std::size_t val,
-        T retriever,
+        [[maybe_unused]] T retriever,
         TExtraValues... extraValues)
     {
-        static_cast<void>(retriever);
         static_assert(
             !details::isMissingSizeRetriever<typename std::decay<decltype(retriever)>::type>(),
             "Mustn't be missing size retriever");
@@ -1457,9 +1448,8 @@ private:
     }
 
     template <typename TId>
-    static void setMsgIdInternal(TId val)
+    static void setMsgIdInternal([[maybe_unused]] TId val)
     {
-        static_cast<void>(val);
     }
 
     template <typename TId, typename U, typename... TExtraValues>
@@ -1475,19 +1465,17 @@ private:
     template <typename TId, typename T, typename... TExtraValues>
     static void setMsgIdInternal(
         TId val,
-        T retriever,
+        [[maybe_unused]] T retriever,
         TExtraValues... extraValues)
     {
-        static_cast<void>(retriever);
         static_assert(
             !details::isMsgIdRetriever<typename std::decay<decltype(retriever)>::type>(),
             "Mustn't be message id retriever");
         setMsgIdInternal(val, extraValues...);
     }
 
-    static void setMsgIndexInternal(std::size_t val)
+    static void setMsgIndexInternal([[maybe_unused]] std::size_t val)
     {
-        static_cast<void>(val);
     }
 
     template <typename... TExtraValues>
@@ -1503,10 +1491,9 @@ private:
     template <typename T, typename... TExtraValues>
     static void setMsgIndexInternal(
         std::size_t val,
-        T retriever,
+        [[maybe_unused]] T retriever,
         TExtraValues... extraValues)
     {
-        static_cast<void>(retriever);
         static_assert(
             !details::isMsgIndexRetriever<typename std::decay<decltype(retriever)>::type>(),
             "Mustn't be missing size retriever");

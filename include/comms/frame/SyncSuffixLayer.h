@@ -234,9 +234,8 @@ protected:
     /// @param[out] field Field, default value of which needs to be (re)populated
     /// @note May be non-static in the extending class, but must be const, use
     ///     mutable member data in case it needs to be updated.
-    static void prepareFieldForWrite(Field& field)
+    static void prepareFieldForWrite([[maybe_unused]] Field& field)
     {
-        static_cast<void>(field);
     }
 
 private:
@@ -516,8 +515,7 @@ private:
             return es;
         }
 
-        auto esTmp = thisObj.doWriteField(&msg, field, iter, fieldLen);
-        static_cast<void>(esTmp);
+        [[maybe_unused]] auto esTmp = thisObj.doWriteField(&msg, field, iter, fieldLen);
         COMMS_ASSERT(esTmp == comms::ErrorStatus::Success);
         return comms::ErrorStatus::UpdateRequired;
     }
@@ -577,10 +575,8 @@ private:
     }
 
     template <typename TIter>
-    bool fieldEscapedInternal(TIter from, TIter to, NoEscapeTag<>)
+    bool fieldEscapedInternal([[maybe_unused]] TIter from, [[maybe_unused]] TIter to, NoEscapeTag<>)
     {
-        static_cast<void>(from);
-        static_cast<void>(to);
         return false;
     }
 

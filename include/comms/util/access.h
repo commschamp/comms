@@ -206,97 +206,85 @@ T readLittle(TIter& iter, std::size_t size)
 
 /// @brief Same as writeBig<T, TIter>()
 template <typename T, typename TIter>
-void writeData(T value, TIter& iter, const comms::traits::endian::Big& endian)
+void writeData(T value, TIter& iter, [[maybe_unused]] const comms::traits::endian::Big& endian)
 {
-    static_cast<void>(endian);
     writeBig(value, iter);
 }
 
 /// @brief Same as writeBig<TSize, T, TIter>()
 template <std::size_t TSize, typename T, typename TIter>
-void writeData(T value, TIter& iter, const comms::traits::endian::Big& endian)
+void writeData(T value, TIter& iter, [[maybe_unused]] const comms::traits::endian::Big& endian)
 {
-    static_cast<void>(endian);
     writeBig<TSize>(value, iter);
 }
 
 /// @brief Same as writeBig<T, TIter>()
 template <typename T, typename TIter>
-void writeData(T value, std::size_t size, TIter& iter, const comms::traits::endian::Big& endian)
+void writeData(T value, std::size_t size, TIter& iter, [[maybe_unused]] const comms::traits::endian::Big& endian)
 {
-    static_cast<void>(endian);
     writeBig(value, size, iter);
 }
 
 /// @brief Same as writeLittle<T, TIter>()
 template <typename T, typename TIter>
-void writeData(T value, TIter& iter, const comms::traits::endian::Little& endian)
+void writeData(T value, TIter& iter, [[maybe_unused]] const comms::traits::endian::Little& endian)
 {
-    static_cast<void>(endian);
     writeLittle(value, iter);
 }
 
 /// @brief Same as writeLittle<TSize, T, TIter>()
 template <std::size_t TSize, typename T, typename TIter>
-void writeData(T value, TIter& iter, const comms::traits::endian::Little& endian)
+void writeData(T value, TIter& iter, [[maybe_unused]] const comms::traits::endian::Little& endian)
 {
-    static_cast<void>(endian);
     return writeLittle<TSize>(value, iter);
 }
 
 /// @brief Same as writeLittle<T, TIter>()
 template <typename T, typename TIter>
-void writeData(T value, std::size_t size, TIter& iter, const comms::traits::endian::Little& endian)
+void writeData(T value, std::size_t size, TIter& iter, [[maybe_unused]] const comms::traits::endian::Little& endian)
 {
-    static_cast<void>(endian);
     writeLittle(value, size, iter);
 }
 
 /// @brief Same as readBig<T, TIter>()
 template <typename T, typename TIter>
-T readData(TIter& iter, const comms::traits::endian::Big& endian)
+T readData(TIter& iter, [[maybe_unused]] const  comms::traits::endian::Big& endian)
 {
-    static_cast<void>(endian);
     return readBig<T>(iter);
 }
 
 /// @brief Same as readBig<T, TIter>()
 template <typename T, typename TIter>
-T readData(TIter& iter, std::size_t size, const comms::traits::endian::Big& endian)
+T readData(TIter& iter, std::size_t size, [[maybe_unused]] const comms::traits::endian::Big& endian)
 {
-    static_cast<void>(endian);
     return readBig<T>(iter, size);
 }
 
 /// @brief Same as readBig<T, TSize, TIter>()
 template <typename T, std::size_t TSize, typename TIter>
-T readData(TIter& iter, const comms::traits::endian::Big& endian)
+T readData(TIter& iter, [[maybe_unused]] const comms::traits::endian::Big& endian)
 {
-    static_cast<void>(endian);
     return readBig<T, TSize>(iter);
 }
 
 /// @brief Same as readLittle<T, TIter>()
 template <typename T, typename TIter>
-T readData(TIter& iter, const comms::traits::endian::Little& endian)
+T readData(TIter& iter, [[maybe_unused]] const comms::traits::endian::Little& endian)
 {
-    static_cast<void>(endian);
     return readLittle<T>(iter);
 }
 
 /// @brief Same as readData<T, TSize, TIter>()
 template <typename T, std::size_t TSize, typename TIter>
-T readData(TIter& iter, const comms::traits::endian::Little& endian)
+T readData(TIter& iter, [[maybe_unused]] const comms::traits::endian::Little& endian)
 {
-    static_cast<void>(endian);
     return readLittle<T, TSize>(iter);
 }
 
 /// @brief Same as readBig<T, TIter>()
 template <typename T, typename TIter>
-T readData(TIter& iter, std::size_t size, const comms::traits::endian::Little& endian)
+T readData(TIter& iter, std::size_t size, [[maybe_unused]] const comms::traits::endian::Little& endian)
 {
-    static_cast<void>(endian);
     return readLittle<T>(iter, size);
 }
 

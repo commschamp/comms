@@ -167,14 +167,11 @@ public:
     /// @return @ref comms::ErrorStatus::Success;
     template <typename TMsg, typename TIter, typename... TExtraValues>
     static ErrorStatus readUntilData(
-        TMsg& msg,
-        TIter& iter,
-        std::size_t size,
+        [[maybe_unused]] TMsg& msg,
+        [[maybe_unused]] TIter& iter,
+        [[maybe_unused]] std::size_t size,
         TExtraValues...)
     {
-        static_cast<void>(msg);
-        static_cast<void>(iter);
-        static_cast<void>(size);
         return comms::ErrorStatus::Success;
     }
 
@@ -258,8 +255,7 @@ public:
         auto dataSize = static_cast<std::size_t>(std::distance(dataIter, iter));
         setMsgPayloadInternal(dataIter, dataSize, extraValues...);
 
-        auto dataEs = dataField.read(dataIter, dataSize);
-        static_cast<void>(dataEs);
+        [[maybe_unused]] auto dataEs = dataField.read(dataIter, dataSize);
         COMMS_ASSERT(dataEs == comms::ErrorStatus::Success);
         return es;
     }
@@ -269,16 +265,12 @@ public:
     /// @return @ref comms::ErrorStatus::Success;
     template <typename TAllFields, typename TMsg, typename TIter, typename... TExtraValues>
     static ErrorStatus readUntilDataFieldsCached(
-        TAllFields& allFields,
-        TMsg& msg,
-        TIter& iter,
-        std::size_t size,
+        [[maybe_unused]] TAllFields& allFields,
+        [[maybe_unused]] TMsg& msg,
+        [[maybe_unused]] TIter& iter,
+        [[maybe_unused]] std::size_t size,
         TExtraValues...)
     {
-        static_cast<void>(allFields);
-        static_cast<void>(msg);
-        static_cast<void>(iter);
-        static_cast<void>(size);
         return comms::ErrorStatus::Success;
     }
 
@@ -419,9 +411,8 @@ public:
     /// @param[in] size Number of bytes that have been written using write().
     /// @return Status of the update operation.
     template <typename TMsg, typename TIter>
-    static comms::ErrorStatus update(const TMsg& msg, TIter& iter, std::size_t size)
+    static comms::ErrorStatus update([[maybe_unused]] const TMsg& msg, TIter& iter, std::size_t size)
     {
-        static_cast<void>(msg);
         return update(iter, size);
     }
 
@@ -440,11 +431,10 @@ public:
     /// @return Status of the update operation.
     template <typename TAllFields, typename TIter>
     static ErrorStatus updateFieldsCached(
-        TAllFields& allFields,
+        [[maybe_unused]] TAllFields& allFields,
         TIter& iter,
         std::size_t size)
     {
-        static_cast<void>(allFields);
         std::advance(iter, size);
         return comms::ErrorStatus::Success;
     }
@@ -466,13 +456,11 @@ public:
     /// @return Status of the update operation.
     template <typename TAllFields, typename TMsg, typename TIter>
     static ErrorStatus updateFieldsCached(
-        TAllFields& allFields,
-        const TMsg& msg,
+        [[maybe_unused]] TAllFields& allFields,
+        [[maybe_unused]] const TMsg& msg,
         TIter& iter,
         std::size_t size)
     {
-        static_cast<void>(allFields);
-        static_cast<void>(msg);
         std::advance(iter, size);
         return comms::ErrorStatus::Success;
     }
@@ -589,9 +577,8 @@ private:
         }
 
         auto writtenCount = static_cast<std::size_t>(std::distance(dataReadIter, iter));
-        auto dataEs = field.read(dataReadIter, writtenCount);
+        [[maybe_unused]] auto dataEs = field.read(dataReadIter, writtenCount);
         COMMS_ASSERT(dataEs == comms::ErrorStatus::Success);
-        static_cast<void>(dataEs);
         return comms::ErrorStatus::Success;
     }
 
@@ -609,15 +596,12 @@ private:
 
         TCollection col;
         auto dataWriteIter = std::back_inserter(col);
-        auto dataWriteEs = write(msg, dataWriteIter, size);
+        [[maybe_unused]] auto dataWriteEs = write(msg, dataWriteIter, size);
         COMMS_ASSERT(dataWriteEs == comms::ErrorStatus::Success);
-        static_cast<void>(dataWriteEs);
 
         auto dataReadIter = col.cbegin();
-        auto dataReadEs = field.read(dataReadIter, col.size());
+        [[maybe_unused]] auto dataReadEs = field.read(dataReadIter, col.size());
         COMMS_ASSERT(dataReadEs == comms::ErrorStatus::Success);
-        static_cast<void>(dataReadEs);
-
         return comms::ErrorStatus::Success;
     }
 
@@ -843,9 +827,8 @@ private:
         return missingSizeRequiredInternal(extraValues...);
     }
 
-    static void updateMissingSizeInternal(std::size_t val)
+    static void updateMissingSizeInternal([[maybe_unused]] std::size_t val)
     {
-        static_cast<void>(val);
     }
 
     template <typename... TExtraValues>
@@ -859,9 +842,8 @@ private:
     }
 
     template <typename T, typename... TExtraValues>
-    static void updateMissingSizeInternal(std::size_t val, T retriever, TExtraValues... extraValues)
+    static void updateMissingSizeInternal(std::size_t val, [[maybe_unused]] T retriever, TExtraValues... extraValues)
     {
-        static_cast<void>(retriever);
         static_assert(
             !details::isMissingSizeRetriever<typename std::decay<decltype(retriever)>::type>(),
             "Mustn't be missing size retriever");
@@ -889,10 +871,8 @@ private:
     }
 
     template <typename TIter>
-    static void setMsgPayloadInternal(TIter iter, std::size_t len)
+    static void setMsgPayloadInternal([[maybe_unused]] TIter iter, [[maybe_unused]] std::size_t len)
     {
-        static_cast<void>(iter);
-        static_cast<void>(len);
     }
 
     template <typename TIter, typename TOtherIter, typename... TExtraValues>
@@ -910,10 +890,9 @@ private:
     static void setMsgPayloadInternal(
         TIter iter,
         std::size_t len,
-        T retriever,
+        [[maybe_unused]] T retriever,
         TExtraValues... extraValues)
     {
-        static_cast<void>(retriever);
         static_assert(
             !details::isMsgPayloadRetriever<typename std::decay<decltype(retriever)>::type>(),
             "Mustn't be message payload retriever");

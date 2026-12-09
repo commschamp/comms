@@ -766,9 +766,8 @@ private:
     }
 
     template <typename... TParams>
-    static bool canWriteElementInternal(const ElementType& elem, IntegralElemTag<TParams...>)
+    static bool canWriteElementInternal([[maybe_unused]] const ElementType& elem, IntegralElemTag<TParams...>)
     {
-        static_cast<void>(elem);
         return true;
     }
 

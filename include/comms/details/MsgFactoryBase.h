@@ -324,16 +324,24 @@ private:
     };
 
     template <typename... TParams>
-    MsgPtr createGenericMsgInternal(MsgIdParamType id, unsigned idx, AllocGenericTag<TParams...>, VirtualDestructorTag<TParams...>) const
+    MsgPtr createGenericMsgInternal(
+        MsgIdParamType id,
+        [[maybe_unused]]
+        unsigned idx,
+        AllocGenericTag<TParams...>,
+        VirtualDestructorTag<TParams...>) const
     {
-        static_cast<void>(idx);
         static_assert(std::is_base_of<Message, typename ParsedOptions::GenericMessage>::value,
             "The requested GenericMessage class must have the same interface class as all other messages");
         return allocMsg<typename ParsedOptions::GenericMessage>(id);
     }
 
     template <typename... TParams>
-    MsgPtr createGenericMsgInternal(MsgIdParamType id, unsigned idx, AllocGenericTag<TParams...>, NonVirtualDestructorTag<TParams...>) const
+    MsgPtr createGenericMsgInternal(
+        MsgIdParamType id,
+        unsigned idx,
+        AllocGenericTag<TParams...>,
+        NonVirtualDestructorTag<TParams...>) const
     {
         static_assert(std::is_base_of<Message, typename ParsedOptions::GenericMessage>::value,
             "The requested GenericMessage class must have the same interface class as all other messages");

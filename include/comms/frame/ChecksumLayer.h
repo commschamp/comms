@@ -311,9 +311,12 @@ protected:
     /// @return The checksum value.
     /// @note May be non-static in the extending class, but needs to be const.
     template <typename TMsg, typename TIter>
-    static auto calculateChecksum(const TMsg* msg, TIter& iter, std::size_t len, bool& checksumValid) -> decltype(TCalc()(iter, len))
+    static auto calculateChecksum(
+        [[maybe_unused]] const TMsg* msg,
+        TIter& iter,
+        std::size_t len,
+        bool& checksumValid) -> decltype(TCalc()(iter, len))
     {
-        static_cast<void>(msg);
         checksumValid = true;
         return TCalc()(iter, len);
     }
@@ -342,9 +345,8 @@ protected:
     /// @param[out] field Field, value of which needs to be populated
     /// @note May be non-static in the extending class. In case of non-static must be const.
     template <typename TChecksum, typename TMsg>
-    static void prepareFieldForWrite(TChecksum checksum, const TMsg* msg, Field& field)
+    static void prepareFieldForWrite(TChecksum checksum, [[maybe_unused]] const TMsg* msg, Field& field)
     {
-        static_cast<void>(msg);
         field.setValue(checksum);
     }
 
@@ -562,8 +564,7 @@ private:
             return es;
         }
 
-        auto esTmp = thisObj.writeField(&msg, field, iter, fieldLen);
-        static_cast<void>(esTmp);
+        [[maybe_unused]] auto esTmp = thisObj.writeField(&msg, field, iter, fieldLen);
         COMMS_ASSERT(esTmp == comms::ErrorStatus::Success);
         return comms::ErrorStatus::UpdateRequired;
     }

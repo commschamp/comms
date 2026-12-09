@@ -521,8 +521,7 @@ protected:
             return arrayOne().second;
         }
 
-        static constexpr bool Invalid_iterator_is_used = false;
-        static_cast<void>(Invalid_iterator_is_used);
+        [[maybe_unused]] static constexpr bool Invalid_iterator_is_used = false;
         COMMS_ASSERT(Invalid_iterator_is_used);
         return invalidIter();
     }
@@ -565,8 +564,7 @@ protected:
             return end();
         }
 
-        static constexpr bool Invalid_iterator_is_used = false;
-        static_cast<void>(Invalid_iterator_is_used);
+        [[maybe_unused]] static constexpr bool Invalid_iterator_is_used = false;
         COMMS_ASSERT(Invalid_iterator_is_used);
         return end();
     }

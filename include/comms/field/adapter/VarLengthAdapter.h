@@ -575,11 +575,10 @@ private:
 
     static void addByteToSerialisedValue(
         std::uint8_t byte,
-        std::size_t byteCount,
+        [[maybe_unused]] std::size_t byteCount,
         UnsignedSerialisedType& val,
         comms::traits::endian::Big)
     {
-        static_cast<void>(byteCount);
         COMMS_ASSERT((byte & VarLengthContinueBit) == 0);
         val = static_cast<UnsignedSerialisedType>(val << VarLengthShift);
         val = static_cast<UnsignedSerialisedType>(val | byte);

@@ -180,10 +180,8 @@ public:
 
 protected:
     ~MessageInterfaceReadBase() noexcept = default;
-    virtual comms::ErrorStatus readImpl(ReadIterator& iter, std::size_t size)
+    virtual comms::ErrorStatus readImpl([[maybe_unused]] ReadIterator& iter, [[maybe_unused]] std::size_t size)
     {
-        static_cast<void>(iter);
-        static_cast<void>(size);
         return comms::ErrorStatus::NotSupported;
     }
 };
@@ -202,10 +200,8 @@ public:
 
 protected:
     ~MessageInterfaceWriteBase() noexcept = default;
-    virtual comms::ErrorStatus writeImpl(WriteIterator& iter, std::size_t size) const
+    virtual comms::ErrorStatus writeImpl([[maybe_unused]] WriteIterator& iter, [[maybe_unused]] std::size_t size) const
     {
-        static_cast<void>(iter);
-        static_cast<void>(size);
         return comms::ErrorStatus::NotSupported;
     }
 };
@@ -244,8 +240,7 @@ protected:
     ~MessageInterfaceLengthBase() noexcept = default;
     virtual std::size_t lengthImpl() const
     {
-        static constexpr bool Not_overriden = false;
-        static_cast<void>(Not_overriden);
+        [[maybe_unused]] static constexpr bool Not_overriden = false;
         COMMS_ASSERT(Not_overriden);
         return 0;
     }
@@ -285,11 +280,9 @@ public:
 
 protected:
     ~MessageInterfaceHandlerBase() noexcept = default;
-    virtual DispatchRetType dispatchImpl(Handler& handler)
+    virtual DispatchRetType dispatchImpl([[maybe_unused]] Handler& handler)
     {
-        static_cast<void>(handler);
-        static constexpr bool Must_not_be_called = false;
-        static_cast<void>(Must_not_be_called);
+        [[maybe_unused]] static constexpr bool Must_not_be_called = false;
         COMMS_ASSERT(Must_not_be_called);
         using Tag =
             typename comms::util::Conditional<

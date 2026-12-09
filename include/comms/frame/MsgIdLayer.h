@@ -338,10 +338,8 @@ protected:
     ///     class or message object itself (depending on how doRead() was invoked).
     /// @note May be non-static in the extending class
     template <typename TMsg>
-    static void beforeRead(const Field& field, TMsg& msg)
+    static void beforeRead([[maybe_unused]] const Field& field, [[maybe_unused]] TMsg& msg)
     {
-        static_cast<void>(field);
-        static_cast<void>(msg);
     }
 
     /// @brief Prepare field for writing
@@ -352,10 +350,8 @@ protected:
     /// @param[out] field Field, value of which needs to be populated
     /// @note May be non-static in the extending class
     template <typename TMsg>
-    static void prepareFieldForWrite(MsgIdParamType id, const TMsg& msg, Field& field)
+    static void prepareFieldForWrite(MsgIdParamType id, [[maybe_unused]] const TMsg& msg, [[maybe_unused]] Field& field)
     {
-        static_cast<void>(msg);
-        static_cast<void>(field);
         field.setValue(id);
     }
 
@@ -428,11 +424,9 @@ private:
             return handleInternal(msg, m_extraValues);
         }
 
-        RetType handle(TMessage& msg)
+        RetType handle([[maybe_unused]] TMessage& msg)
         {
-            static_cast<void>(msg);
-            static constexpr bool Should_not_happen = false;
-            static_cast<void>(Should_not_happen);
+            [[maybe_unused]] static constexpr bool Should_not_happen = false;
             COMMS_ASSERT(Should_not_happen);
             return comms::ErrorStatus::InvalidMsgId;
         }
@@ -553,11 +547,9 @@ private:
             return m_nextLayerWriter.write(msg, m_iter, m_size);
         }
 
-        RetType handle(const TMessage& msg)
+        RetType handle([[maybe_unused]] const TMessage& msg)
         {
-            static_cast<void>(msg);
-            static constexpr bool Should_not_happen = false;
-            static_cast<void>(Should_not_happen);
+            [[maybe_unused]] static constexpr bool Should_not_happen = false;
             COMMS_ASSERT(Should_not_happen);
             return comms::ErrorStatus::InvalidMsgId;
         }
@@ -630,8 +622,8 @@ private:
 
     template <typename TMsg, typename TIter, typename TNextLayerReader, typename... TExtraValues>
     comms::ErrorStatus doReadInternal(
-        MsgIdParamType id,
-        unsigned idx,
+        [[maybe_unused]] MsgIdParamType id,
+        [[maybe_unused]] unsigned idx,
         TMsg& msg,
         TIter& iter,
         std::size_t size,
@@ -639,8 +631,6 @@ private:
         PolymorphicOpTag<>,
         TExtraValues... extraValues)
     {
-        static_cast<void>(id);
-        static_cast<void>(idx);
         return nextLayerReader.read(msg, iter, size, extraValues...);
     }
 
@@ -807,22 +797,16 @@ private:
 
     template <typename TMsg, typename TIter, typename TNextLayerReader, typename... TExtraValues>
     comms::ErrorStatus createAndReadGenericMsgInternal(
-        const Field& field,
-        unsigned msgIdx,
-        TMsg& msg,
-        TIter& iter,
-        std::size_t size,
-        TNextLayerReader&& nextLayerReader,
+        [[maybe_unused]] const Field& field,
+        [[maybe_unused]] unsigned msgIdx,
+        [[maybe_unused]] TMsg& msg,
+        [[maybe_unused]] TIter& iter,
+        [[maybe_unused]] std::size_t size,
+        [[maybe_unused]] TNextLayerReader&& nextLayerReader,
         comms::ErrorStatus es,
         NoGenericMsgTag<>,
         TExtraValues...)
     {
-        static_cast<void>(field);
-        static_cast<void>(msgIdx);
-        static_cast<void>(msg);
-        static_cast<void>(iter);
-        static_cast<void>(size);
-        static_cast<void>(nextLayerReader);
         return es;
     }
 
@@ -914,14 +898,13 @@ private:
 
     template <typename TMsg, typename TIter, typename TNextLayerWriter, typename... TParams>
     ErrorStatus writeInternal(
-        Field& field,
+        [[maybe_unused]] Field& field,
         const TMsg& msg,
         TIter& iter,
         std::size_t size,
         TNextLayerWriter&& nextLayerWriter,
         DirectOpTag<TParams...>) const
     {
-        static_cast<void>(field);
         return nextLayerWriter.write(msg, iter, size);
     }
 

@@ -226,9 +226,8 @@ private:
     }
 
     template <typename... TParams>
-    static SerialisedType getMinLimitedValue(std::size_t len, UnsignedTag<TParams...>)
+    static SerialisedType getMinLimitedValue([[maybe_unused]] std::size_t len, UnsignedTag<TParams...>)
     {
-        static_cast<void>(len);
         return static_cast<SerialisedType>(0);
     }
 

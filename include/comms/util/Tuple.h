@@ -218,10 +218,8 @@ template <>
 struct TupleForEachHelper<false>
 {
     template <std::size_t TOff, std::size_t TRem, typename TTuple, typename TFunc>
-    static void exec(TTuple&& tuple, TFunc&& func)
+    static void exec([[maybe_unused]] TTuple&& tuple, [[maybe_unused]] TFunc&& func)
     {
-        static_cast<void>(tuple);
-        static_cast<void>(func);
     }
 };
 
@@ -365,9 +363,8 @@ template <>
 struct TupleForEachTypeHelper<false>
 {
     template <std::size_t TRem, typename TTuple, typename TFunc>
-    static void exec(TFunc&& func)
+    static void exec([[maybe_unused]] TFunc&& func)
     {
-        static_cast<void>(func);
     }
 };
 
@@ -424,10 +421,8 @@ template <>
 struct TupleForEachWithIdxHelper<false>
 {
     template <std::size_t TRem, typename TTuple, typename TFunc>
-    static void exec(TTuple&& tuple, TFunc&& func)
+    static void exec([[maybe_unused]] TTuple&& tuple, [[maybe_unused]] TFunc&& func)
     {
-        static_cast<void>(tuple);
-        static_cast<void>(func);
     }
 };
 
@@ -493,10 +488,8 @@ template <>
 struct TupleForEachWithTemplateParamIdxHelper<false>
 {
     template <std::size_t TRem, typename TTuple, typename TFunc>
-    static void exec(TTuple&& tuple, TFunc&& func)
+    static void exec([[maybe_unused]] TTuple&& tuple, [[maybe_unused]] TFunc&& func)
     {
-        static_cast<void>(tuple);
-        static_cast<void>(func);
     }
 };
 
@@ -756,11 +749,10 @@ template <>
 struct TupleSelectedTypeHelper<false>
 {
     template <std::size_t TFromIdx, std::size_t TToIdx, std::size_t TCount, typename TTuple, typename TFunc>
-    static void exec(std::size_t idx, TFunc&& func)
+    static void exec([[maybe_unused]] std::size_t idx, TFunc&& func)
     {
         static_assert((TFromIdx + 1) == TToIdx, "Internal error: Bad parameters");
         static_assert(TCount == 1, "Internal error: Bad parameters");
-        static_cast<void>(idx);
         COMMS_ASSERT(idx == TFromIdx);
         using ElemType = typename std::tuple_element<TFromIdx, TTuple>::type;
 #if COMMS_IS_MSVC_2025_OR_BELOW

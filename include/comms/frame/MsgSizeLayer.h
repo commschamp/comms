@@ -280,10 +280,8 @@ protected:
     ///     Can be @b nullptr in case message object hasn't been created yet
     /// @note May be non-static in the extending class
     template <typename TMsg>
-    static void beforeRead(const Field& field, TMsg* msg)
+    static void beforeRead([[maybe_unused]] const Field& field, [[maybe_unused]] TMsg* msg)
     {
-        static_cast<void>(field);
-        static_cast<void>(msg);
     }
 
     /// @brief Prepare field for writing
@@ -295,9 +293,8 @@ protected:
     /// @param[out] field Field, value of which needs to be populated
     /// @note May be non-static in the extending class
     template <typename TMsg>
-    static void prepareFieldForWrite(std::size_t size, const TMsg* msg, Field& field)
+    static void prepareFieldForWrite(std::size_t size, [[maybe_unused]] const TMsg* msg, Field& field)
     {
-        static_cast<void>(msg);
         field.setValue(size);
     }
 
@@ -517,13 +514,12 @@ private:
 
     template <typename TMsg, typename TIter, typename TNextLayerUpdater, typename... TParams>
     comms::ErrorStatus doUpdateForward(
-        const TMsg* msg,
+        [[maybe_unused]] const TMsg* msg,
         TIter& iter,
         std::size_t size,
         TNextLayerUpdater&& nextLayerUpdater,
         NoMsgTypeTag<TParams...>) const
     {
-        static_cast<void>(msg);
         return nextLayerUpdater.update(iter, size);
     }
 

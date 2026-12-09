@@ -295,9 +295,8 @@ public:
 
 private:
     template <typename TField, typename... TParams>
-    void updateMemberVersionInternal(TField& field, NoVersionDependencyTag<TParams...>)
+    void updateMemberVersionInternal([[maybe_unused]] TField& field, NoVersionDependencyTag<TParams...>)
     {
-        static_cast<void>(field);
     }
 
     template <typename TField, typename... TParams>
@@ -706,8 +705,7 @@ public:
     void currentFieldExec(TFunc&& func)
     {
         if (!currentFieldValid()) {
-            static constexpr bool Invalid_field_execution = false;
-            static_cast<void>(Invalid_field_execution);
+            [[maybe_unused]] static constexpr bool Invalid_field_execution = false;
             COMMS_ASSERT(Invalid_field_execution);
             return;
         }
@@ -719,8 +717,7 @@ public:
     void currentFieldExec(TFunc&& func) const
     {
         if (!currentFieldValid()) {
-            static constexpr bool Invalid_field_execution = false;
-            static_cast<void>(Invalid_field_execution);
+            [[maybe_unused]] static constexpr bool Invalid_field_execution = false;
             COMMS_ASSERT(Invalid_field_execution);
             return;
         }
@@ -877,9 +874,8 @@ private:
     }
 
     template <typename... TParams>
-    bool setVersionInternal(VersionType version, NoVersionDependencyTag<TParams...>)
+    bool setVersionInternal([[maybe_unused]] VersionType version, NoVersionDependencyTag<TParams...>)
     {
-        static_cast<void>(version);
         return false;
     }
 

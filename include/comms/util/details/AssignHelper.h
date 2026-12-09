@@ -115,8 +115,7 @@ private:
 
         auto diff = std::distance(from, to);
         if (diff < 0) {
-            static constexpr bool Invalid_iterators_used_for_assignment = false;
-            static_cast<void>(Invalid_iterators_used_for_assignment);
+            [[maybe_unused]] static constexpr bool Invalid_iterators_used_for_assignment = false;
             COMMS_ASSERT(Invalid_iterators_used_for_assignment);
             return;
         }
@@ -149,10 +148,8 @@ private:
     }
 
     template <typename T, typename... TParams>
-    static void reserveInternal(T& obj, std::size_t len, NoReserveTag<TParams...>)
+    static void reserveInternal([[maybe_unused]] T& obj, [[maybe_unused]] std::size_t len, NoReserveTag<TParams...>)
     {
-        static_cast<void>(obj);
-        static_cast<void>(len);
     }
 };
 

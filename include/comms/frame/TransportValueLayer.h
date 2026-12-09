@@ -345,15 +345,12 @@ private:
     template <typename TMsg, typename TIter, typename... TExtraValues>
     comms::ErrorStatus readFieldInternal(
         Field& field,
-        TMsg& msg,
-        TIter& iter,
-        std::size_t& len,
+        [[maybe_unused]] TMsg& msg,
+        [[maybe_unused]] TIter& iter,
+        [[maybe_unused]] std::size_t& len,
         PseudoValueTag<>,
         TExtraValues...)
     {
-        static_cast<void>(msg);
-        static_cast<void>(iter);
-        static_cast<void>(len);
         field = BaseImpl::pseudoField();
         return comms::ErrorStatus::Success;
     }
@@ -385,14 +382,11 @@ private:
     template <typename TMsg, typename TIter, typename... TParams>
     comms::ErrorStatus writeFieldInternal(
         Field& field,
-        const TMsg& msg,
-        TIter& iter,
-        std::size_t& len,
+        [[maybe_unused]] const TMsg& msg,
+        [[maybe_unused]] TIter& iter,
+        [[maybe_unused]] std::size_t& len,
         PseudoValueTag<TParams...>) const
     {
-        static_cast<void>(msg);
-        static_cast<void>(iter);
-        static_cast<void>(len);
         field = BaseImpl::pseudoField();
         return comms::ErrorStatus::Success;
     }

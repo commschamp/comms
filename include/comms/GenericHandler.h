@@ -188,11 +188,8 @@ class GenericHandlerBase
 public:
     using RetType = TRetType;
 
-    virtual TRetType handle(TDefault& msg)
+    virtual TRetType handle([[maybe_unused]] TDefault& msg)
     {
-        // Nothing to do
-        static_cast<void>(msg);
-
         using Tag =
             typename comms::util::LazyShallowConditional<
                 std::is_void<TRetType>::value

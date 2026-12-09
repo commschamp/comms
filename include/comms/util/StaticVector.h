@@ -130,8 +130,7 @@ public:
         clear();
         for (auto iter = from; iter != to; ++iter) {
             if (capacity() <= size()) {
-                static constexpr bool Not_all_elements_are_copied = false;
-                static_cast<void>(Not_all_elements_are_copied);
+                [[maybe_unused]] static constexpr bool Not_all_elements_are_copied = false;
                 COMMS_ASSERT(Not_all_elements_are_copied);
                 return;
             }
@@ -667,9 +666,8 @@ public:
         assign(init.begin(), init.end());
     }
 
-    void reserve(size_type new_cap)
+    void reserve([[maybe_unused]] size_type new_cap)
     {
-        static_cast<void>(new_cap);
         COMMS_ASSERT(new_cap <= Base::capacity());
     }
 };
@@ -1456,15 +1454,13 @@ public:
 
     StaticVector() = default;
 
-    StaticVector(size_type count, const T& value)
+    StaticVector(size_type count, [[maybe_unused]] const T& value)
     {
-        static_cast<void>(value);
         if (count == 0U) {
             return;
         }
 
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
     }
 
@@ -1474,8 +1470,7 @@ public:
             return;
         }
 
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
     }
 
@@ -1486,27 +1481,23 @@ public:
             return;
         }
 
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
     }
 
     template <std::size_t TOtherSize>
-    StaticVector(const StaticVector<T, TOtherSize>& other)
+    StaticVector([[maybe_unused]] const StaticVector<T, TOtherSize>& other)
     {
-        static_cast<void>(other);
         if (TOtherSize == 0U) {
             return;
         }
 
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
     }
 
-    StaticVector(const StaticVector& other)
+    StaticVector([[maybe_unused]] const StaticVector& other)
     {
-        static_cast<void>(other);
     }
 
     StaticVector(std::initializer_list<value_type> init)
@@ -1515,8 +1506,7 @@ public:
             return;
         }
 
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
     }
 
@@ -1525,15 +1515,13 @@ public:
     StaticVector& operator=(const StaticVector&) = default;
 
     template <std::size_t TOtherSize>
-    StaticVector& operator=(const StaticVector<T, TOtherSize>& other)
+    StaticVector& operator=([[maybe_unused]] const StaticVector<T, TOtherSize>& other)
     {
-        static_cast<void>(other);
         if (TOtherSize == 0U) {
             return *this;
         }
 
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
         return *this;
     }
@@ -1544,21 +1532,18 @@ public:
             return *this;
         }
 
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
         return *this;
     }
 
-    void assign(size_type count, const T& value)
+    void assign(size_type count, [[maybe_unused]] const T& value)
     {
-        static_cast<void>(value);
         if (count == 0U) {
             return;
         }
 
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
     }
 
@@ -1569,8 +1554,7 @@ public:
             return;
         }
 
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
     }
 
@@ -1580,91 +1564,76 @@ public:
             return;
         }
 
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
     }
 
-    reference at(size_type pos)
+    reference at([[maybe_unused]] size_type pos)
     {
-        static_cast<void>(pos);
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
         return m_data[pos];
     }
 
-    const_reference at(size_type pos) const
+    const_reference at([[maybe_unused]] size_type pos) const
     {
-        static_cast<void>(pos);
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
         return m_data[pos];
     }
 
-    reference operator[](size_type pos)
+    reference operator[]([[maybe_unused]] size_type pos)
     {
-        static_cast<void>(pos);
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
         return m_data[pos];
     }
 
-    const_reference operator[](size_type pos) const
+    const_reference operator[]([[maybe_unused]] size_type pos) const
     {
-        static_cast<void>(pos);
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
         return m_data[pos];
     }
 
     reference front()
     {
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
         return m_data.front();
     }
 
     const_reference front() const
     {
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
         return m_data.front();
     }
 
     reference back()
     {
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
         return m_data.back();
     }
 
     const_reference back() const
     {
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
         return m_data.back();
     }
 
     pointer data()
     {
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
         return m_data.data();
     }
 
     const_pointer data() const
     {
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
         return m_data.data();
     }
@@ -1744,11 +1713,9 @@ public:
         return m_data.max_size();
     }
 
-    void reserve(size_type new_cap)
+    void reserve([[maybe_unused]] size_type new_cap)
     {
-        static_cast<void>(new_cap);
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
     }
 
@@ -1765,74 +1732,53 @@ public:
     {
     }
 
-    iterator insert(const_iterator iter, const T& value)
+    iterator insert([[maybe_unused]] const_iterator iter, [[maybe_unused]] const T& value)
     {
-        static_cast<void>(iter);
-        static_cast<void>(value);
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
         return m_data.end();
     }
 
-    iterator insert(const_iterator iter, T&& value)
+    iterator insert([[maybe_unused]] const_iterator iter, [[maybe_unused]] T&& value)
     {
-        static_cast<void>(iter);
-        static_cast<void>(value);
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
         return m_data.end();
     }
 
-    iterator insert(const_iterator iter, size_type count, const T& value)
+    iterator insert([[maybe_unused]] const_iterator iter, [[maybe_unused]] size_type count, [[maybe_unused]] const T& value)
     {
-        static_cast<void>(iter);
-        static_cast<void>(count);
-        static_cast<void>(value);
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
         return m_data.end();
     }
 
     template <typename TIter>
-    iterator insert(const_iterator iter, TIter from, TIter to)
+    iterator insert([[maybe_unused]] const_iterator iter, [[maybe_unused]] TIter from, [[maybe_unused]] TIter to)
     {
-        static_cast<void>(iter);
-        static_cast<void>(from);
-        static_cast<void>(to);
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
         return m_data.end();
     }
 
-    iterator insert(const_iterator iter, std::initializer_list<value_type> init)
+    iterator insert([[maybe_unused]] const_iterator iter, [[maybe_unused]] std::initializer_list<value_type> init)
     {
-        static_cast<void>(iter);
-        static_cast<void>(init);
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
         return m_data.end();
     }
 
     template <typename... TArgs>
-    iterator emplace(const_iterator iter, TArgs&&...)
+    iterator emplace([[maybe_unused]] const_iterator iter, TArgs&&...)
     {
-        static_cast<void>(iter);
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
         return m_data.end();
     }
 
-    iterator erase(const_iterator iter)
+    iterator erase([[maybe_unused]] const_iterator iter)
     {
-        static_cast<void>(iter);
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
         return m_data.end();
     }
@@ -1840,41 +1786,34 @@ public:
     iterator erase(const_iterator from, const_iterator to)
     {
         if (from != to) {
-            static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-            static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+            [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
             COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
         }
         return m_data.end();
     }
 
-    void push_back(const T& value)
+    void push_back([[maybe_unused]] const T& value)
     {
-        static_cast<void>(value);
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
     }
 
-    void push_back(T&& value)
+    void push_back([[maybe_unused]] T&& value)
     {
-        static_cast<void>(value);
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
     }
 
     template <typename... TArgs>
     void emplace_back(TArgs&&...)
     {
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
     }
 
     void pop_back()
     {
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
     }
 
@@ -1884,30 +1823,25 @@ public:
             return;
         }
 
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
     }
 
-    void resize(size_type count, const value_type& value)
+    void resize(size_type count, [[maybe_unused]] const value_type& value)
     {
-        static_cast<void>(value);
         if (count == 0U) {
             return;
         }
 
-        static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-        static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+        [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
         COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
     }
 
     template <std::size_t TOtherSize>
-    void swap(StaticVector<T, TOtherSize>& other)
+    void swap([[maybe_unused]] StaticVector<T, TOtherSize>& other)
     {
-        static_cast<void>(other);
         if (TOtherSize != 0U) {
-            static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
-            static_cast<void>(Must_not_be_called_for_zero_sized_vector);
+            [[maybe_unused]] static constexpr bool Must_not_be_called_for_zero_sized_vector = false;
             COMMS_ASSERT(Must_not_be_called_for_zero_sized_vector);
         }
     }

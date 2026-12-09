@@ -37,10 +37,9 @@ auto readIteratorFor(TIter&& iter) -> decltype(details::ReadIteratorHelper<>::te
 /// @param[in] iter Iterator value.
 /// @return The same @b iter value, but casted to appropriate type
 template <typename TMessage, typename TIter>
-auto readIteratorFor(TMessage&& msg, TIter&& iter) ->
+auto readIteratorFor([[maybe_unused]] TMessage&& msg, TIter&& iter) ->
     decltype(details::ReadIteratorHelper<>::template get<typename std::decay<decltype(msg)>::type>(std::forward<TIter>(iter)))
 {
-    static_cast<void>(msg);
     return details::ReadIteratorHelper<>::template get<typename std::decay<decltype(msg)>::type>(std::forward<TIter>(iter));
 }
 
@@ -60,10 +59,9 @@ auto writeIteratorFor(TIter&& iter) -> decltype(details::WriteIteratorHelper<>::
 /// @param[in] iter Iterator value.
 /// @return The same @b iter value, but casted to appropriate type
 template <typename TMessage, typename TIter>
-auto writeIteratorFor(TMessage&& msg, TIter&& iter) ->
+auto writeIteratorFor([[maybe_unused]] TMessage&& msg, TIter&& iter) ->
     decltype(details::WriteIteratorHelper<>::template get<typename std::decay<decltype(msg)>::type>(std::forward<TIter>(iter)))
 {
-    static_cast<void>(msg);
     return details::WriteIteratorHelper<>::template get<typename std::decay<decltype(msg)>::type>(std::forward<TIter>(iter));
 }
 
