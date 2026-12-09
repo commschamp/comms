@@ -214,6 +214,8 @@ protected:
 /// @see #COMMS_FIELD_MEMBERS_NAMES()
 /// @note Relevant to @ref comms::field::Bundle and @ref comms::field::Bitfield
 /// @note Defined in "comms/Field.h"
+/// @warning Usage of this macro will require wrapping class to have template 
+///     parameters. Otherwise some compilers like MSVC may fail with unexpected errors.
 #define COMMS_FIELD_MEMBERS_ACCESS(...) \
     COMMS_EXPAND(COMMS_DEFINE_FIELD_ENUM(__VA_ARGS__)) \
     decltype(auto) value() { \
@@ -342,6 +344,8 @@ protected:
 ///         for more examples and details
 /// @param[in] ... List of member fields' names.
 /// @note Defined in "comms/Field.h"
+/// @warning Usage of this macro will require wrapping class to have template 
+///     parameters. Otherwise some compilers like MSVC may fail with unexpected errors.
 #define COMMS_FIELD_MEMBERS_NAMES(...) \
     COMMS_EXPAND(COMMS_FIELD_MEMBERS_ACCESS(__VA_ARGS__)) \
     COMMS_EXPAND(COMMS_DO_FIELD_TYPEDEF(typename Base::ValueType, Field_, FieldIdx_, __VA_ARGS__))

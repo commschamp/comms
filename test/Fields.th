@@ -3748,6 +3748,7 @@ void FieldsTestSuite::test70()
     TS_ASSERT_EQUALS(vec[1].accessField_mem2().field_value().getValue(), 10U);
 }
 
+template <typename...>
 struct Test71_Field : public
     comms::field::Bundle<
         comms::Field<comms::option::BigEndian>,
@@ -3808,7 +3809,7 @@ struct Test71_Field : public
 
 void FieldsTestSuite::test71()
 {
-    using Field = Test71_Field;
+    using Field = Test71_Field<>;
 
     static_assert(!Field::isVersionDependent(),
         "Invalid version dependency assumption");

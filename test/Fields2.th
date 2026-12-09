@@ -832,6 +832,7 @@ void FieldsTestSuite2::test9()
 
 using Test10_FieldBase = comms::Field<comms::option::BigEndian>;
 
+template <typename...>
 class Test10_Mem1 : public
     comms::field::Bundle<
         Test10_FieldBase,
@@ -853,11 +854,12 @@ public:
     COMMS_FIELD_MEMBERS_NAMES(key, val);
 };
 
+template <typename...>
 class Test10_Field : public
     comms::field::Variant<
         Test10_FieldBase,
         std::tuple<
-            Test10_Mem1
+            Test10_Mem1<>
         >,
         comms::option::def::HasVersionDependentMembers<false>
     >
@@ -866,7 +868,7 @@ class Test10_Field : public
         comms::field::Variant<
             Test10_FieldBase,
             std::tuple<
-                Test10_Mem1
+                Test10_Mem1<>
             >,
             comms::option::def::HasVersionDependentMembers<false>
         >;
@@ -876,9 +878,9 @@ public:
 
 void FieldsTestSuite2::test10()
 {
-    static_assert(!Test10_Field::isVersionDependent(), "Mustn't be version dependent");
-    Test10_Field field;
-    TS_ASSERT_EQUALS(field.currentField(), std::tuple_size<Test10_Field::Members>::value);
+    static_assert(!Test10_Field<>::isVersionDependent(), "Mustn't be version dependent");
+    Test10_Field<> field;
+    TS_ASSERT_EQUALS(field.currentField(), std::tuple_size<Test10_Field<>::Members>::value);
 
     do {
         static const char Buf1[] = {
@@ -901,6 +903,7 @@ using Test11_FieldBase = Test1_FieldBase;
 template <std::uint8_t TVal>
 using Test11_IntKeyField = Test1_IntKeyField<TVal>;
 
+template <typename...>
 struct Test11_Mem1 : public
     comms::field::Bundle<
         Test11_FieldBase,
@@ -923,6 +926,7 @@ public:
 
 };
 
+template <typename...>
 struct Test11_Mem2 : public
     comms::field::Bundle<
         Test11_FieldBase,
@@ -945,12 +949,13 @@ public:
 
 };
 
+template <typename...>
 class Test11_Variant : public
     comms::field::Variant<
         Test11_FieldBase,
         std::tuple<
-            Test11_Mem1,
-            Test11_Mem2
+            Test11_Mem1<>,
+            Test11_Mem2<>
         >
     >
 {
@@ -958,8 +963,8 @@ class Test11_Variant : public
         comms::field::Variant<
             Test11_FieldBase,
             std::tuple<
-                Test11_Mem1,
-                Test11_Mem2
+                Test11_Mem1<>,
+                Test11_Mem2<>
             >
         >;
 public:
@@ -972,7 +977,7 @@ void FieldsTestSuite2::test11()
     using Field =
         comms::field::ArrayList<
             Test11_FieldBase,
-            Test11_Variant
+            Test11_Variant<>
         >;
 
     static_assert(!Field::isVersionDependent(), "Must be version dependent");
@@ -987,6 +992,8 @@ void FieldsTestSuite2::test11()
 }
 
 using Test12_FieldBase = FieldsTestSuite2::BeFieldBase;
+
+template <typename...>
 class Test12_Field : public
     comms::field::Bundle<
         Test12_FieldBase,
@@ -1013,7 +1020,7 @@ public:
 
 void FieldsTestSuite2::test12()
 {
-    using Field = Test12_Field;
+    using Field = Test12_Field<>;
     do {
         Field field;
 
@@ -1091,7 +1098,7 @@ void FieldsTestSuite2::test12()
 
 void FieldsTestSuite2::test13()
 {
-    using Field = Test12_Field; // Same field as previous test
+    using Field = Test12_Field<>; // Same field as previous test
     Field field;
     field.field_value().value() = 0x12;
 
@@ -1142,6 +1149,8 @@ void FieldsTestSuite2::test13()
 }
 
 using Test14_FieldBase = FieldsTestSuite2::BeFieldBase;
+
+template <typename...>
 class Test14_Field : public
     comms::field::Bundle<
         Test14_FieldBase,
@@ -1176,7 +1185,7 @@ public:
 
 void FieldsTestSuite2::test14()
 {
-    using Field = Test14_Field;
+    using Field = Test14_Field<>;
     Field field;
     field.field_value().value() = 0x1234;
 
@@ -1409,7 +1418,7 @@ public:
     }
 };
 
-template <typename... TParams>
+template <typename...>
 class Test17_BundleField : public
     comms::field::Bundle<
         FieldsTestSuite2::BeFieldBase,
@@ -1924,6 +1933,7 @@ void FieldsTestSuite2::test29()
 
 using Test30_FieldBase = comms::Field<comms::option::BigEndian>;
 
+template <typename...>
 class Test30_Mem1 : public
     comms::field::Bundle<
         Test30_FieldBase,
@@ -1945,6 +1955,7 @@ public:
     COMMS_FIELD_MEMBERS_NAMES(key, val);
 };
 
+template <typename...>
 class Test30_Mem2 : public
     comms::field::Bundle<
         Test30_FieldBase,
@@ -1966,12 +1977,13 @@ public:
     COMMS_FIELD_MEMBERS_NAMES(key, val);
 };
 
+template <typename...>
 class Test30_Field : public
     comms::field::Variant<
         Test30_FieldBase,
         std::tuple<
-            Test30_Mem1,
-            Test30_Mem2
+            Test30_Mem1<>,
+            Test30_Mem2<>
         >,
         comms::option::def::VariantHasCustomResetOnDestruct
     >
@@ -1980,8 +1992,8 @@ class Test30_Field : public
         comms::field::Variant<
             Test30_FieldBase,
             std::tuple<
-                Test30_Mem1,
-                Test30_Mem2
+                Test30_Mem1<>,
+                Test30_Mem2<>
             >,
             comms::option::def::VariantHasCustomResetOnDestruct
         >;
@@ -2018,8 +2030,8 @@ public:
 
 void FieldsTestSuite2::test30()
 {
-    Test30_Field field;
-    TS_ASSERT_EQUALS(field.currentField(), std::tuple_size<Test30_Field::Members>::value);
+    Test30_Field<> field;
+    TS_ASSERT_EQUALS(field.currentField(), std::tuple_size<Test30_Field<>::Members>::value);
 
     do {
         static const char Buf1[] = {
