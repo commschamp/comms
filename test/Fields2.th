@@ -1414,7 +1414,7 @@ class Test17_BundleField : public
     comms::field::Bundle<
         FieldsTestSuite2::BeFieldBase,
         std::tuple<
-            Test17_LengthField<TParams...>,
+            Test17_LengthField,
             comms::field::String<FieldsTestSuite2::BeFieldBase>
         >,
         comms::option::RemLengthMemberField<0>
