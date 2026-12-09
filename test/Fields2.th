@@ -1409,11 +1409,12 @@ public:
     }
 };
 
+template <typename... TParams>
 class Test17_BundleField : public
     comms::field::Bundle<
         FieldsTestSuite2::BeFieldBase,
         std::tuple<
-            Test17_LengthField,
+            Test17_LengthField<TParams...>,
             comms::field::String<FieldsTestSuite2::BeFieldBase>
         >,
         comms::option::RemLengthMemberField<0>
@@ -1435,7 +1436,7 @@ public:
 
 void FieldsTestSuite2::test17()
 {
-    using Field = Test17_BundleField;
+    using Field = Test17_BundleField<>;
     do {
         Field field;
         static const char Buf[] = {
