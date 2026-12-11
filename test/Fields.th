@@ -2847,7 +2847,7 @@ void FieldsTestSuite::test58()
 
     do {
         Field3 field;
-        field.setValue(2000U);
+        field.setValue(200U);
         static_assert(comms::units::isMilliseconds(field), "Invalid units");
         TS_ASSERT_EQUALS(field.value(), 200U);
         TS_ASSERT_EQUALS(comms::units::getMilliseconds<unsigned>(field), 200U);
@@ -3050,7 +3050,7 @@ void FieldsTestSuite::test60()
 
     do {
         Field3 field;
-        field.setValue(2000U);
+        field.setValue(200U);
         static_assert(comms::units::isMillimeters(field), "Invalid units");
         TS_ASSERT_EQUALS(field.value(), 200U);
         TS_ASSERT_EQUALS(comms::units::getMillimeters<unsigned>(field), 200U);
