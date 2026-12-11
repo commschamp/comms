@@ -110,12 +110,6 @@ public:
     /// @brief Default constructor.
     EnumValue() = default;
 
-    /// @brief Constructor
-    explicit EnumValue(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
     /// @brief Copy constructor
     EnumValue(const EnumValue&) = default;
 
@@ -447,24 +441,20 @@ constexpr bool isEnumValue()
     return std::is_same<typename T::CommsTag, tag::Enum>::value;
 }
 
-/// @brief Upcast type of the field definition to its parent comms::field::EnumValue type
+/// @brief Upcast type of the field definition to its parent @ref comms::field::EnumValue type
 ///     in order to have access to its internal types.
 /// @related comms::field::EnumValue
 template <typename TFieldBase, typename TEnum, typename... TOptions>
-inline
-EnumValue<TFieldBase, TEnum, TOptions...>&
-toFieldBase(EnumValue<TFieldBase, TEnum, TOptions...>& field)
+inline auto toFieldBase(EnumValue<TFieldBase, TEnum, TOptions...>& field) -> decltype(field)
 {
     return field;
 }
 
-/// @brief Upcast type of the field definition to its parent comms::field::EnumValue type
+/// @brief Upcast type of the field definition to its parent @ref comms::field::EnumValue type
 ///     in order to have access to its internal types.
 /// @related comms::field::EnumValue
 template <typename TFieldBase, typename TEnum, typename... TOptions>
-inline
-const EnumValue<TFieldBase, TEnum, TOptions...>&
-toFieldBase(const EnumValue<TFieldBase, TEnum, TOptions...>& field)
+inline auto toFieldBase(const EnumValue<TFieldBase, TEnum, TOptions...>& field) -> decltype(field)
 {
     return field;
 }

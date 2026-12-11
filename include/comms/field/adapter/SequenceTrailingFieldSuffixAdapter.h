@@ -34,25 +34,7 @@ class SequenceTrailingFieldSuffixAdapter : public TBase
             "Suffix fields must not be version dependent");
 
 public:
-    using ValueType = typename BaseImpl::ValueType;
     using ElementType = typename BaseImpl::ElementType;
-
-    SequenceTrailingFieldSuffixAdapter() = default;
-
-    explicit SequenceTrailingFieldSuffixAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    explicit SequenceTrailingFieldSuffixAdapter(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
-    SequenceTrailingFieldSuffixAdapter(const SequenceTrailingFieldSuffixAdapter&) = default;
-    SequenceTrailingFieldSuffixAdapter(SequenceTrailingFieldSuffixAdapter&&) = default;
-    SequenceTrailingFieldSuffixAdapter& operator=(const SequenceTrailingFieldSuffixAdapter&) = default;
-    SequenceTrailingFieldSuffixAdapter& operator=(SequenceTrailingFieldSuffixAdapter&&) = default;
 
     constexpr std::size_t length() const
     {

@@ -600,25 +600,6 @@
 ///     COMMS_BITMASK_BITS_SEQ(first, second, third, fourth);
 /// }
 /// @endcode
-/// <b style="color:red">WARNING:</b> Some compilers, such as @b clang or earlier
-/// versions of @b gcc (v4.9 and earlier) may have problems compiling the
-/// #COMMS_BITMASK_BITS_ACCESS() and #COMMS_BITMASK_BITS_SEQ() macros
-/// even though they contain valid C++11 code. If the compilation failure
-/// happens and the bitmask definition class is @b NOT a template one (like
-/// in the example above), then try to substitute the used macros with
-/// #COMMS_BITMASK_BITS_ACCESS_NOTEMPLATE() and #COMMS_BITMASK_BITS_SEQ_NOTEMPLATE()
-/// respectively. For example:
-/// @code
-/// struct MyBitmask : public
-///     comms::field::BitmaskValue<
-///         MyFieldBase,
-///         comms::option::def::FixedLength<1>,
-///         comms::option::def::BitmaskReservedBits<0xf0, 0> // 4 MSBs are reserved
-///     >
-/// {
-///     COMMS_BITMASK_BITS_SEQ_NOTEMPLATE(first, second, third, fourth);
-/// }
-/// @endcode
 /// However, when the defined bitmask class is a template, then the inner
 /// definition of @b Base type, which specifies the exact type of the base
 /// class, is required. For example:
@@ -827,20 +808,6 @@
 /// auto parity = field.field_parity().value();
 /// auto flags = field.flags.value();
 /// @endcode
-/// <b>SIDE NOTE:</b> In addition to #COMMS_FIELD_MEMBERS_NAMES() macro
-/// there is #COMMS_FIELD_MEMBERS_ACCESS() one. It is very similar to
-/// #COMMS_FIELD_MEMBERS_NAMES() but does @b NOT (re)define the inner @b Field_*
-/// types. It also does not require (except for @b clang) having base class to
-/// be (re)defined as inner @b Base type.
-/// @code
-/// class SerialConfigField : public comms::field::Bitfield<...>
-/// {
-/// public:
-///     COMMS_FIELD_MEMBERS_ACCESS(baud, parity, flags);
-/// }
-/// @endcode
-/// In fact #COMMS_FIELD_MEMBERS_NAMES() is implemented as the wrapper
-/// around #COMMS_FIELD_MEMBERS_ACCESS().
 ///
 /// @section sec_field_tutorial_bundle Bundle Fields
 /// There are cases when multiple independent fields need to be bundled into
@@ -894,8 +861,7 @@
 /// Please refer to the class documentation for the list of supported options.
 ///
 /// Just like with the @ref sec_field_tutorial_bitfield, the names to the
-/// member fields can be provided by using #COMMS_FIELD_MEMBERS_NAMES() or
-/// #COMMS_FIELD_MEMBERS_ACCESS() macro.
+/// member fields can be provided by using #COMMS_FIELD_MEMBERS_NAMES() macro.
 /// @code
 /// class MyBundle : public comms::field::Bundle<...>
 /// {
@@ -1884,20 +1850,6 @@
 /// auto& prop1 = var.accessField_prop1(); // Get access to Property1 interface
 /// ...
 /// @endcode
-/// <b>SIDE NOTE:</b> In addition to #COMMS_VARIANT_MEMBERS_NAMES() macro
-/// there is #COMMS_VARIANT_MEMBERS_ACCESS() one. It is very similar to
-/// #COMMS_VARIANT_MEMBERS_NAMES() but does @b NOT (re)define the inner @b Field_*
-/// types. It also does not require (except for @b clang) having base class to
-/// be (re)defined as inner @b Base type.
-/// @code
-/// class MyVariant : public comms::field::Variant<...>
-/// {
-/// public:
-///     COMMS_VARIANT_MEMBERS_ACCESS(prop1, prop2, prop3);
-/// }
-/// @endcode
-/// In fact #COMMS_VARIANT_MEMBERS_NAMES() is implemented as the wrapper
-/// around #COMMS_VARIANT_MEMBERS_ACCESS().
 ///
 /// @section sec_field_tutorial_common_options Common Options or Modifications for the Fields
 /// There are options that suitable only to numeric fields, such as

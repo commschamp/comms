@@ -57,18 +57,6 @@ public:
 
     using Endian = typename BaseImpl::Endian;
 
-    FixedBitLengthAdapter() = default;
-
-    explicit FixedBitLengthAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    FixedBitLengthAdapter(const FixedBitLengthAdapter&) = default;
-    FixedBitLengthAdapter(FixedBitLengthAdapter&&) = default;
-    FixedBitLengthAdapter& operator=(const FixedBitLengthAdapter&) = default;
-    FixedBitLengthAdapter& operator=(FixedBitLengthAdapter&&) = default;
-
     static constexpr std::size_t length()
     {
         return Length;

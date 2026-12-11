@@ -43,25 +43,7 @@ public:
 
     using ValueType = typename BaseImpl::ValueType;
     using SerialisedType = typename BaseImpl::SerialisedType;
-
     using Endian = typename BaseImpl::Endian;
-
-    AvailableLengthAdapter() = default;
-
-    explicit AvailableLengthAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    explicit AvailableLengthAdapter(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
-    AvailableLengthAdapter(const AvailableLengthAdapter&) = default;
-    AvailableLengthAdapter(AvailableLengthAdapter&&) = default;
-    AvailableLengthAdapter& operator=(const AvailableLengthAdapter&) = default;
-    AvailableLengthAdapter& operator=(AvailableLengthAdapter&&) = default;
 
     void setForcedLength(int len)
     {

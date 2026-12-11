@@ -29,26 +29,6 @@ class FailOnInvalidAdapter : public TBase
 {
     using BaseImpl = TBase;
 public:
-
-    using ValueType = typename BaseImpl::ValueType;
-
-    FailOnInvalidAdapter() = default;
-
-    explicit FailOnInvalidAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    explicit FailOnInvalidAdapter(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
-    FailOnInvalidAdapter(const FailOnInvalidAdapter&) = default;
-    FailOnInvalidAdapter(FailOnInvalidAdapter&&) = default;
-    FailOnInvalidAdapter& operator=(const FailOnInvalidAdapter&) = default;
-    FailOnInvalidAdapter& operator=(FailOnInvalidAdapter&&) = default;
-
     template <typename TIter>
     comms::ErrorStatus read(TIter& iter, std::size_t len)
     {

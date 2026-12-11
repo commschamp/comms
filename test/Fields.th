@@ -2411,7 +2411,7 @@ struct Test50_Field : public comms::field::BitmaskValue<
     comms::option::FixedLength<1> >
 {
     COMMS_BITMASK_BITS(first, second, third, fourth, sixth=5, seventh, eighth);
-    COMMS_BITMASK_BITS_ACCESS_NOTEMPLATE(first, second, third, fourth, sixth, seventh, eighth);
+    COMMS_BITMASK_BITS_ACCESS(first, second, third, fourth, sixth, seventh, eighth);
 
     static constexpr ValueType FirstMask = bitAsMask(BitIdx_first);
     static constexpr ValueType SecondMask = bitAsMask(BitIdx_second);
@@ -2490,7 +2490,8 @@ void FieldsTestSuite::test50()
     TS_ASSERT(field2.hasAllBitsSet_M0());
 }
 
-class Field_51 : public comms::field::Bitfield<
+class Field_51 : public 
+    comms::field::Bitfield<
         comms::Field<FieldsTestSuite::BigEndianOpt>,
         std::tuple<
             comms::field::IntValue<
@@ -2506,8 +2507,24 @@ class Field_51 : public comms::field::Bitfield<
         >
     >
 {
+    using Base = 
+        comms::field::Bitfield<
+            comms::Field<FieldsTestSuite::BigEndianOpt>,
+            std::tuple<
+                comms::field::IntValue<
+                    comms::Field<FieldsTestSuite::BigEndianOpt>,
+                    std::uint8_t,
+                    comms::option::FixedBitLength<2>
+                >,
+                comms::field::BitmaskValue<
+                    comms::Field<FieldsTestSuite::BigEndianOpt>,
+                    comms::option::FixedLength<1>,
+                    comms::option::FixedBitLength<6>
+                >
+            >
+        >;
 public:
-    COMMS_FIELD_MEMBERS_ACCESS(name1, name2)
+    COMMS_FIELD_MEMBERS_NAMES(name1, name2)
 };
 
 void FieldsTestSuite::test51()
@@ -2590,7 +2607,8 @@ void FieldsTestSuite::test53()
     static_assert(!Field::isVersionDependent(),
         "Invalid version dependency assumption");
 
-    Field field(std::numeric_limits<std::int32_t>::max());
+    Field field;
+    field.value() = std::numeric_limits<std::int32_t>::max();
     static const double ExpVal1 =
         (static_cast<double>(std::numeric_limits<std::int32_t>::max()) * 180) / 0x800000;
     TS_ASSERT_EQUALS(field.scaleAs<double>(), ExpVal1);
@@ -2607,7 +2625,8 @@ void FieldsTestSuite::test54()
     static_assert(!Field::isVersionDependent(),
         "Invalid version dependency assumption");
 
-    Field field(1);
+    Field field;
+    field.setValue(1);
 
     TS_ASSERT_EQUALS(field.value(), 1);
     TS_ASSERT_EQUALS(field.scaleAs<int>(), 100);
@@ -2788,7 +2807,8 @@ void FieldsTestSuite::test58()
     static_assert(Field1::hasScaling(), "Invalid assumption");
 
     do {
-        Field1 field(1U);
+        Field1 field;
+        field.setValue(1U);
         static_assert(comms::units::isNanoseconds(field), "Invalid units");
         TS_ASSERT_EQUALS(field.value(), 1U);
         TS_ASSERT_EQUALS(comms::units::getNanoseconds<unsigned>(field), 100U);
@@ -2807,7 +2827,8 @@ void FieldsTestSuite::test58()
     static_assert(comms::units::isMicroseconds<Field2>(), "Invalid units");
 
     do {
-        Field2 field(5U);
+        Field2 field;
+        field.setValue(5U);
         static_assert(comms::units::isMicroseconds(field), "Invalid units");
         TS_ASSERT_EQUALS(field.value(), 5U);
         TS_ASSERT_EQUALS(comms::units::getMicroseconds<unsigned>(field), 500U);
@@ -2825,7 +2846,8 @@ void FieldsTestSuite::test58()
     static_assert(comms::units::isMilliseconds<Field3>(), "Invalid units");
 
     do {
-        Field3 field(200U);
+        Field3 field;
+        field.setValue(2000U);
         static_assert(comms::units::isMilliseconds(field), "Invalid units");
         TS_ASSERT_EQUALS(field.value(), 200U);
         TS_ASSERT_EQUALS(comms::units::getMilliseconds<unsigned>(field), 200U);
@@ -2844,7 +2866,8 @@ void FieldsTestSuite::test58()
     static_assert(comms::units::isSeconds<Field4>(), "Invalid units");
 
     do {
-        Field4 field(1U);
+        Field4 field;
+        field.setValue(1U);
         static_assert(comms::units::isSeconds(field), "Invalid units");
         TS_ASSERT_EQUALS(field.value(), 1U);
         TS_ASSERT_DELTA(comms::units::getSeconds<double>(field), 0.1, epsilon<double>());
@@ -2863,7 +2886,8 @@ void FieldsTestSuite::test58()
     static_assert(comms::units::isMinutes<Field5>(), "Invalid units");
 
     do {
-        Field5 field(1U);
+        Field5 field;
+        field.setValue(1U);
         static_assert(comms::units::isMinutes(field), "Invalid units");
         TS_ASSERT_EQUALS(field.value(), 1U);
         TS_ASSERT_DELTA(comms::units::getMinutes<double>(field), 0.1, epsilon<double>());
@@ -2882,7 +2906,8 @@ void FieldsTestSuite::test58()
     static_assert(comms::units::isHours<Field6>(), "Invalid units");
 
     do {
-        Field6 field(1U);
+        Field6 field;
+        field.setValue(1U);
         static_assert(comms::units::isHours(field), "Invalid units");
         TS_ASSERT_EQUALS(field.value(), 1U);
         TS_ASSERT_DELTA(comms::units::getHours<double>(field), 0.1, epsilon<double>());
@@ -2901,7 +2926,8 @@ void FieldsTestSuite::test58()
     static_assert(comms::units::isDays<Field7>(), "Invalid units");
 
     do {
-        Field7 field(1U);
+        Field7 field;
+        field.setValue(1U);
         static_assert(comms::units::isDays(field), "Invalid units");
         TS_ASSERT_EQUALS(field.value(), 1U);
         TS_ASSERT_DELTA(comms::units::getDays<double>(field), (double)1/12, epsilon<double>());
@@ -2919,7 +2945,8 @@ void FieldsTestSuite::test58()
     static_assert(comms::units::isWeeks<Field8>(), "Invalid units");
 
     do {
-        Field8 field(1U);
+        Field8 field;
+        field.setValue(1U);
         static_assert(comms::units::isWeeks(field), "Invalid units");
         TS_ASSERT_EQUALS(field.value(), 1U);
         TS_ASSERT_EQUALS(comms::units::getWeeks<unsigned>(field), 1U);
@@ -2983,7 +3010,8 @@ void FieldsTestSuite::test60()
     static_assert(comms::units::isNanometers<Field1>(), "Invalid units");
 
     do {
-        Field1 field(1U);
+        Field1 field;
+        field.setValue(1U);
         static_assert(comms::units::isNanometers(field), "Invalid units");
         TS_ASSERT_EQUALS(field.value(), 1U);
         TS_ASSERT_EQUALS(comms::units::getNanometers<unsigned>(field), 100U);
@@ -3002,7 +3030,8 @@ void FieldsTestSuite::test60()
     static_assert(comms::units::isMicrometers<Field2>(), "Invalid units");
 
     do {
-        Field2 field(5U);
+        Field2 field;
+        field.setValue(5U);
         static_assert(comms::units::isMicrometers(field), "Invalid units");
         TS_ASSERT_EQUALS(field.value(), 5U);
         TS_ASSERT_EQUALS(comms::units::getMicrometers<unsigned>(field), 500U);
@@ -3020,7 +3049,8 @@ void FieldsTestSuite::test60()
     static_assert(comms::units::isMillimeters<Field3>(), "Invalid units");
 
     do {
-        Field3 field(200U);
+        Field3 field;
+        field.setValue(2000U);
         static_assert(comms::units::isMillimeters(field), "Invalid units");
         TS_ASSERT_EQUALS(field.value(), 200U);
         TS_ASSERT_EQUALS(comms::units::getMillimeters<unsigned>(field), 200U);
@@ -3039,7 +3069,8 @@ void FieldsTestSuite::test60()
     static_assert(comms::units::isMeters<Field4>(), "Invalid units");
 
     do {
-        Field4 field(1U);
+        Field4 field;
+        field.setValue(1U);
         static_assert(comms::units::isMeters(field), "Invalid units");
         TS_ASSERT_EQUALS(field.value(), 1U);
         TS_ASSERT_DELTA(comms::units::getMeters<double>(field), 0.1, epsilon<double>());
@@ -3058,7 +3089,8 @@ void FieldsTestSuite::test60()
     static_assert(comms::units::isCentimeters<Field5>(), "Invalid units");
 
     do {
-        Field5 field(1U);
+        Field5 field;
+        field.setValue(1U);
         static_assert(comms::units::isCentimeters(field), "Invalid units");
         TS_ASSERT_EQUALS(field.value(), 1U);
         TS_ASSERT_DELTA(comms::units::getCentimeters<double>(field), 0.1, epsilon<double>());
@@ -3077,7 +3109,8 @@ void FieldsTestSuite::test60()
     static_assert(comms::units::isKilometers<Field6>(), "Invalid units");
 
     do {
-        Field6 field(1U);
+        Field6 field;
+        field.setValue(1U);
         static_assert(comms::units::isKilometers(field), "Invalid units");
         TS_ASSERT_EQUALS(field.value(), 1U);
         TS_ASSERT_DELTA(comms::units::getKilometers<double>(field), 0.1, epsilon<double>());
@@ -3145,7 +3178,8 @@ void FieldsTestSuite::test62()
     static_assert(comms::units::isNanometersPerSecond<Field1>(), "Invalid units");
 
     do {
-        Field1 field(1U);
+        Field1 field;
+        field.setValue(1U);
         static_assert(comms::units::isNanometersPerSecond(field), "Invalid units");
         TS_ASSERT_EQUALS(field.value(), 1U);
         TS_ASSERT_EQUALS(comms::units::getNanometersPerSecond<unsigned>(field), 100U);
@@ -3164,7 +3198,8 @@ void FieldsTestSuite::test62()
     static_assert(comms::units::isMicrometersPerSecond<Field2>(), "Invalid units");
 
     do {
-        Field2 field(5U);
+        Field2 field;
+        field.setValue(5U);
         static_assert(comms::units::isMicrometersPerSecond(field), "Invalid units");
         TS_ASSERT_EQUALS(field.value(), 5U);
         TS_ASSERT_EQUALS(comms::units::getMicrometersPerSecond<unsigned>(field), 500U);
@@ -3182,7 +3217,8 @@ void FieldsTestSuite::test62()
     static_assert(comms::units::isMillimetersPerSecond<Field3>(), "Invalid units");
 
     do {
-        Field3 field(200U);
+        Field3 field;
+        field.setValue(200U);
         static_assert(comms::units::isMillimetersPerSecond(field), "Invalid units");
         TS_ASSERT_EQUALS(field.value(), 200U);
         TS_ASSERT_EQUALS(comms::units::getMillimetersPerSecond<unsigned>(field), 200U);
@@ -3201,7 +3237,8 @@ void FieldsTestSuite::test62()
     static_assert(comms::units::isMetersPerSecond<Field4>(), "Invalid units");
 
     do {
-        Field4 field(1U);
+        Field4 field;
+        field.setValue(1U);
         static_assert(comms::units::isMetersPerSecond(field), "Invalid units");
         TS_ASSERT_EQUALS(field.value(), 1U);
         TS_ASSERT_DELTA(comms::units::getMetersPerSecond<double>(field), 0.1, epsilon<double>());
@@ -3220,7 +3257,8 @@ void FieldsTestSuite::test62()
     static_assert(comms::units::isCentimetersPerSecond<Field5>(), "Invalid units");
 
     do {
-        Field5 field(1U);
+        Field5 field;
+        field.setValue(1U);
         static_assert(comms::units::isCentimetersPerSecond(field), "Invalid units");
         TS_ASSERT_EQUALS(field.value(), 1U);
         TS_ASSERT_DELTA(comms::units::getCentimetersPerSecond<double>(field), 0.1, epsilon<double>());
@@ -3238,7 +3276,8 @@ void FieldsTestSuite::test62()
     static_assert(comms::units::isKilometersPerHour<Field6>(), "Invalid units");
 
     do {
-        Field6 field(36U);
+        Field6 field;
+        field.setValue(36U);
         static_assert(comms::units::isKilometersPerHour(field), "Invalid units");
         TS_ASSERT_EQUALS(field.value(), 36U);
         TS_ASSERT_EQUALS(comms::units::getMetersPerSecond<unsigned>(field), 10U);
@@ -3255,7 +3294,8 @@ void FieldsTestSuite::test62()
     static_assert(comms::units::isKilometersPerSecond<Field7>(), "Invalid units");
 
     do {
-        Field7 field(1U);
+        Field7 field;
+        field.setValue(1U);
         static_assert(comms::units::isKilometersPerSecond(field), "Invalid units");
         TS_ASSERT_EQUALS(field.value(), 1U);
         TS_ASSERT_EQUALS(comms::units::getMetersPerSecond<unsigned>(field), 1000U);
@@ -3749,7 +3789,7 @@ void FieldsTestSuite::test70()
 }
 
 template <typename...>
-struct Test71_Field : public
+class Test71_Field : public
     comms::field::Bundle<
         comms::Field<comms::option::BigEndian>,
         std::tuple<
@@ -3769,7 +3809,28 @@ struct Test71_Field : public
         comms::option::HasCustomRefresh
     >
 {
-    COMMS_FIELD_MEMBERS_ACCESS(mask, val);
+    using Base = 
+        comms::field::Bundle<
+            comms::Field<comms::option::BigEndian>,
+            std::tuple<
+                comms::field::IntValue<
+                    comms::Field<comms::option::BigEndian>,
+                    std::uint8_t
+                >,
+                comms::field::Optional<
+                    comms::field::IntValue<
+                        comms::Field<comms::option::BigEndian>,
+                        std::uint8_t
+                    >,
+                    comms::option::DefaultOptionalMode<comms::field::OptionalMode::Missing>
+                >
+            >,
+            comms::option::HasCustomRead,
+            comms::option::HasCustomRefresh
+        >;
+        
+public:
+    COMMS_FIELD_MEMBERS_NAMES(mask, val);
 
     template <typename TIter>
     comms::ErrorStatus read(TIter& iter, std::size_t len)
@@ -4166,8 +4227,16 @@ class Test78_Field : public
         >
     >
 {
+    using Base = 
+        comms::field::Variant<
+            Test70_FieldBase,
+            std::tuple<
+                Test70_Mem1,
+                Test70_Mem2
+            >
+        >;    
 public:
-    COMMS_VARIANT_MEMBERS_ACCESS(mem1, mem2);
+    COMMS_VARIANT_MEMBERS_NAMES(mem1, mem2);
 };
 
 void FieldsTestSuite::test78()

@@ -299,15 +299,12 @@ public:
     using CommsTag = comms::field::tag::Bitfield;
 
     BasicBitfield() = default;
-    explicit BasicBitfield(const ValueType& val)
-      : m_members(val)
-    {
-    }
+    BasicBitfield(const BasicBitfield&) = default;
+    BasicBitfield(BasicBitfield&&) = default;
+    ~BasicBitfield() noexcept = default;
 
-    explicit BasicBitfield(ValueType&& val)
-      : m_members(std::move(val))
-    {
-    }
+    BasicBitfield& operator=(const BasicBitfield&) = default;
+    BasicBitfield& operator=(BasicBitfield&&) = default;
 
     const ValueType& value() const
     {

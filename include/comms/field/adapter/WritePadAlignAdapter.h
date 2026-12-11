@@ -39,25 +39,6 @@ class WritePadAlignAdapter : public TBase
     static const bool WritePadInLength = TWritePadInLength;
 
 public:
-    using ValueType = typename BaseImpl::ValueType;
-
-    WritePadAlignAdapter() = default;
-
-    explicit WritePadAlignAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    explicit WritePadAlignAdapter(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
-    WritePadAlignAdapter(const WritePadAlignAdapter&) = default;
-    WritePadAlignAdapter(WritePadAlignAdapter&&) = default;
-    WritePadAlignAdapter& operator=(const WritePadAlignAdapter&) = default;
-    WritePadAlignAdapter& operator=(WritePadAlignAdapter&&) = default;
-
     template <typename TIter>
     ErrorStatus write(TIter& iter, std::size_t size) const
     {

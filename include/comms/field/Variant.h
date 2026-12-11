@@ -77,7 +77,6 @@ namespace field
 /// @extends comms::Field
 /// @headerfile comms/field/Variant.h
 /// @see COMMS_VARIANT_MEMBERS_NAMES()
-/// @see COMMS_VARIANT_MEMBERS_ACCESS()
 template <typename TFieldBase, typename TMembers, typename... TOptions>
 class Variant : public
     details::AdaptBasicFieldT<
@@ -138,18 +137,6 @@ public:
     /// @brief Default constructor
     /// @details Invokes default constructor of every wrapped field
     Variant() = default;
-
-    /// @brief Constructor
-    explicit Variant(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    /// @brief Constructor
-    explicit Variant(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
 
     /// @brief Compile time inquiry of whether @ref comms::option::def::FailOnInvalid option
     ///     has been used.
@@ -724,24 +711,20 @@ constexpr bool isVariant()
     return std::is_same<typename T::CommsTag, tag::Variant>::value;
 }
 
-/// @brief Upcast type of the field definition to its parent comms::field::Variant type
+/// @brief Upcast type of the field definition to its parent @ref comms::field::Variant type
 ///     in order to have access to its internal types.
 /// @related comms::field::Variant
 template <typename TFieldBase, typename TMembers, typename... TOptions>
-inline
-Variant<TFieldBase, TMembers, TOptions...>&
-toFieldBase(Variant<TFieldBase, TMembers, TOptions...>& field)
+inline auto toFieldBase(Variant<TFieldBase, TMembers, TOptions...>& field) -> decltype(field)
 {
     return field;
 }
 
-/// @brief Upcast type of the field definition to its parent comms::field::Variant type
+/// @brief Upcast type of the field definition to its parent @ref comms::field::Variant type
 ///     in order to have access to its internal types.
 /// @related comms::field::Variant
 template <typename TFieldBase, typename TMembers, typename... TOptions>
-inline
-const Variant<TFieldBase, TMembers, TOptions...>&
-toFieldBase(const Variant<TFieldBase, TMembers, TOptions...>& field)
+inline auto toFieldBase(const Variant<TFieldBase, TMembers, TOptions...>& field) -> decltype(field)
 {
     return field;
 }
@@ -917,7 +900,6 @@ toFieldBase(const Variant<TFieldBase, TMembers, TOptions...>& field)
 ///     See @ref sec_field_tutorial_variant for more examples and details
 /// @param[in] ... List of member fields' names.
 /// @note Defined in "comms/field/Variant.h"
-/// @see #COMMS_VARIANT_MEMBERS_ACCESS()
 /// @see @ref sec_field_tutorial_variant
 #define COMMS_VARIANT_MEMBERS_NAMES(...) \
     COMMS_EXPAND(COMMS_VARIANT_MEMBERS_ACCESS(__VA_ARGS__)) \

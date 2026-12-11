@@ -71,6 +71,24 @@ constexpr bool hasElementType()
 
 // ----------------------------------------------------------
 
+template <typename T, typename = void>
+struct HasBaseType : std::false_type
+{
+};
+
+template <typename T>
+struct HasBaseType<T, std::void_t<typename T::Base>> : std::true_type
+{
+};
+
+template <class T>
+constexpr bool hasBaseType()
+{
+    return HasBaseType<T>::value;
+}
+
+// ----------------------------------------------------------
+
 } // namespace details
 
 } // namespace comms

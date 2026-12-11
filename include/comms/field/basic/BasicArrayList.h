@@ -127,17 +127,6 @@ public:
         >;
 
     BasicArrayList() = default;
-
-    explicit BasicArrayList(const ValueType& val)
-      : m_value(val)
-    {
-    }
-
-    explicit BasicArrayList(ValueType&& val)
-      : m_value(std::move(val))
-    {
-    }
-
     BasicArrayList(const BasicArrayList&) = default;
     BasicArrayList(BasicArrayList&&) = default;
     BasicArrayList& operator=(const BasicArrayList&) = default;

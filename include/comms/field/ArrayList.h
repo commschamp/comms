@@ -257,18 +257,6 @@ public:
         /// @brief Default constructor
     ArrayList() = default;
 
-    /// @brief Value constructor
-    explicit ArrayList(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    /// @brief Value constructor
-    explicit ArrayList(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
     /// @brief Copy constructor
     ArrayList(const ArrayList&) = default;
 
@@ -622,7 +610,7 @@ public:
     ///     used. The function can be used to access the termination field value after
     ///     the @b read and/or before the @b write operations.
     /// @pre @ref hasTerminationFieldSuffix() returns true.
-    auto terminationFieldSuffix() -> decltype(BaseImpl::terminationFieldSuffix())
+    decltype(auto) terminationFieldSuffix()
     {
         return BaseImpl::terminationFieldSuffix();
     }
@@ -632,7 +620,7 @@ public:
     ///     used. The function can be used to access the termination field value after
     ///     the @b read and/or before the @b write operations.
     /// @pre @ref hasTerminationFieldSuffix() returns true.
-    auto terminationFieldSuffix() const -> decltype(BaseImpl::terminationFieldSuffix())
+    decltype(auto) terminationFieldSuffix() const
     {
         return BaseImpl::terminationFieldSuffix();
     }
@@ -738,24 +726,20 @@ constexpr bool isArrayList()
         std::is_same<typename T::CommsTag, tag::RawArrayList>::value;
 }
 
-/// @brief Upcast type of the field definition to its parent comms::field::ArrayList type
+/// @brief Upcast type of the field definition to its parent @ref comms::field::ArrayList type
 ///     in order to have access to its internal types.
 /// @related comms::field::ArrayList
 template <typename TFieldBase, typename TElement, typename... TOptions>
-inline
-ArrayList<TFieldBase, TElement, TOptions...>&
-toFieldBase(ArrayList<TFieldBase, TElement, TOptions...>& field)
+inline auto toFieldBase(ArrayList<TFieldBase, TElement, TOptions...>& field) -> decltype(field)
 {
     return field;
 }
 
-/// @brief Upcast type of the field definition to its parent comms::field::ArrayList type
+/// @brief Upcast type of the field definition to its parent @ref comms::field::ArrayList type
 ///     in order to have access to its internal types.
 /// @related comms::field::ArrayList
 template <typename TFieldBase, typename TElement, typename... TOptions>
-inline
-const ArrayList<TFieldBase, TElement, TOptions...>&
-toFieldBase(const ArrayList<TFieldBase, TElement, TOptions...>& field)
+inline auto toFieldBase(const ArrayList<TFieldBase, TElement, TOptions...>& field) -> decltype(field)
 {
     return field;
 }

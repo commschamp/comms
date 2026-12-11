@@ -41,12 +41,6 @@ public:
     using DisplayOffsetType = typename std::make_signed<ValueType>::type;
 
     BasicIntValue() = default;
-
-    explicit BasicIntValue(ValueType val)
-      : m_value(val)
-    {
-    }
-
     BasicIntValue(const BasicIntValue&) = default;
     BasicIntValue(BasicIntValue&&) = default;
     ~BasicIntValue() noexcept = default;

@@ -39,25 +39,7 @@ class SequenceTerminationFieldSuffixAdapter : public TBase
             "Suffix fields must not be version dependent");
 
 public:
-    using ValueType = typename BaseImpl::ValueType;
     using ElementType = typename BaseImpl::ElementType;
-
-    SequenceTerminationFieldSuffixAdapter() = default;
-
-    explicit SequenceTerminationFieldSuffixAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    explicit SequenceTerminationFieldSuffixAdapter(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
-    SequenceTerminationFieldSuffixAdapter(const SequenceTerminationFieldSuffixAdapter&) = default;
-    SequenceTerminationFieldSuffixAdapter(SequenceTerminationFieldSuffixAdapter&&) = default;
-    SequenceTerminationFieldSuffixAdapter& operator=(const SequenceTerminationFieldSuffixAdapter&) = default;
-    SequenceTerminationFieldSuffixAdapter& operator=(SequenceTerminationFieldSuffixAdapter&&) = default;
 
     constexpr std::size_t length() const
     {

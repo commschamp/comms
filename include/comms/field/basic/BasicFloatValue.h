@@ -41,12 +41,6 @@ public:
     using CommsTag = comms::field::tag::Float;
 
     BasicFloatValue() = default;
-
-    explicit BasicFloatValue(ValueType val)
-      : m_value(val)
-    {
-    }
-
     BasicFloatValue(const BasicFloatValue&) = default;
     BasicFloatValue(BasicFloatValue&&) = default;
     ~BasicFloatValue() noexcept = default;

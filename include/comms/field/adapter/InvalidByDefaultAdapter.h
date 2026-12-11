@@ -23,26 +23,6 @@ class InvalidByDefaultAdapter : public TBase
 {
     using BaseImpl = TBase;
 public:
-
-    using ValueType = typename BaseImpl::ValueType;
-
-    InvalidByDefaultAdapter() = default;
-
-    explicit InvalidByDefaultAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    explicit InvalidByDefaultAdapter(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
-    InvalidByDefaultAdapter(const InvalidByDefaultAdapter&) = default;
-    InvalidByDefaultAdapter(InvalidByDefaultAdapter&&) = default;
-    InvalidByDefaultAdapter& operator=(const InvalidByDefaultAdapter&) = default;
-    InvalidByDefaultAdapter& operator=(InvalidByDefaultAdapter&&) = default;
-
     static constexpr bool valid()
     {
         return false;

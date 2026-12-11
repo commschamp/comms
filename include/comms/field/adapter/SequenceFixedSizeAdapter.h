@@ -41,19 +41,7 @@ public:
     using ValueType = typename BaseImpl::ValueType;
     using ElementType = typename BaseImpl::ElementType;
 
-    explicit SequenceFixedSizeAdapterBase(std::size_t maxSize)
-      : m_fixedSize(maxSize)
-    {
-    }
-
-    SequenceFixedSizeAdapterBase(std::size_t maxSize, const ValueType& val)
-      : BaseImpl(val),
-        m_fixedSize(maxSize)
-    {
-    }
-
-    SequenceFixedSizeAdapterBase(std::size_t maxSize, ValueType&& val)
-      : BaseImpl(std::move(val)),
+    explicit SequenceFixedSizeAdapterBase(std::size_t maxSize) :
         m_fixedSize(maxSize)
     {
     }
@@ -255,18 +243,8 @@ public:
     using ValueType = typename BaseImpl::ValueType;
     using ElementType = typename BaseImpl::ElementType;
 
-    explicit SequenceFixedSizeAdapter()
-      : BaseImpl(TSize)
-    {
-    }
-
-    explicit SequenceFixedSizeAdapter(const ValueType& val)
-      : BaseImpl(TSize, val)
-    {
-    }
-
-    SequenceFixedSizeAdapter(ValueType&& val)
-      : BaseImpl(TSize, std::move(val))
+    explicit SequenceFixedSizeAdapter() :
+        BaseImpl(TSize)
     {
     }
 

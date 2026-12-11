@@ -38,23 +38,6 @@ public:
         std::is_integral<ValueType>::value || std::is_enum<ValueType>::value || std::is_floating_point<ValueType>::value,
         "Only numeric fields are supported for multi range validation.");
 
-    NumValueMultiRangeValidatorAdapter() = default;
-
-    explicit NumValueMultiRangeValidatorAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    explicit NumValueMultiRangeValidatorAdapter(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
-    NumValueMultiRangeValidatorAdapter(const NumValueMultiRangeValidatorAdapter&) = default;
-    NumValueMultiRangeValidatorAdapter(NumValueMultiRangeValidatorAdapter&&) = default;
-    NumValueMultiRangeValidatorAdapter& operator=(const NumValueMultiRangeValidatorAdapter&) = default;
-    NumValueMultiRangeValidatorAdapter& operator=(NumValueMultiRangeValidatorAdapter&&) = default;
-
     bool valid() const
     {
         return BaseImpl::valid() &&

@@ -107,12 +107,6 @@ public:
     /// @details Initialises internal value to 0.
     FloatValue() = default;
 
-    /// @brief Constructor
-    explicit FloatValue(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
     /// @brief Compile time inquiry of whether @ref comms::option::def::FailOnInvalid option
     ///     has been used.
     static constexpr bool hasFailOnInvalid()
@@ -422,24 +416,20 @@ constexpr bool isFloatValue()
     return std::is_same<typename T::CommsTag, tag::Float>::value;
 }
 
-/// @brief Upcast type of the field definition to its parent comms::field::FloatValue type
+/// @brief Upcast type of the field definition to its parent @ref comms::field::FloatValue type
 ///     in order to have access to its internal types.
 /// @related comms::field::FloatValue
 template <typename TFieldBase, typename T, typename... TOptions>
-inline
-FloatValue<TFieldBase, T, TOptions...>&
-toFieldBase(FloatValue<TFieldBase, T, TOptions...>& field)
+inline auto toFieldBase(FloatValue<TFieldBase, T, TOptions...>& field) -> decltype(field)
 {
     return field;
 }
 
-/// @brief Upcast type of the field definition to its parent comms::field::FloatValue type
+/// @brief Upcast type of the field definition to its parent @ref comms::field::FloatValue type
 ///     in order to have access to its internal types.
 /// @related comms::field::FloatValue
 template <typename TFieldBase, typename T, typename... TOptions>
-inline
-const FloatValue<TFieldBase, T, TOptions...>&
-toFieldBase(const FloatValue<TFieldBase, T, TOptions...>& field)
+inline auto toFieldBase(const FloatValue<TFieldBase, T, TOptions...>& field) -> decltype(field)
 {
     return field;
 }

@@ -73,17 +73,6 @@ public:
     static_assert(sizeof(ElementType) == sizeof(char), "Single byte charactes only supported");
 
     BasicString() = default;
-
-    explicit BasicString(const ValueType& val)
-      : m_value(val)
-    {
-    }
-
-    explicit BasicString(ValueType&& val)
-      : m_value(std::move(val))
-    {
-    }
-
     BasicString(const BasicString&) = default;
     BasicString(BasicString&&) = default;
     BasicString& operator=(const BasicString&) = default;

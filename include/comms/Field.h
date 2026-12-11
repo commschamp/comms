@@ -354,7 +354,7 @@ protected:
 ///     member fields.
 /// @details Same as #COMMS_MSG_FIELD_ALIAS() but applicable to
 ///     @ref comms::field::Bundle field.
-/// @pre The macro #COMMS_FIELD_MEMBERS_ACCESS() needs to be used before
+/// @pre The macro #COMMS_FIELD_MEMBERS_NAMES() needs to be used before
 ///     #COMMS_FIELD_ALIAS() to define convenience access functions.
 #define COMMS_FIELD_ALIAS(f_, ...) COMMS_DO_ALIAS(field_, f_, __VA_ARGS__)
 

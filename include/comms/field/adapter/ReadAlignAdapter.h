@@ -33,26 +33,6 @@ class ReadAlignAdapter : public TBase
     static_assert((Align & (Align - 1U)) == 0, "Alignment parameter is expected to be power of 2");
     static const auto AlignMask = Align - 1U;
 public:
-
-    using ValueType = typename BaseImpl::ValueType;
-
-    ReadAlignAdapter() = default;
-
-    explicit ReadAlignAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    explicit ReadAlignAdapter(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
-    ReadAlignAdapter(const ReadAlignAdapter&) = default;
-    ReadAlignAdapter(ReadAlignAdapter&&) = default;
-    ReadAlignAdapter& operator=(const ReadAlignAdapter&) = default;
-    ReadAlignAdapter& operator=(ReadAlignAdapter&&) = default;
-
     template <typename TIter>
     ErrorStatus read(TIter& iter, std::size_t size)
     {

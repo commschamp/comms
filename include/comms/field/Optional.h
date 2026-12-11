@@ -86,20 +86,6 @@ public:
     /// @details The mode it is created in is OptionalMode::Tentative.
     Optional() = default;
 
-    /// @brief Construct the field.
-    /// @param[in] fieldSrc Field to be copied from during construction.
-    explicit Optional(const Field& fieldSrc)
-      : BaseImpl(fieldSrc)
-    {
-    }
-
-    /// @brief Construct the field.
-    /// @param[in] fieldSrc Field to be moved from during construction.
-    explicit Optional(Field&& fieldSrc)
-      : BaseImpl(std::move(fieldSrc))
-    {
-    }
-
     /// @brief Copy constructor
     Optional(const Optional&) = default;
 
@@ -532,24 +518,20 @@ constexpr bool isOptional()
     return std::is_same<typename T::CommsTag, tag::Optional>::value;
 }
 
-/// @brief Upcast type of the field definition to its parent comms::field::Optional type
+/// @brief Upcast type of the field definition to its parent @ref comms::field::Optional type
 ///     in order to have access to its internal types.
 /// @related comms::field::Optional
 template <typename TField, typename... TOptions>
-inline
-Optional<TField, TOptions...>&
-toFieldBase(Optional<TField, TOptions...>& field)
+inline auto toFieldBase(Optional<TField, TOptions...>& field) -> decltype(field)
 {
     return field;
 }
 
-/// @brief Upcast type of the field definition to its parent comms::field::Optional type
+/// @brief Upcast type of the field definition to its parent @ref comms::field::Optional type
 ///     in order to have access to its internal types.
 /// @related comms::field::Optional
 template <typename TField, typename... TOptions>
-inline
-const Optional<TField, TOptions...>&
-toFieldBase(const Optional<TField, TOptions...>& field)
+inline auto toFieldBase(const Optional<TField, TOptions...>& field) -> decltype(field)
 {
     return field;
 }

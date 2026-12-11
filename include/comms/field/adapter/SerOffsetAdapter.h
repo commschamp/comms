@@ -35,23 +35,6 @@ public:
     using SerialisedType = typename BaseImpl::SerialisedType;
     using Endian = typename BaseImpl::Endian;
 
-    SerOffsetAdapter() = default;
-
-    explicit SerOffsetAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    explicit SerOffsetAdapter(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
-    SerOffsetAdapter(const SerOffsetAdapter&) = default;
-    SerOffsetAdapter(SerOffsetAdapter&&) = default;
-    SerOffsetAdapter& operator=(const SerOffsetAdapter&) = default;
-    SerOffsetAdapter& operator=(SerOffsetAdapter&&) = default;
-
     template <typename TIter>
     ErrorStatus read(TIter& iter, std::size_t size)
     {

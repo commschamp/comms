@@ -25,26 +25,6 @@ class CustomValidatorAdapter : public TBase
     using Validator = TValidator;
 
 public:
-
-    using ValueType = typename BaseImpl::ValueType;
-
-    CustomValidatorAdapter() = default;
-
-    explicit CustomValidatorAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    explicit CustomValidatorAdapter(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
-    CustomValidatorAdapter(const CustomValidatorAdapter&) = default;
-    CustomValidatorAdapter(CustomValidatorAdapter&&) = default;
-    CustomValidatorAdapter& operator=(const CustomValidatorAdapter&) = default;
-    CustomValidatorAdapter& operator=(CustomValidatorAdapter&&) = default;
-
     bool valid() const
     {
         return BaseImpl::valid() && (Validator()(*this));
