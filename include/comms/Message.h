@@ -575,7 +575,7 @@ using MessageIdType =
     COMMS_EXPAND(COMMS_DEFINE_TRANSPORT_FIELD_ENUM(__VA_ARGS__)) \
     decltype(auto) transportFields() { \
         auto& msgBase = comms::toMessage(*this); \
-        using MsgBase = typename std::decay<decltype(msgBase)>::type; \
+        using MsgBase = std::decay_t<decltype(msgBase)>; \
         static_assert(MsgBase::hasTransportFields(), \
             "Message interface class doesn't define extra transport fields."); \
         using TransportFieldsTuple = typename MsgBase::TransportFields; \

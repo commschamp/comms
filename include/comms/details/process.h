@@ -21,7 +21,7 @@ namespace details
 {
 
 template <typename T>
-using ProcessMsgDecayType = typename std::decay<T>::type;
+using ProcessMsgDecayType = std::decay_t<T>;
 
 template <bool TIsMessage, bool TIsMsgPtr>
 struct ProcessMsgIdRetrieveHelper

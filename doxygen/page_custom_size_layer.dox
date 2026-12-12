@@ -148,7 +148,7 @@
 ///     static void prepareFieldForWrite(std::size_t size, const TMsg* msg, Field& field)
 ///     {
 ///         auto& sizeMemberField = field.field_size();
-///         using SizeMemberFieldType = typename std::decay<decltype(sizeMemberField)>::type;
+///         using SizeMemberFieldType = std::decay_t<decltype(sizeMemberField)>;
 ///         sizeMemberField.value() = static_cast<typename SizeMemberFieldType::ValueType>(size);
 ///
 ///         if (msg != nullptr) {
@@ -288,7 +288,7 @@
 ///     static void prepareFieldForWrite(std::size_t size, const TMsg* msg, Field& field)
 ///     {
 ///         auto& sizeMemberField = field.field_size();
-///         using SizeMemberFieldType = typename std::decay<decltype(sizeMemberField)>::type;
+///         using SizeMemberFieldType = std::decay_t<decltype(sizeMemberField)>;
 ///         sizeMemberField.value() = static_cast<typename SizeMemberFieldType::ValueType>(size);
 ///
 ///         if (msg != nullptr) {

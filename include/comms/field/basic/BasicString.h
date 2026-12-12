@@ -147,7 +147,7 @@ public:
 
     static constexpr std::size_t elementLength(const ElementType& elem)
     {
-        return sizeof(typename std::decay<decltype(elem)>::type);
+        return sizeof(std::decay_t<decltype(elem)>);
     }
 
     template <typename TIter>
@@ -171,7 +171,7 @@ public:
     template <typename TIter>
     ErrorStatus read(TIter& iter, std::size_t len)
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using IterCategory =
             typename std::iterator_traits<IterType>::iterator_category;
         static_assert(std::is_base_of<std::random_access_iterator_tag, IterCategory>::value,
@@ -277,7 +277,7 @@ private:
     template <typename TIter>
     static void doAdvance(TIter& iter, std::size_t len)
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using IterCategory = typename std::iterator_traits<IterType>::iterator_category;
         static const bool InputIter =
                 std::is_base_of<std::input_iterator_tag, IterCategory>::value;

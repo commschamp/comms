@@ -287,27 +287,27 @@ void ChecksumLayerTestSuite::test1()
     TestFrame frame;
 
     auto& syncLayer = frame.layer_sync();
-    using SyncLayerType = typename std::decay<decltype(syncLayer)>::type;
+    using SyncLayerType = std::decay_t<decltype(syncLayer)>;
     static_assert(comms::frame::isSyncPrefixLayer<SyncLayerType>(), "Invalid layer");
     static_cast<void>(syncLayer);
 
     auto& checksumLayer = frame.layer_checksum();
-    using ChecksumLayerType = typename std::decay<decltype(checksumLayer)>::type;
+    using ChecksumLayerType = std::decay_t<decltype(checksumLayer)>;
     static_assert(comms::frame::isChecksumLayer<ChecksumLayerType>(), "Invalid layer");
     static_cast<void>(checksumLayer);
 
     auto& sizeLayer = frame.layer_size();
-    using SizeLayerType = typename std::decay<decltype(sizeLayer)>::type;
+    using SizeLayerType = std::decay_t<decltype(sizeLayer)>;
     static_assert(comms::frame::isMsgSizeLayer<SizeLayerType>(), "Invalid layer");
     static_cast<void>(sizeLayer);
 
     auto& idLayer = frame.layer_id();
-    using IdLayerType = typename std::decay<decltype(idLayer)>::type;
+    using IdLayerType = std::decay_t<decltype(idLayer)>;
     static_assert(comms::frame::isMsgIdLayer<IdLayerType>(), "Invalid layer");
     static_cast<void>(idLayer);
 
     auto& payloadLayer = frame.layer_payload();
-    using PayloadLayerType = typename std::decay<decltype(payloadLayer)>::type;
+    using PayloadLayerType = std::decay_t<decltype(payloadLayer)>;
     static_assert(comms::frame::isMsgDataLayer<PayloadLayerType>(), "Invalid layer");
     static_cast<void>(payloadLayer);
 
@@ -517,27 +517,27 @@ void ChecksumLayerTestSuite::test9()
     TestFrame frame;
 
     auto& syncLayer = frame.layer_sync();
-    using SyncLayerType = typename std::decay<decltype(syncLayer)>::type;
+    using SyncLayerType = std::decay_t<decltype(syncLayer)>;
     static_assert(comms::frame::isSyncPrefixLayer<SyncLayerType>(), "Invalid layer");
     static_cast<void>(syncLayer);
 
     auto& checksumLayer = frame.layer_checksum();
-    using ChecksumLayerType = typename std::decay<decltype(checksumLayer)>::type;
+    using ChecksumLayerType = std::decay_t<decltype(checksumLayer)>;
     static_assert(comms::frame::isChecksumPrefixLayer<ChecksumLayerType>(), "Invalid layer");
     static_cast<void>(checksumLayer);
 
     auto& sizeLayer = frame.layer_size();
-    using SizeLayerType = typename std::decay<decltype(sizeLayer)>::type;
+    using SizeLayerType = std::decay_t<decltype(sizeLayer)>;
     static_assert(comms::frame::isMsgSizeLayer<SizeLayerType>(), "Invalid layer");
     static_cast<void>(sizeLayer);
 
     auto& idLayer = frame.layer_id();
-    using IdLayerType = typename std::decay<decltype(idLayer)>::type;
+    using IdLayerType = std::decay_t<decltype(idLayer)>;
     static_assert(comms::frame::isMsgIdLayer<IdLayerType>(), "Invalid layer");
     static_cast<void>(idLayer);
 
     auto& payloadLayer = frame.layer_payload();
-    using PayloadLayerType = typename std::decay<decltype(payloadLayer)>::type;
+    using PayloadLayerType = std::decay_t<decltype(payloadLayer)>;
     static_assert(comms::frame::isMsgDataLayer<PayloadLayerType>(), "Invalid layer");
     static_cast<void>(payloadLayer);
 

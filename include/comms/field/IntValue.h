@@ -531,7 +531,7 @@ private:
     {
         using TagTmp =
             typename comms::util::LazyShallowConditional<
-                std::is_floating_point<typename std::decay<decltype(val)>::type>::value
+                std::is_floating_point<std::decay_t<decltype(val)>>::value
             >::template Type<
                 ScaleAsFpTag,
                 ScaleAsIntTag
@@ -543,7 +543,7 @@ private:
     template <typename TScaled, typename... TParams>
     void setScaledInternal(TScaled val, ScaleAsFpTag<TParams...>)
     {
-        using DecayedType = typename std::decay<decltype(val)>::type;
+        using DecayedType = std::decay_t<decltype(val)>;
         auto epsilon = DecayedType(0);
         if (ParsedOptions::ScalingRatio::num < ParsedOptions::ScalingRatio::den) {
             epsilon = static_cast<DecayedType>(ParsedOptions::ScalingRatio::num) / static_cast<DecayedType>(ParsedOptions::ScalingRatio::den + 1);
@@ -567,7 +567,7 @@ private:
     {
         using CastType =
             typename comms::util::Conditional<
-                std::is_signed<typename std::decay<decltype(val)>::type>::value
+                std::is_signed<std::decay_t<decltype(val)>>::value
             >::template Type<
                 std::intmax_t,
                 std::uintmax_t

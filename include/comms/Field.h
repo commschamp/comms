@@ -222,14 +222,14 @@ protected:
     COMMS_EXPAND(COMMS_DEFINE_FIELD_ENUM(__VA_ARGS__)) \
     decltype(auto) value() { \
         auto& val = comms::field::toFieldBase(*this).value(); \
-        using AllFieldsTuple = typename std::decay<decltype(val)>::type; \
+        using AllFieldsTuple = std::decay_t<decltype(val)>; \
         static_assert(std::tuple_size<AllFieldsTuple>::value == FieldIdx_numOfValues, \
             "Invalid number of names for fields tuple"); \
         return val; \
     } \
     decltype(auto) value() const { \
         auto& val = comms::field::toFieldBase(*this).value(); \
-        using AllFieldsTuple = typename std::decay<decltype(val)>::type; \
+        using AllFieldsTuple = std::decay_t<decltype(val)>; \
         static_assert(std::tuple_size<AllFieldsTuple>::value == FieldIdx_numOfValues, \
             "Invalid number of names for fields tuple"); \
         return val; \

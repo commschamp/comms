@@ -204,7 +204,7 @@ public:
 
         using Tag =
             typename comms::util::LazyShallowConditional<
-                comms::isMessage<typename std::decay<decltype(msg)>::type>()
+                comms::isMessage<std::decay_t<decltype(msg)>>()
             >::template Type<
                 DirectOpTag,
                 PointerOpTag
@@ -256,7 +256,7 @@ public:
         TNextLayerWriter&& nextLayerWriter) const
     {
         auto& thisObj = BaseImpl::thisLayer();
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         static_assert(comms::isMessage<MsgType>(), "The message type must extend comms::Message");
         thisObj.prepareFieldForWrite(
             getMsgId(msg, IdRetrieveTag<MsgType>()),
@@ -573,7 +573,7 @@ private:
     template <typename TMsg, typename... TParams>
     static MsgIdParamType getMsgId(const TMsg& msg, PolymorphicOpTag<TParams...>)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         static_assert(comms::isMessage<MsgType>(),
             "The message class is expected to inherit from comms::Message");
         static_assert(MsgType::hasGetId(),
@@ -586,7 +586,7 @@ private:
     template <typename TMsg, typename... TParams>
     static constexpr MsgIdParamType getMsgId(const TMsg& msg, DirectOpTag<TParams...>)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         static_assert(comms::isMessageBase<MsgType>(),
             "The message class is expected to inherit from comms::MessageBase");
         static_assert(MsgType::hasDoGetId(),
@@ -612,7 +612,7 @@ private:
         BaseImpl::setMsgId(id, extraValues...);
         BaseImpl::setMsgIndex(0U, extraValues...);
 
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         if (id != getMsgId(msg, IdRetrieveTag<MsgType>())) {
             return ErrorStatus::InvalidMsgId;
         }
@@ -665,7 +665,7 @@ private:
         PointerOpTag<>,
         TExtraValues... extraValues)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         static_assert(comms::details::hasElementType<MsgType>(),
             "Unsupported type of message object, expected to be either message itself or smart pointer");
 
@@ -693,7 +693,7 @@ private:
                 break;
             }
 
-            using IterType = typename std::decay<decltype(iter)>::type;
+            using IterType = std::decay_t<decltype(iter)>;
             static_assert(std::is_same<typename std::iterator_traits<IterType>::iterator_category, std::random_access_iterator_tag>::value,
                 "Iterator used for reading is expected to be random access one");
             IterType readStart = iter;
@@ -773,7 +773,7 @@ private:
     template <typename TId>
     MsgPtr createMsgInternal(TId&& id, unsigned idx, CreateFailureReason* reason)
     {
-        using IdType = typename std::decay<decltype(id)>::type;
+        using IdType = std::decay_t<decltype(id)>;
         return createMsgInternalTagged(std::forward<TId>(id), idx, reason, IdParamTag<IdType>());
     }
 
@@ -792,7 +792,7 @@ private:
     template <typename TId>
     MsgPtr createGenericMsgInternal(TId&& id, unsigned idx)
     {
-        using IdType = typename std::decay<decltype(id)>::type;
+        using IdType = std::decay_t<decltype(id)>;
         return createGenericMsgInternalTagged(std::forward<TId>(id), idx, IdParamTag<IdType>());
     }
 
@@ -893,7 +893,7 @@ private:
     template <typename TId>
     std::size_t msgCountInternal(TId&& id)
     {
-        using IdType = typename std::decay<decltype(id)>::type;
+        using IdType = std::decay_t<decltype(id)>;
         return msgCountInternalTagged(std::forward<TId>(id), IdParamTag<IdType>());
     }
 

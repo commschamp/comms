@@ -151,7 +151,7 @@ public:
         TNextLayerReader&& nextLayerReader,
         TExtraValues... extraValues)
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         static_assert(std::is_same<typename std::iterator_traits<IterType>::iterator_category, std::random_access_iterator_tag>::value,
             "The read operation is expected to use random access iterator");
 
@@ -198,7 +198,7 @@ public:
         std::size_t size,
         TNextLayerWriter&& nextLayerWriter) const
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using Tag = typename std::iterator_traits<IterType>::iterator_category;
 
         return writeInternal(field, msg, iter, size, std::forward<TNextLayerWriter>(nextLayerWriter), Tag());

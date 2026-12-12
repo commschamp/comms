@@ -1965,7 +1965,7 @@
 ///     template <typename TIter>
 ///     comms::ErrorStatus read(TIter& iter, std::size_t len)
 ///     {
-///         using Base = typename std::decay<decltype(comms::field::toFieldBase(*this))>::type;
+///         using Base = std::decay_t<decltype(comms::field::toFieldBase(*this))>;
 ///
 ///         auto es = Base::template readUntilAndUpdateLen<FieldIdx_value>(iter, len);
 ///         if (es != comms::ErrorStatus::Success) {

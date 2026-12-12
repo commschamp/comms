@@ -1047,7 +1047,7 @@ void verifyFrameLengthIfPossible(TFrame& frame, const TMsg& msg, std::size_t exp
 template <typename TFrame, typename TMsg>
 void verifyFrameLengthIfPossible(TFrame& frame, const TMsg& msg, std::size_t expLength)
 {
-    using MsgType = typename std::decay<decltype(msg)>::type;
+    using MsgType = std::decay_t<decltype(msg)>;
     using Tag =
         typename comms::util::Conditional<
             MsgType::hasLength()

@@ -64,7 +64,7 @@ class WriteIteratorHelper
     template <typename TMsg, typename TIter, typename... TParams>
     static decltype(auto) getInternal(TIter&& iter, HasWriteIterTag<TParams...>)
     {
-        static_assert(std::is_convertible<typename std::decay<decltype(iter)>::type, typename TMsg::WriteIterator>::value,
+        static_assert(std::is_convertible<std::decay_t<decltype(iter)>, typename TMsg::WriteIterator>::value,
             "Provided iterator is not convertible to read iterator type used by message interface");
         return typename TMsg::WriteIterator(std::forward<TIter>(iter));
     }

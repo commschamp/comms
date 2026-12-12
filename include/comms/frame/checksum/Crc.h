@@ -290,7 +290,7 @@ public:
         for (std::size_t byte = 0U; byte < len; ++byte)
         {
             using ByteType = typename std::make_unsigned<
-                typename std::decay<decltype(*iter)>::type
+                std::decay_t<decltype(*iter)>
             >::type;
 
             auto val = static_cast<std::uint8_t>(static_cast<ByteType>(*iter));

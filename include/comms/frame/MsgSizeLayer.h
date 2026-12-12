@@ -138,7 +138,7 @@ public:
         TNextLayerReader&& nextLayerReader,
         TExtraValues... extraValues)
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using IterTag = typename std::iterator_traits<IterType>::iterator_category;
         static_assert(
             std::is_base_of<std::random_access_iterator_tag, IterTag>::value,
@@ -214,7 +214,7 @@ public:
         std::size_t size,
         TNextLayerWriter&& nextLayerWriter) const
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         return writeInternal(field, msg, iter, size, std::forward<TNextLayerWriter>(nextLayerWriter), MsgLengthTag<MsgType>());
     }
 
@@ -439,10 +439,10 @@ private:
     {
         static_assert(
             (BaseImpl::MinFieldLength == BaseImpl::MaxFieldLength) ||
-            (comms::isMessageBase<typename std::decay<decltype(msg)>::type>()),
+            (comms::isMessageBase<std::decay_t<decltype(msg)>>()),
                 "Unable to perform write with size field having variable length and "
                 "no polymorphic length calculation available.");
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using Tag = typename std::iterator_traits<IterType>::iterator_category;
         return writeInternalNoLengthTagged(field, msg, iter, size, std::forward<TWriter>(nextLayerWriter), Tag());
     }

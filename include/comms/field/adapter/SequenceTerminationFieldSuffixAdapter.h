@@ -59,7 +59,7 @@ public:
     template <typename TIter>
     comms::ErrorStatus read(TIter& iter, std::size_t len)
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using IterTag = typename std::iterator_traits<IterType>::iterator_category;
         static_assert(std::is_base_of<std::random_access_iterator_tag, IterTag>::value,
             "Only random access iterator for reading is supported with comms::option::def::SequenceTerminationFieldSuffix option");
@@ -145,7 +145,7 @@ private:
     template <typename TIter, typename... TParams>
     comms::ErrorStatus readInternal(TIter& iter, std::size_t len, RawDataTag<TParams...>)
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using DiffType = typename std::iterator_traits<IterType>::difference_type;
 
         std::size_t consumed = 0U;

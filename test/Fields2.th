@@ -2462,7 +2462,7 @@ void FieldsTestSuite2::writeReadField(
 
     if (es == comms::ErrorStatus::Success) {
         auto readIter = &outDataBuf[0];
-        typename std::decay<decltype(field)>::type newField;
+        std::decay_t<decltype(field)> newField;
         auto readEs = newField.read(readIter, size);
         TS_ASSERT_EQUALS(readEs, comms::ErrorStatus::Success);
         TS_ASSERT_EQUALS(field, newField);

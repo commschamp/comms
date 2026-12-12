@@ -2182,7 +2182,7 @@
 /// case of the field definition being changed, the cast below must also be changed.
 /// Such boilerplate code can be avoided by using extra compile time type manipulations:
 /// @code
-/// field.value() = static_cast<typename std::decay<decltype(field.value())>::type>(someValue);
+/// field.value() = static_cast<std::decay_t<decltype(field.value())>>(someValue);
 /// @endcode
 /// However, it's too much typing to do and quite inconvenient for the developer.
 /// The @b COMMS library provides @ref comms::cast_assign() stand alone

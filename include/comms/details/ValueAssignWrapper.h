@@ -20,7 +20,7 @@ namespace details
 template <typename T>
 class ValueAssignWrapper
 {
-    using ValueType = typename std::decay<T>::type;
+    using ValueType = std::decay_t<T>;
 
 public:
     explicit ValueAssignWrapper(T& value) : m_value(value) {}

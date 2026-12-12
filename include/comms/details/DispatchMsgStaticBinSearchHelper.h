@@ -52,7 +52,7 @@ public:
     {
         using RetType =
             MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
+                std::decay_t<decltype(handler)>>;
 
         static constexpr std::size_t Mid = MidIdx<TFrom, TCount>::value;
         using MidElemType = MidElem<TAllMessages, TFrom, TCount>;
@@ -159,7 +159,7 @@ public:
     {
         using RetType =
             MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
+                std::decay_t<decltype(handler)>>;
 
         using ElemType = Elem<TAllMessages, TFrom>;
 
@@ -222,7 +222,7 @@ public:
     {
         using RetType =
             MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
+                std::decay_t<decltype(handler)>>;
         return static_cast<RetType>(handler.handle(msg));
     }
 
@@ -376,7 +376,7 @@ public:
     {
         using RetType =
             MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
+                std::decay_t<decltype(handler)>>;
 
         using MidElemType = MidElem<TAllMessages, TFrom, TCount>;
 
@@ -424,7 +424,7 @@ public:
     {
         using RetType =
             MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
+                std::decay_t<decltype(handler)>>;
 
         static constexpr std::size_t MidOffset = TCount / 2;
 
@@ -571,11 +571,11 @@ public:
         typename THandler>
     static auto dispatch(typename TMsg::MsgIdParamType id, std::size_t offset, TMsg& msg, THandler& handler) ->
         MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+            std::decay_t<decltype(handler)>>
     {
         using RetType =
             MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
+                std::decay_t<decltype(handler)>>;
 
         if (offset != 0U) {
             return static_cast<RetType>(handler.handle(msg));
@@ -601,7 +601,7 @@ public:
     {
         using RetType =
             MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
+                std::decay_t<decltype(handler)>>;
 
         if (offset != 0U) {
             return static_cast<RetType>(handler.handle(msg));
@@ -685,7 +685,7 @@ public:
     {
         using RetType =
             MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
+                std::decay_t<decltype(handler)>>;
         return static_cast<RetType>(handler.handle(msg));
     }
 
@@ -699,7 +699,7 @@ public:
     {
         using RetType =
             MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
+                std::decay_t<decltype(handler)>>;
         return static_cast<RetType>(handler.handle(msg));
     }
 
@@ -787,7 +787,7 @@ public:
     template <typename TAllMessages, typename TMsg, typename THandler>
     static decltype(auto) dispatch(TMsg& msg, THandler& handler)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         static_assert(MsgType::hasGetId(),
             "The used message object must provide polymorphic ID retrieval function");
         static_assert(MsgType::hasMsgIdType(),
@@ -802,7 +802,7 @@ public:
         typename THandler>
     static decltype(auto) dispatch(TId&& id, TMsg& msg, THandler& handler)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         static_assert(MsgType::hasMsgIdType(),
             "Message interface class must define its id type");
 
@@ -817,7 +817,7 @@ public:
         typename THandler>
     static decltype(auto) dispatch(TId&& id, std::size_t offset, TMsg& msg, THandler& handler)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         static_assert(MsgType::hasMsgIdType(),
             "Message interface class must define its id type");
 
@@ -860,7 +860,7 @@ private:
     {
         using RetType =
             MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
+                std::decay_t<decltype(handler)>>;
         return static_cast<RetType>(handler.handle(msg));
     }
 
@@ -885,7 +885,7 @@ private:
         if (offset != 0U) {
             using RetType =
                 MessageInterfaceDispatchRetType<
-                    typename std::decay<decltype(handler)>::type>;
+                    std::decay_t<decltype(handler)>>;
             return static_cast<RetType>(handler.handle(msg));
 
         }

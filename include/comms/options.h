@@ -58,7 +58,7 @@ struct DefaultNumValueInitialiser
     template <typename TField>
     void operator()(TField&& field)
     {
-        using FieldType = typename std::decay<TField>::type;
+        using FieldType = std::decay_t<TField>;
         using ValueType = typename FieldType::ValueType;
         field.value() = static_cast<ValueType>(TVal);
     }
@@ -100,7 +100,7 @@ private:
     template <typename TValue>
     static constexpr bool aboveMin(const TValue& value, CompareTag)
     {
-        using ValueType = typename std::decay<decltype(value)>::type;
+        using ValueType = std::decay_t<decltype(value)>;
         return (static_cast<ValueType>(MinValue) <= static_cast<ValueType>(value));
     }
 
@@ -113,7 +113,7 @@ private:
     template <typename TValue>
     static constexpr bool belowMax(const TValue& value, CompareTag)
     {
-        using ValueType = typename std::decay<decltype(value)>::type;
+        using ValueType = std::decay_t<decltype(value)>;
         return (value <= static_cast<ValueType>(MaxValue));
     }
 
@@ -133,7 +133,7 @@ struct BitmaskReservedBitsValidator
     template <typename TField>
     constexpr bool operator()(TField&& field) const
     {
-        using FieldType = typename std::decay<TField>::type;
+        using FieldType = std::decay_t<TField>;
         using ValueType = typename FieldType::ValueType;
 
         return (field.value() & static_cast<ValueType>(TMask)) == static_cast<ValueType>(TValue);

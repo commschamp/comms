@@ -135,7 +135,7 @@ public:
         std::size_t size,
         TExtraValues... extraValues)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         using Tag =
             typename comms::util::Conditional<
                 comms::isMessageBase<MsgType>()
@@ -226,7 +226,7 @@ public:
         static_assert(comms::util::IsTuple<TAllFields>::Value,
                                         "Expected TAllFields to be tuple.");
 
-        using AllFieldsDecayed = typename std::decay<TAllFields>::type;
+        using AllFieldsDecayed = std::decay_t<TAllFields>;
         static_assert(util::tupleIsTailOf<AllFields, AllFieldsDecayed>(), "Passed tuple is wrong.");
         static const std::size_t Idx =
             std::tuple_size<AllFieldsDecayed>::value -
@@ -235,14 +235,14 @@ public:
         static_assert((Idx + 1) == std::tuple_size<TAllFields>::value,
                     "All fields must be read when MsgDataLayer is reached");
 
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using IterTag = typename std::iterator_traits<IterType>::iterator_category;
         static_assert(std::is_base_of<std::random_access_iterator_tag, IterTag>::value,
                 "Caching read from non random access iterators are not supported at this moment.");
 
         auto& dataField = std::get<Idx>(allFields);
 
-        using FieldType = typename std::decay<decltype(dataField)>::type;
+        using FieldType = std::decay_t<decltype(dataField)>;
         static_assert(
             std::is_same<Field, FieldType>::value,
             "Field has wrong type");
@@ -313,7 +313,7 @@ public:
         TIter& iter,
         std::size_t size)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
 
         static_assert(
             comms::isMessage<MsgType>(),
@@ -365,7 +365,7 @@ public:
         static_assert(comms::util::IsTuple<TAllFields>::Value,
                                         "Expected TAllFields to be tuple.");
 
-        using AllFieldsDecayed = typename std::decay<TAllFields>::type;
+        using AllFieldsDecayed = std::decay_t<TAllFields>;
         static_assert(util::tupleIsTailOf<AllFields, AllFieldsDecayed>(), "Passed tuple is wrong.");
         static const std::size_t Idx =
             std::tuple_size<AllFieldsDecayed>::value -
@@ -375,12 +375,12 @@ public:
                     "All fields must be written when MsgDataLayer is reached");
 
         auto& dataField = std::get<Idx>(allFields);
-        using FieldType = typename std::decay<decltype(dataField)>::type;
+        using FieldType = std::decay_t<decltype(dataField)>;
         static_assert(
             std::is_same<Field, FieldType>::value,
             "Field has wrong type");
 
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using IterTag = typename std::iterator_traits<IterType>::iterator_category;
         return writeWithFieldCachedInternal(dataField, msg, iter, size, IterTag());
     }
@@ -487,7 +487,7 @@ public:
     template <typename TMsg>
     static constexpr std::size_t length(const TMsg& msg)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
 
         static_assert(
             comms::isMessage<MsgType>(),
@@ -509,9 +509,9 @@ public:
     /// @return Reference to requested field.
     template <typename TAllFields>
     static auto accessCachedField(TAllFields& allFields) ->
-        decltype(std::get<std::tuple_size<typename std::decay<TAllFields>::type>::value - std::tuple_size<AllFields>::value>(allFields))
+        decltype(std::get<std::tuple_size<std::decay_t<TAllFields>>::value - std::tuple_size<AllFields>::value>(allFields))
     {
-        using AllFieldsDecayed = typename std::decay<TAllFields>::type;
+        using AllFieldsDecayed = std::decay_t<TAllFields>;
         static_assert(util::tupleIsTailOf<AllFields, AllFieldsDecayed>(), "Passed tuple is wrong.");
         static const std::size_t Idx =
             std::tuple_size<AllFieldsDecayed>::value -
@@ -609,7 +609,7 @@ private:
     template <typename TMsg, typename... TParams>
     static std::size_t getMsgLength(const TMsg& msg, MsgHasLengthTag<TParams...>)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         static_assert(MsgType::hasLength(), "Message interface must define length()");
         return msg.length();
     }
@@ -617,7 +617,7 @@ private:
     template <typename TMsg, typename... TParams>
     static constexpr std::size_t getMsgLength(const TMsg& msg, MsgDirectLengthTag<TParams...>)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         static_assert(MsgType::hasFields(), "FieldsImpl option hasn't been used");
         return msg.doLength();
     }
@@ -635,7 +635,7 @@ private:
         std::size_t size,
         TExtraValues... extraValues)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
 
         static_assert(
             comms::isMessage<MsgType>(),
@@ -644,7 +644,7 @@ private:
         static_assert(MsgType::hasRead(),
             "Message interface must support polymorphic read operation");
 
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
 
         static_assert(std::is_convertible<IterType, typename MsgType::ReadIterator>::value,
             "The provided iterator is not convertible to ReadIterator defined by Message class");
@@ -679,7 +679,7 @@ private:
         std::size_t size,
         TExtraValues... extraValues)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
 
         static_assert(
             comms::isMessageBase<MsgType>(),
@@ -746,7 +746,7 @@ private:
         OtherOpTag<>,
         TExtraValues... extraValues)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         static_assert(comms::details::hasElementType<MsgType>(),
             "Unsupported type of message object, expected to be either message itself, raw pointer or smart pointer");
         return read(*msg, iter, size, extraValues...);
@@ -769,12 +769,12 @@ private:
         std::size_t size,
         InterfaceOpTag<TParams...>)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
 
         static_assert(MsgType::hasWrite(),
             "Message interface must support polymorphic write operation");
 
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
 
         static_assert(std::is_convertible<IterType, typename MsgType::WriteIterator>::value,
             "The provided iterator is not convertible to WriteIterator defined by Message class");
@@ -801,7 +801,7 @@ private:
         std::size_t size,
         OtherOpTag<TParams...>)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         static_assert(comms::details::hasElementType<MsgType>(),
             "Unsupported type of message object, expected to be either message itself, raw pointer or smart pointer");
 
@@ -846,7 +846,7 @@ private:
     static void updateMissingSizeInternal(std::size_t val, [[maybe_unused]] T retriever, TExtraValues... extraValues)
     {
         static_assert(
-            !details::isMissingSizeRetriever<typename std::decay<decltype(retriever)>::type>(),
+            !details::isMissingSizeRetriever<std::decay_t<decltype(retriever)>>(),
             "Mustn't be missing size retriever");
         updateMissingSizeInternal(val, extraValues...);
     }
@@ -895,7 +895,7 @@ private:
         TExtraValues... extraValues)
     {
         static_assert(
-            !details::isMsgPayloadRetriever<typename std::decay<decltype(retriever)>::type>(),
+            !details::isMsgPayloadRetriever<std::decay_t<decltype(retriever)>>(),
             "Mustn't be message payload retriever");
         setMsgPayloadInternal(iter, len, extraValues...);
     }

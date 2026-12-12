@@ -804,7 +804,7 @@
 ///         }
 ///
 ///         using Tag = typename std::conditional<
-///             Base::template isMessageObjRef<typename std::decay<decltype(msg)>::type>(),
+///             Base::template isMessageObjRef<std::decay_t<decltype(msg)>>(),
 ///             DirectObjectAccessTag,
 ///             SmartPointerTag
 ///         >

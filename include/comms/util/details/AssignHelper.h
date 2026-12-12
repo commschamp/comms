@@ -34,7 +34,7 @@ public:
     template <typename T, typename TIter>
     static void assign(T& obj, TIter from, TIter to)
     {
-        using ObjType = typename std::decay<decltype(obj)>::type;
+        using ObjType = std::decay_t<decltype(obj)>;
         static_assert(!std::is_same<Tag<ObjType>, UnknownTag<> >::value, "Assignment to provided type is not supported");
         assignInternal(obj, from, to, Tag<ObjType>());
     }
@@ -99,7 +99,7 @@ private:
     template <typename T, typename TIter, typename... TParams>
     static void assignInternal(T& obj, TIter from, TIter to, UseAssignTag<TParams...>)
     {
-        using ObjType = typename std::decay<decltype(obj)>::type;
+        using ObjType = std::decay_t<decltype(obj)>;
         auto len = static_cast<std::size_t>(std::distance(from, to));
         reserveInternal(obj, len, ReserveTag<ObjType>());
         obj.assign(from, to);
@@ -108,7 +108,7 @@ private:
     template <typename T, typename TIter, typename... TParams>
     static void assignInternal(T& obj, TIter from, TIter to, UsePtrSizeConstructorTag<TParams...>)
     {
-        using IterType = typename std::decay<TIter>::type;
+        using IterType = std::decay_t<TIter>;
         using IterTag = typename std::iterator_traits<IterType>::iterator_category;
         static_assert(std::is_base_of<std::random_access_iterator_tag, IterTag>::value,
             "Only random access iterator is supported for provided type assignments");
@@ -120,7 +120,7 @@ private:
             return;
         }
 
-        using ObjType = typename std::decay<decltype(obj)>::type;
+        using ObjType = std::decay_t<decltype(obj)>;
 
         if (diff == 0) {
             obj = ObjType();
@@ -133,7 +133,7 @@ private:
     template <typename T, typename TIter, typename... TParams>
     static void assignInternal(T& obj, TIter from, TIter to, StdSpanTag<TParams...>)
     {
-        using ObjType = typename std::decay<decltype(obj)>::type;
+        using ObjType = std::decay_t<decltype(obj)>;
         using ConstPointerType = typename ObjType::const_pointer;
         using PointerType = typename ObjType::pointer;
         auto fromPtr = const_cast<PointerType>(reinterpret_cast<ConstPointerType>(&(*from)));

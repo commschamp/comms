@@ -124,7 +124,7 @@ private:
         static_assert(std::is_integral<TRet>::value,
             "TRet is expected to be integral type");
 
-        using FieldType = typename std::decay<decltype(field)>::type;
+        using FieldType = std::decay_t<decltype(field)>;
         using ValueType = typename FieldType::ValueType;
 
         static_assert(
@@ -159,7 +159,7 @@ private:
     template <typename TRatio, typename TField, typename TVal, typename... TParams>
     static void setValueInternal(TField& field, TVal&& value, NoConversionTag<TParams...>)
     {
-        using FieldType = typename std::decay<decltype(field)>::type;
+        using FieldType = std::decay_t<decltype(field)>;
         using ValueType = typename FieldType::ValueType;
         field.value() = static_cast<ValueType>(value);
     }
@@ -167,14 +167,14 @@ private:
     template <typename TRatio, typename TField, typename TVal, typename... TParams>
     static void setValueInternal(TField& field, TVal&& value, HasConversionTag<TParams...>)
     {
-        using Tag = TypeTag<typename std::decay<decltype(value)>::type>;
+        using Tag = TypeTag<std::decay_t<decltype(value)>>;
         setValueInternal<TRatio>(field, std::forward<TVal>(value), Tag());
     }
 
     template <typename TRatio, typename TField, typename TVal, typename... TParams>
     static void setValueInternal(TField& field, TVal&& value, ConvertToIntTag<TParams...>)
     {
-        using FieldType = typename std::decay<decltype(field)>::type;
+        using FieldType = std::decay_t<decltype(field)>;
         using ValueType = typename FieldType::ValueType;
 
         static_assert(
@@ -194,7 +194,7 @@ private:
                     ValueType
                 >,
                 typename comms::util::Conditional<
-                    std::is_signed<typename std::decay<decltype(value)>::type>::value
+                    std::is_signed<std::decay_t<decltype(value)>>::value
                 >::template Type<
                     std::intmax_t,
                     std::uintmax_t
@@ -209,8 +209,8 @@ private:
     template <typename TRatio, typename TField, typename TVal, typename... TParams>
     static void setValueInternal(TField& field, TVal&& value, ConvertToFpTag<TParams...>)
     {
-        using DecayedType = typename std::decay<decltype(value)>::type;
-        using FieldType = typename std::decay<decltype(field)>::type;
+        using DecayedType = std::decay_t<decltype(value)>;
+        using FieldType = std::decay_t<decltype(field)>;
         using ValueType = typename FieldType::ValueType;
 
         auto epsilon = DecayedType(0);
@@ -242,7 +242,7 @@ constexpr bool hasExpectedUnits()
 template <typename TRet, typename TConvRatio, typename TField>
 TRet getTime(const TField& field)
 {
-    static_assert(details::hasExpectedUnits<typename std::decay<decltype(field)>::type, comms::traits::units::Time>(),
+    static_assert(details::hasExpectedUnits<std::decay_t<decltype(field)>, comms::traits::units::Time>(),
          "The field is expected to contain \"time\" units.");
     return UnitsValueConverter<>::getValue<TRet, TConvRatio>(field);
 }
@@ -250,7 +250,7 @@ TRet getTime(const TField& field)
 template <typename TConvRatio, typename TField, typename TVal>
 void setTime(TField& field, TVal&& val)
 {
-    static_assert(details::hasExpectedUnits<typename std::decay<decltype(field)>::type, comms::traits::units::Time>(),
+    static_assert(details::hasExpectedUnits<std::decay_t<decltype(field)>, comms::traits::units::Time>(),
          "The field is expected to contain \"time\" units.");
     UnitsValueConverter<>::setValue<TConvRatio>(field, std::forward<TVal>(val));
 }
@@ -258,7 +258,7 @@ void setTime(TField& field, TVal&& val)
 template <typename TRet, typename TConvRatio, typename TField>
 TRet getDistance(const TField& field)
 {
-    static_assert(details::hasExpectedUnits<typename std::decay<decltype(field)>::type, comms::traits::units::Distance>(),
+    static_assert(details::hasExpectedUnits<std::decay_t<decltype(field)>, comms::traits::units::Distance>(),
          "The field is expected to contain \"distance\" units.");
     return UnitsValueConverter<>::getValue<TRet, TConvRatio>(field);
 }
@@ -266,7 +266,7 @@ TRet getDistance(const TField& field)
 template <typename TConvRatio, typename TField, typename TVal>
 void setDistance(TField& field, TVal&& val)
 {
-    static_assert(details::hasExpectedUnits<typename std::decay<decltype(field)>::type, comms::traits::units::Distance>(),
+    static_assert(details::hasExpectedUnits<std::decay_t<decltype(field)>, comms::traits::units::Distance>(),
          "The field is expected to contain \"distance\" units.");
     UnitsValueConverter<>::setValue<TConvRatio>(field, std::forward<TVal>(val));
 }
@@ -274,7 +274,7 @@ void setDistance(TField& field, TVal&& val)
 template <typename TRet, typename TConvRatio, typename TField>
 TRet getSpeed(const TField& field)
 {
-    static_assert(details::hasExpectedUnits<typename std::decay<decltype(field)>::type, comms::traits::units::Speed>(),
+    static_assert(details::hasExpectedUnits<std::decay_t<decltype(field)>, comms::traits::units::Speed>(),
          "The field is expected to contain \"speed\" units.");
     return UnitsValueConverter<>::getValue<TRet, TConvRatio>(field);
 }
@@ -282,7 +282,7 @@ TRet getSpeed(const TField& field)
 template <typename TConvRatio, typename TField, typename TVal>
 void setSpeed(TField& field, TVal&& val)
 {
-    static_assert(details::hasExpectedUnits<typename std::decay<decltype(field)>::type, comms::traits::units::Speed>(),
+    static_assert(details::hasExpectedUnits<std::decay_t<decltype(field)>, comms::traits::units::Speed>(),
          "The field is expected to contain \"speed\" units.");
     UnitsValueConverter<>::setValue<TConvRatio>(field, std::forward<TVal>(val));
 }
@@ -290,7 +290,7 @@ void setSpeed(TField& field, TVal&& val)
 template <typename TRet, typename TConvRatio, typename TField>
 TRet getFrequency(const TField& field)
 {
-    static_assert(details::hasExpectedUnits<typename std::decay<decltype(field)>::type, comms::traits::units::Frequency>(),
+    static_assert(details::hasExpectedUnits<std::decay_t<decltype(field)>, comms::traits::units::Frequency>(),
          "The field is expected to contain \"frequency\" units.");
     return UnitsValueConverter<>::getValue<TRet, TConvRatio>(field);
 }
@@ -298,7 +298,7 @@ TRet getFrequency(const TField& field)
 template <typename TConvRatio, typename TField, typename TVal>
 void setFrequency(TField& field, TVal&& val)
 {
-    static_assert(details::hasExpectedUnits<typename std::decay<decltype(field)>::type, comms::traits::units::Frequency>(),
+    static_assert(details::hasExpectedUnits<std::decay_t<decltype(field)>, comms::traits::units::Frequency>(),
          "The field is expected to contain \"frequency\" units.");
     UnitsValueConverter<>::setValue<TConvRatio>(field, std::forward<TVal>(val));
 }
@@ -315,7 +315,7 @@ struct AngleValueConverter
     template <typename TRet, typename TConvRatio, typename TField>
     static TRet getValue(const TField& field)
     {
-        using FieldType = typename std::decay<decltype(field)>::type;
+        using FieldType = std::decay_t<decltype(field)>;
         static_assert(details::hasExpectedUnits<FieldType, comms::traits::units::Angle>(),
              "The field is expected to contain \"angle\" units.");
 
@@ -326,7 +326,7 @@ struct AngleValueConverter
     template <typename TConvRatio, typename TField, typename TVal>
     static void setValue(TField& field, TVal&& val)
     {
-        using FieldType = typename std::decay<decltype(field)>::type;
+        using FieldType = std::decay_t<decltype(field)>;
         static_assert(details::hasExpectedUnits<FieldType, comms::traits::units::Angle>(),
              "The field is expected to contain \"angle\" units.");
 
@@ -391,7 +391,7 @@ private:
     template <typename TRet, typename TConvRatio, typename TField, typename... TParams>
     static TRet getValueInternal(const TField& field, DegreesToRadiansTag<TParams...>)
     {
-        using FieldType = typename std::decay<decltype(field)>::type;
+        using FieldType = std::decay_t<decltype(field)>;
         static_assert(std::is_same<typename FieldType::UnitsRatio, comms::traits::units::DegreesRatio>::value,
              "The field is expected to contain degrees.");
 
@@ -401,7 +401,7 @@ private:
     template <typename TRet, typename TConvRatio, typename TField, typename... TParams>
     static TRet getValueInternal(const TField& field, RadiansToDegreesTag<TParams...>)
     {
-        using FieldType = typename std::decay<decltype(field)>::type;
+        using FieldType = std::decay_t<decltype(field)>;
         static_assert(std::is_same<typename FieldType::UnitsRatio, comms::traits::units::RadiansRatio>::value,
              "The field is expected to contain radians.");
 
@@ -417,11 +417,11 @@ private:
     template <typename TConvRatio, typename TField, typename TVal, typename... TParams>
     static void setValueInternal(TField& field, TVal&& val, DegreesToRadiansTag<TParams...>)
     {
-        using FieldType = typename std::decay<decltype(field)>::type;
+        using FieldType = std::decay_t<decltype(field)>;
         static_assert(std::is_same<typename FieldType::UnitsRatio, comms::traits::units::RadiansRatio>::value,
              "The field is expected to contain radians.");
 
-        using ValueType = typename std::decay<decltype(val)>::type;
+        using ValueType = std::decay_t<decltype(val)>;
         using PiType =
             typename comms::util::Conditional<
                 std::is_floating_point<ValueType>::value
@@ -436,11 +436,11 @@ private:
     template <typename TConvRatio, typename TField, typename TVal, typename... TParams>
     static void setValueInternal(TField& field, TVal&& val, RadiansToDegreesTag<TParams...>)
     {
-        using FieldType = typename std::decay<decltype(field)>::type;
+        using FieldType = std::decay_t<decltype(field)>;
         static_assert(std::is_same<typename FieldType::UnitsRatio, comms::traits::units::DegreesRatio>::value,
              "The field is expected to contain degrees.");
 
-        using ValueType = typename std::decay<decltype(val)>::type;
+        using ValueType = std::decay_t<decltype(val)>;
         using PiType =
             typename comms::util::Conditional<
                 std::is_floating_point<ValueType>::value
@@ -468,7 +468,7 @@ void setAngle(TField& field, TVal&& val)
 template <typename TRet, typename TConvRatio, typename TField>
 TRet getCurrent(const TField& field)
 {
-    static_assert(details::hasExpectedUnits<typename std::decay<decltype(field)>::type, comms::traits::units::Current>(),
+    static_assert(details::hasExpectedUnits<std::decay_t<decltype(field)>, comms::traits::units::Current>(),
          "The field is expected to contain \"current\" units.");
     return UnitsValueConverter<>::getValue<TRet, TConvRatio>(field);
 }
@@ -476,7 +476,7 @@ TRet getCurrent(const TField& field)
 template <typename TConvRatio, typename TField, typename TVal>
 void setCurrent(TField& field, TVal&& val)
 {
-    static_assert(details::hasExpectedUnits<typename std::decay<decltype(field)>::type, comms::traits::units::Current>(),
+    static_assert(details::hasExpectedUnits<std::decay_t<decltype(field)>, comms::traits::units::Current>(),
          "The field is expected to contain \"current\" units.");
     UnitsValueConverter<>::setValue<TConvRatio>(field, std::forward<TVal>(val));
 }
@@ -484,7 +484,7 @@ void setCurrent(TField& field, TVal&& val)
 template <typename TRet, typename TConvRatio, typename TField>
 TRet getVoltage(const TField& field)
 {
-    static_assert(details::hasExpectedUnits<typename std::decay<decltype(field)>::type, comms::traits::units::Voltage>(),
+    static_assert(details::hasExpectedUnits<std::decay_t<decltype(field)>, comms::traits::units::Voltage>(),
          "The field is expected to contain \"voltage\" units.");
     return UnitsValueConverter<>::getValue<TRet, TConvRatio>(field);
 }
@@ -492,7 +492,7 @@ TRet getVoltage(const TField& field)
 template <typename TConvRatio, typename TField, typename TVal>
 void setVoltage(TField& field, TVal&& val)
 {
-    static_assert(details::hasExpectedUnits<typename std::decay<decltype(field)>::type, comms::traits::units::Voltage>(),
+    static_assert(details::hasExpectedUnits<std::decay_t<decltype(field)>, comms::traits::units::Voltage>(),
          "The field is expected to contain \"voltage\" units.");
     UnitsValueConverter<>::setValue<TConvRatio>(field, std::forward<TVal>(val));
 }
@@ -500,7 +500,7 @@ void setVoltage(TField& field, TVal&& val)
 template <typename TRet, typename TConvRatio, typename TField>
 TRet getMemory(const TField& field)
 {
-    static_assert(details::hasExpectedUnits<typename std::decay<decltype(field)>::type, comms::traits::units::Memory>(),
+    static_assert(details::hasExpectedUnits<std::decay_t<decltype(field)>, comms::traits::units::Memory>(),
          "The field is expected to contain \"memory\" units.");
     return UnitsValueConverter<>::getValue<TRet, TConvRatio>(field);
 }
@@ -508,7 +508,7 @@ TRet getMemory(const TField& field)
 template <typename TConvRatio, typename TField, typename TVal>
 void setMemory(TField& field, TVal&& val)
 {
-    static_assert(details::hasExpectedUnits<typename std::decay<decltype(field)>::type, comms::traits::units::Memory>(),
+    static_assert(details::hasExpectedUnits<std::decay_t<decltype(field)>, comms::traits::units::Memory>(),
          "The field is expected to contain \"memory\" units.");
     UnitsValueConverter<>::setValue<TConvRatio>(field, std::forward<TVal>(val));
 }
@@ -565,7 +565,7 @@ constexpr bool isNanoseconds()
 template <typename TField>
 constexpr bool isNanoseconds(const TField& field)
 {
-    return isNanoseconds<typename std::decay<decltype(field)>::type>();
+    return isNanoseconds<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as microseconds.
@@ -618,7 +618,7 @@ constexpr bool isMicroseconds()
 template <typename TField>
 constexpr bool isMicroseconds(const TField& field)
 {
-    return isMicroseconds<typename std::decay<decltype(field)>::type>();
+    return isMicroseconds<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as milliseconds.
@@ -671,7 +671,7 @@ constexpr bool isMilliseconds()
 template <typename TField>
 constexpr bool isMilliseconds(const TField& field)
 {
-    return isMilliseconds<typename std::decay<decltype(field)>::type>();
+    return isMilliseconds<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as seconds.
@@ -724,7 +724,7 @@ constexpr bool isSeconds()
 template <typename TField>
 constexpr bool isSeconds(const TField& field)
 {
-    return isSeconds<typename std::decay<decltype(field)>::type>();
+    return isSeconds<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as minutes.
@@ -777,7 +777,7 @@ constexpr bool isMinutes()
 template <typename TField>
 constexpr bool isMinutes(const TField& field)
 {
-    return isMinutes<typename std::decay<decltype(field)>::type>();
+    return isMinutes<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as hours.
@@ -830,7 +830,7 @@ constexpr bool isHours()
 template <typename TField>
 constexpr bool isHours(const TField& field)
 {
-    return isHours<typename std::decay<decltype(field)>::type>();
+    return isHours<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as days.
@@ -883,7 +883,7 @@ constexpr bool isDays()
 template <typename TField>
 constexpr bool isDays(const TField& field)
 {
-    return isDays<typename std::decay<decltype(field)>::type>();
+    return isDays<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as weeks.
@@ -936,7 +936,7 @@ constexpr bool isWeeks()
 template <typename TField>
 constexpr bool isWeeks(const TField& field)
 {
-    return isWeeks<typename std::decay<decltype(field)>::type>();
+    return isWeeks<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as nanometers.
@@ -989,7 +989,7 @@ constexpr bool isNanometers()
 template <typename TField>
 constexpr bool isNanometers(const TField& field)
 {
-    return isNanometers<typename std::decay<decltype(field)>::type>();
+    return isNanometers<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as micrometers.
@@ -1042,7 +1042,7 @@ constexpr bool isMicrometers()
 template <typename TField>
 constexpr bool isMicrometers(const TField& field)
 {
-    return isMicrometers<typename std::decay<decltype(field)>::type>();
+    return isMicrometers<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as millimeters.
@@ -1095,7 +1095,7 @@ constexpr bool isMillimeters()
 template <typename TField>
 constexpr bool isMillimeters(const TField& field)
 {
-    return isMillimeters<typename std::decay<decltype(field)>::type>();
+    return isMillimeters<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as centimeters.
@@ -1148,7 +1148,7 @@ constexpr bool isCentimeters()
 template <typename TField>
 constexpr bool isCentimeters(const TField& field)
 {
-    return isCentimeters<typename std::decay<decltype(field)>::type>();
+    return isCentimeters<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as meters.
@@ -1201,7 +1201,7 @@ constexpr bool isMeters()
 template <typename TField>
 constexpr bool isMeters(const TField& field)
 {
-    return isMeters<typename std::decay<decltype(field)>::type>();
+    return isMeters<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as kilometers.
@@ -1254,7 +1254,7 @@ constexpr bool isKilometers()
 template <typename TField>
 constexpr bool isKilometers(const TField& field)
 {
-    return isKilometers<typename std::decay<decltype(field)>::type>();
+    return isKilometers<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as nanometers per second.
@@ -1307,7 +1307,7 @@ constexpr bool isNanometersPerSecond()
 template <typename TField>
 constexpr bool isNanometersPerSecond(const TField& field)
 {
-    return isNanometersPerSecond<typename std::decay<decltype(field)>::type>();
+    return isNanometersPerSecond<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as micrometers per second.
@@ -1360,7 +1360,7 @@ constexpr bool isMicrometersPerSecond()
 template <typename TField>
 constexpr bool isMicrometersPerSecond(const TField& field)
 {
-    return isMicrometersPerSecond<typename std::decay<decltype(field)>::type>();
+    return isMicrometersPerSecond<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as millimeters per second.
@@ -1413,7 +1413,7 @@ constexpr bool isMillimetersPerSecond()
 template <typename TField>
 constexpr bool isMillimetersPerSecond(const TField& field)
 {
-    return isMillimetersPerSecond<typename std::decay<decltype(field)>::type>();
+    return isMillimetersPerSecond<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as centimeters per second.
@@ -1466,7 +1466,7 @@ constexpr bool isCentimetersPerSecond()
 template <typename TField>
 constexpr bool isCentimetersPerSecond(const TField& field)
 {
-    return isCentimetersPerSecond<typename std::decay<decltype(field)>::type>();
+    return isCentimetersPerSecond<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as meters per second.
@@ -1519,7 +1519,7 @@ constexpr bool isMetersPerSecond()
 template <typename TField>
 constexpr bool isMetersPerSecond(const TField& field)
 {
-    return isMetersPerSecond<typename std::decay<decltype(field)>::type>();
+    return isMetersPerSecond<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as kilometers per second.
@@ -1572,7 +1572,7 @@ constexpr bool isKilometersPerSecond()
 template <typename TField>
 constexpr bool isKilometersPerSecond(const TField& field)
 {
-    return isKilometersPerSecond<typename std::decay<decltype(field)>::type>();
+    return isKilometersPerSecond<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as kilometers per hour.
@@ -1625,7 +1625,7 @@ constexpr bool isKilometersPerHour()
 template <typename TField>
 constexpr bool isKilometersPerHour(const TField& field)
 {
-    return isKilometersPerHour<typename std::decay<decltype(field)>::type>();
+    return isKilometersPerHour<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as hertz.
@@ -1678,7 +1678,7 @@ constexpr bool isHertz()
 template <typename TField>
 constexpr bool isHertz(const TField& field)
 {
-    return isHertz<typename std::decay<decltype(field)>::type>();
+    return isHertz<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as kilohertz.
@@ -1731,7 +1731,7 @@ constexpr bool isKilohertz()
 template <typename TField>
 constexpr bool isKilohertz(const TField& field)
 {
-    return isKilohertz<typename std::decay<decltype(field)>::type>();
+    return isKilohertz<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as megahertz.
@@ -1784,7 +1784,7 @@ constexpr bool isMegahertz()
 template <typename TField>
 constexpr bool isMegahertz(const TField& field)
 {
-    return isMegahertz<typename std::decay<decltype(field)>::type>();
+    return isMegahertz<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as gigahertz.
@@ -1837,7 +1837,7 @@ constexpr bool isGigahertz()
 template <typename TField>
 constexpr bool isGigahertz(const TField& field)
 {
-    return isGigahertz<typename std::decay<decltype(field)>::type>();
+    return isGigahertz<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as degrees.
@@ -1890,7 +1890,7 @@ constexpr bool isDegrees()
 template <typename TField>
 constexpr bool isDegrees(const TField& field)
 {
-    return isDegrees<typename std::decay<decltype(field)>::type>();
+    return isDegrees<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as radians.
@@ -1943,7 +1943,7 @@ constexpr bool isRadians()
 template <typename TField>
 constexpr bool isRadians(const TField& field)
 {
-    return isRadians<typename std::decay<decltype(field)>::type>();
+    return isRadians<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as nanoamps.
@@ -1996,7 +1996,7 @@ constexpr bool isNanoamps()
 template <typename TField>
 constexpr bool isNanoamps(const TField& field)
 {
-    return isNanoamps<typename std::decay<decltype(field)>::type>();
+    return isNanoamps<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as microamps.
@@ -2049,7 +2049,7 @@ constexpr bool isMicroamps()
 template <typename TField>
 constexpr bool isMicroamps(const TField& field)
 {
-    return isMicroamps<typename std::decay<decltype(field)>::type>();
+    return isMicroamps<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as milliamps.
@@ -2102,7 +2102,7 @@ constexpr bool isMilliamps()
 template <typename TField>
 constexpr bool isMilliamps(const TField& field)
 {
-    return isMilliamps<typename std::decay<decltype(field)>::type>();
+    return isMilliamps<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as amps.
@@ -2155,7 +2155,7 @@ constexpr bool isAmps()
 template <typename TField>
 constexpr bool isAmps(const TField& field)
 {
-    return isAmps<typename std::decay<decltype(field)>::type>();
+    return isAmps<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as kiloamps.
@@ -2208,7 +2208,7 @@ constexpr bool isKiloamps()
 template <typename TField>
 constexpr bool isKiloamps(const TField& field)
 {
-    return isKiloamps<typename std::decay<decltype(field)>::type>();
+    return isKiloamps<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as nanovolts.
@@ -2261,7 +2261,7 @@ constexpr bool isNanovolts()
 template <typename TField>
 constexpr bool isNanovolts(const TField& field)
 {
-    return isNanovolts<typename std::decay<decltype(field)>::type>();
+    return isNanovolts<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as microvolts.
@@ -2314,7 +2314,7 @@ constexpr bool isMicrovolts()
 template <typename TField>
 constexpr bool isMicrovolts(const TField& field)
 {
-    return isMicrovolts<typename std::decay<decltype(field)>::type>();
+    return isMicrovolts<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as millivolts.
@@ -2367,7 +2367,7 @@ constexpr bool isMillivolts()
 template <typename TField>
 constexpr bool isMillivolts(const TField& field)
 {
-    return isMillivolts<typename std::decay<decltype(field)>::type>();
+    return isMillivolts<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as volts.
@@ -2420,7 +2420,7 @@ constexpr bool isVolts()
 template <typename TField>
 constexpr bool isVolts(const TField& field)
 {
-    return isVolts<typename std::decay<decltype(field)>::type>();
+    return isVolts<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as kilovolts.
@@ -2473,7 +2473,7 @@ constexpr bool isKilovolts()
 template <typename TField>
 constexpr bool isKilovolts(const TField& field)
 {
-    return isKilovolts<typename std::decay<decltype(field)>::type>();
+    return isKilovolts<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as bytes.
@@ -2526,7 +2526,7 @@ constexpr bool isBytes()
 template <typename TField>
 constexpr bool isBytes(const TField& field)
 {
-    return isBytes<typename std::decay<decltype(field)>::type>();
+    return isBytes<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as kilobytes.
@@ -2579,7 +2579,7 @@ constexpr bool isKilobytes()
 template <typename TField>
 constexpr bool isKilobytes(const TField& field)
 {
-    return isKilobytes<typename std::decay<decltype(field)>::type>();
+    return isKilobytes<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as megabytes.
@@ -2632,7 +2632,7 @@ constexpr bool isMegabytes()
 template <typename TField>
 constexpr bool isMegabytes(const TField& field)
 {
-    return isMegabytes<typename std::decay<decltype(field)>::type>();
+    return isMegabytes<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as gigabytes.
@@ -2685,7 +2685,7 @@ constexpr bool isGigabytes()
 template <typename TField>
 constexpr bool isGigabytes(const TField& field)
 {
-    return isGigabytes<typename std::decay<decltype(field)>::type>();
+    return isGigabytes<std::decay_t<decltype(field)>>();
 }
 
 /// @brief Retrieve field's value as terabytes.
@@ -2738,7 +2738,7 @@ constexpr bool isTerabytes()
 template <typename TField>
 constexpr bool isTerabytes(const TField& field)
 {
-    return isTerabytes<typename std::decay<decltype(field)>::type>();
+    return isTerabytes<std::decay_t<decltype(field)>>();
 }
 
 } // namespace units

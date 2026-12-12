@@ -381,17 +381,17 @@ void MsgSizeLayerTestSuite::test1()
 
     Frame<BeSizeField20, BeIdField1, BeMsgBase> frame;
     auto& sizeLayer = frame.layer_size();
-    using SizeLayerType = typename std::decay<decltype(sizeLayer)>::type;
+    using SizeLayerType = std::decay_t<decltype(sizeLayer)>;
     static_assert(comms::frame::isMsgSizeLayer<SizeLayerType>(), "Invalid layer");
     static_cast<void>(sizeLayer);
 
     auto& idLayer = frame.layer_id();
-    using IdLayerType = typename std::decay<decltype(idLayer)>::type;
+    using IdLayerType = std::decay_t<decltype(idLayer)>;
     static_assert(comms::frame::isMsgIdLayer<IdLayerType>(), "Invalid layer");
     static_cast<void>(idLayer);
 
     auto& payloadLayer = frame.layer_payload();
-    using PayloadLayerType = typename std::decay<decltype(payloadLayer)>::type;
+    using PayloadLayerType = std::decay_t<decltype(payloadLayer)>;
     static_assert(comms::frame::isMsgDataLayer<PayloadLayerType>(), "Invalid layer");
     static_cast<void>(payloadLayer);
 
@@ -501,17 +501,17 @@ void MsgSizeLayerTestSuite::test6()
 
     RevFrame<BeIdField1, BeSizeField20, BeMsgBase> frame;
     auto& sizeLayer = frame.layer_size();
-    using SizeLayerType = typename std::decay<decltype(sizeLayer)>::type;
+    using SizeLayerType = std::decay_t<decltype(sizeLayer)>;
     static_assert(comms::frame::isMsgSizeLayer<SizeLayerType>(), "Invalid layer");
     static_cast<void>(sizeLayer);
 
     auto& idLayer = frame.layer_id();
-    using IdLayerType = typename std::decay<decltype(idLayer)>::type;
+    using IdLayerType = std::decay_t<decltype(idLayer)>;
     static_assert(comms::frame::isMsgIdLayer<IdLayerType>(), "Invalid layer");
     static_cast<void>(idLayer);
 
     auto& payloadLayer = frame.layer_payload();
-    using PayloadLayerType = typename std::decay<decltype(payloadLayer)>::type;
+    using PayloadLayerType = std::decay_t<decltype(payloadLayer)>;
     static_assert(comms::frame::isMsgDataLayer<PayloadLayerType>(), "Invalid layer");
     static_cast<void>(payloadLayer);
 
@@ -532,17 +532,17 @@ void MsgSizeLayerTestSuite::test7()
 
     RevFrame<BeIdField1, BeSizeField22, BeMsgBase> frame;
     auto& sizeLayer = frame.layer_size();
-    using SizeLayerType = typename std::decay<decltype(sizeLayer)>::type;
+    using SizeLayerType = std::decay_t<decltype(sizeLayer)>;
     static_assert(comms::frame::isMsgSizeLayer<SizeLayerType>(), "Invalid layer");
     static_cast<void>(sizeLayer);
 
     auto& idLayer = frame.layer_id();
-    using IdLayerType = typename std::decay<decltype(idLayer)>::type;
+    using IdLayerType = std::decay_t<decltype(idLayer)>;
     static_assert(comms::frame::isMsgIdLayer<IdLayerType>(), "Invalid layer");
     static_cast<void>(idLayer);
 
     auto& payloadLayer = frame.layer_payload();
-    using PayloadLayerType = typename std::decay<decltype(payloadLayer)>::type;
+    using PayloadLayerType = std::decay_t<decltype(payloadLayer)>;
     static_assert(comms::frame::isMsgDataLayer<PayloadLayerType>(), "Invalid layer");
     static_cast<void>(payloadLayer);
 
@@ -731,17 +731,17 @@ void MsgSizeLayerTestSuite::test16()
 
     Frame<LeVarLenSizeField, LeIdField1, LeMsgBase> frame;
     auto& sizeLayer = frame.layer_size();
-    using SizeLayerType = typename std::decay<decltype(sizeLayer)>::type;
+    using SizeLayerType = std::decay_t<decltype(sizeLayer)>;
     static_assert(comms::frame::isMsgSizeLayer<SizeLayerType>(), "Invalid layer");
     static_cast<void>(sizeLayer);
 
     auto& idLayer = frame.layer_id();
-    using IdLayerType = typename std::decay<decltype(idLayer)>::type;
+    using IdLayerType = std::decay_t<decltype(idLayer)>;
     static_assert(comms::frame::isMsgIdLayer<IdLayerType>(), "Invalid layer");
     static_cast<void>(idLayer);
 
     auto& payloadLayer = frame.layer_payload();
-    using PayloadLayerType = typename std::decay<decltype(payloadLayer)>::type;
+    using PayloadLayerType = std::decay_t<decltype(payloadLayer)>;
     static_assert(comms::frame::isMsgDataLayer<PayloadLayerType>(), "Invalid layer");
     static_cast<void>(payloadLayer);
 

@@ -259,7 +259,7 @@ public:
 
         using RetType =
             MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
+                std::decay_t<decltype(handler)>>;
 
         auto regIdx = static_cast<std::size_t>(id);
         if ((s_registry.size() <= regIdx) ||
@@ -324,7 +324,7 @@ public:
 
         using RetType =
             MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
+                std::decay_t<decltype(handler)>>;
 
         auto iter =
             std::lower_bound(
@@ -358,9 +358,9 @@ public:
 
         using RetType =
             MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
+                std::decay_t<decltype(handler)>>;
 
-        using IdType = typename std::decay<decltype(id)>::type;
+        using IdType = std::decay_t<decltype(id)>;
 
         auto lowerIter =
             std::lower_bound(
@@ -566,8 +566,8 @@ public:
 
         static_assert(TMsgBase::hasMsgIdType(), "Message interface class must define its id type");
 
-        using MsgType = typename std::decay<decltype(msg)>::type;
-        using HandlerType = typename std::decay<decltype(handler)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
+        using HandlerType = std::decay_t<decltype(handler)>;
         using IdRetrieveTag =
             typename comms::util::LazyShallowConditional<
                 comms::isMessageBase<MsgType>()
@@ -591,8 +591,8 @@ public:
 
         static_assert(TMsgBase::hasMsgIdType(), "Message interface class must define its id type");
 
-        using MsgType = typename std::decay<decltype(msg)>::type;
-        using HandlerType = typename std::decay<decltype(handler)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
+        using HandlerType = std::decay_t<decltype(handler)>;
         return
             dispatchInternal<TAllMessages>(
                 static_cast<typename MsgType::MsgIdParamType>(id),
@@ -612,8 +612,8 @@ public:
 
         static_assert(TMsgBase::hasMsgIdType(), "Message interface class must define its id type");
 
-        using MsgType = typename std::decay<decltype(msg)>::type;
-        using HandlerType = typename std::decay<decltype(handler)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
+        using HandlerType = std::decay_t<decltype(handler)>;
         return
             dispatchInternal<TAllMessages>(
                 static_cast<typename MsgType::MsgIdParamType>(id),
@@ -667,8 +667,8 @@ private:
     template <typename TAllMessages, typename TId, typename TMsgBase, typename THandler, typename... TParams>
     static decltype(auto) dispatchInternal(TId&& id, TMsgBase& msg, THandler& handler, DirectTag<TParams...>)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
-        using HandlerType = typename std::decay<decltype(handler)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
+        using HandlerType = std::decay_t<decltype(handler)>;
 
         return DispatchMsgDirectPolymorphicHelper<TAllMessages, MsgType, HandlerType>::
             dispatch(std::forward<TId>(id), msg, handler);
@@ -677,8 +677,8 @@ private:
     template <typename TAllMessages, typename TId, typename TMsgBase, typename THandler, typename... TParams>
     static decltype(auto) dispatchInternal(TId&& id, TMsgBase& msg, THandler& handler, StrongBinSearchTag<TParams...>)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
-        using HandlerType = typename std::decay<decltype(handler)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
+        using HandlerType = std::decay_t<decltype(handler)>;
 
         return DispatchMsgBinSearchStrongPolymorphicHelper<TAllMessages, MsgType, HandlerType>::
             dispatch(std::forward<TId>(id), msg, handler);
@@ -750,8 +750,8 @@ private:
         THandler& handler,
         WeakBinSearchTag<TParams...>)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
-        using HandlerType = typename std::decay<decltype(handler)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
+        using HandlerType = std::decay_t<decltype(handler)>;
 
         return DispatchMsgBinSearchWeakPolymorphicHelper<TAllMessages, MsgType, HandlerType>::
             dispatch(std::forward<TId>(id), offset, msg, handler);
@@ -1053,7 +1053,7 @@ public:
         // Access initializer object to ensure it hasn't been erased by the optimizer
         static_cast<void>(Base::s_initializer);
 
-        using IdType = typename std::decay<decltype(id)>::type;
+        using IdType = std::decay_t<decltype(id)>;
         auto lowerIter =
             std::lower_bound(
                 Base::s_registry.begin(), Base::s_registry.end(), id,
@@ -1182,7 +1182,7 @@ private:
             "The type in the tuple are expected to be proper messages");
         static_assert(FirstMsgType::hasMsgIdType(), "The messages must define their ID type");
         using MsgIdParamType = typename FirstMsgType::MsgIdParamType;
-        using HandlerType = typename std::decay<decltype(handler)>::type;
+        using HandlerType = std::decay_t<decltype(handler)>;
         return DispatchMsgTypeDirectPolymorphicHelper<TAllMessages, HandlerType>::
             dispatch(static_cast<MsgIdParamType>(id), handler);
     }
@@ -1205,7 +1205,7 @@ private:
             "The type in the tuple are expected to be proper messages");
         static_assert(FirstMsgType::hasMsgIdType(), "The messages must define their ID type");
         using MsgIdParamType = typename FirstMsgType::MsgIdParamType;
-        using HandlerType = typename std::decay<decltype(handler)>::type;
+        using HandlerType = std::decay_t<decltype(handler)>;
         return DispatchMsgTypeBinSearchStrongPolymorphicHelper<TAllMessages, HandlerType>::
             dispatch(static_cast<MsgIdParamType>(id), handler);
     }
@@ -1234,7 +1234,7 @@ private:
             "The type in the tuple are expected to be proper messages");
         static_assert(FirstMsgType::hasMsgIdType(), "The messages must define their ID type");
         using MsgIdParamType = typename FirstMsgType::MsgIdParamType;
-        using HandlerType = typename std::decay<decltype(handler)>::type;
+        using HandlerType = std::decay_t<decltype(handler)>;
         return DispatchMsgTypeBinSearchWeakPolymorphicHelper<TAllMessages, HandlerType>::
             dispatch(static_cast<MsgIdParamType>(id), offset, handler);
     }

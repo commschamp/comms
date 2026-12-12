@@ -196,7 +196,7 @@ struct MsgIndexRetrieverDetector;
 template <typename T, typename... TRetrievers>
 struct MsgIndexRetrieverDetector<T, TRetrievers...>
 {
-    static const bool Detected = isMsgIndexRetriever<typename std::decay<T>::type>() || MsgIndexRetrieverDetector<TRetrievers...>::Detected;
+    static const bool Detected = isMsgIndexRetriever<std::decay_t<T>>() || MsgIndexRetrieverDetector<TRetrievers...>::Detected;
 };
 
 template <typename... TRetrievers>

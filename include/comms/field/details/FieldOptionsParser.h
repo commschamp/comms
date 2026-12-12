@@ -617,14 +617,14 @@ struct MultiRangeAssembler<true>
 
     template <typename TBase, typename T, T TMinValue, T TMaxValue>
     using Type =
-        typename std::decay<
+        std::decay_t<
             decltype(
                 std::tuple_cat(
                     std::declval<typename TBase::MultiRangeValidationRanges>(),
                     std::declval<typename FalseAssembler::template Type<TBase, T, TMinValue, TMaxValue> >()
                 )
             )
-        >::type;
+        >;
 };
 
 template <typename TBase, typename T, T TMinValue, T TMaxValue>

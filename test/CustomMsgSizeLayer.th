@@ -142,7 +142,7 @@ private:
             }
             auto& sizeField = field.field_size();
             static_cast<void>(sizeField);
-            using SizeFieldType = typename std::decay<decltype(sizeField)>::type;
+            using SizeFieldType = std::decay_t<decltype(sizeField)>;
             field.field_size().value() = static_cast<typename SizeFieldType::ValueType>(size);
         }
     };
@@ -191,7 +191,7 @@ private:
             }
             auto& sizeField = field.field_size();
             static_cast<void>(sizeField);
-            using SizeFieldType = typename std::decay<decltype(sizeField)>::type;
+            using SizeFieldType = std::decay_t<decltype(sizeField)>;
             field.field_size().value() = static_cast<typename SizeFieldType::ValueType>(size);
         }
     };

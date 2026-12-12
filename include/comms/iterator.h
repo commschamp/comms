@@ -39,7 +39,7 @@ decltype(auto) readIteratorFor(TIter&& iter)
 template <typename TMessage, typename TIter>
 decltype(auto) readIteratorFor([[maybe_unused]] TMessage&& msg, TIter&& iter)
 {
-    return details::ReadIteratorHelper<>::template get<typename std::decay<decltype(msg)>::type>(std::forward<TIter>(iter));
+    return details::ReadIteratorHelper<>::template get<std::decay_t<decltype(msg)>>(std::forward<TIter>(iter));
 }
 
 /// @brief Create and initialise iterator for message write
@@ -60,7 +60,7 @@ decltype(auto) writeIteratorFor(TIter&& iter)
 template <typename TMessage, typename TIter>
 decltype(auto) writeIteratorFor([[maybe_unused]] TMessage&& msg, TIter&& iter)
 {
-    return details::WriteIteratorHelper<>::template get<typename std::decay<decltype(msg)>::type>(std::forward<TIter>(iter));
+    return details::WriteIteratorHelper<>::template get<std::decay_t<decltype(msg)>>(std::forward<TIter>(iter));
 }
 
 } // namespace comms

@@ -198,7 +198,7 @@ struct TupleForEachHelper
     template <std::size_t TOff, std::size_t TRem, typename TTuple, typename TFunc>
     static void exec(TTuple&& tuple, TFunc&& func)
     {
-        using Tuple = typename std::decay<TTuple>::type;
+        using Tuple = std::decay_t<TTuple>;
         static_assert(IsTuple<Tuple>::Value, "TTuple must be std::tuple");
         static constexpr std::size_t TupleSize = std::tuple_size<Tuple>::value;
         static constexpr std::size_t OffsetedRem = TRem + TOff;
@@ -239,7 +239,7 @@ struct TupleForEachHelper<false>
 template <typename TTuple, typename TFunc>
 void tupleForEach(TTuple&& tuple, TFunc&& func)
 {
-    using Tuple = typename std::decay<TTuple>::type;
+    using Tuple = std::decay_t<TTuple>;
     static constexpr std::size_t TupleSize = std::tuple_size<Tuple>::value;
     static constexpr bool HasTupleElems = (TupleSize != 0U);
 
@@ -260,7 +260,7 @@ void tupleForEach(TTuple&& tuple, TFunc&& func)
 template <std::size_t TIdx, typename TTuple, typename TFunc>
 void tupleForEachUntil(TTuple&& tuple, TFunc&& func)
 {
-    using Tuple = typename std::decay<TTuple>::type;
+    using Tuple = std::decay_t<TTuple>;
     static constexpr std::size_t TupleSize = std::tuple_size<Tuple>::value;
     static_assert(TIdx <= TupleSize,
         "The index is too big.");
@@ -283,7 +283,7 @@ void tupleForEachUntil(TTuple&& tuple, TFunc&& func)
 template <std::size_t TIdx, typename TTuple, typename TFunc>
 void tupleForEachFrom(TTuple&& tuple, TFunc&& func)
 {
-    using Tuple = typename std::decay<TTuple>::type;
+    using Tuple = std::decay_t<TTuple>;
     static constexpr std::size_t TupleSize = std::tuple_size<Tuple>::value;
     static_assert(TIdx <= TupleSize,
         "The index is too big.");
@@ -309,7 +309,7 @@ void tupleForEachFrom(TTuple&& tuple, TFunc&& func)
 template <std::size_t TFromIdx, std::size_t TUntilIdx, typename TTuple, typename TFunc>
 void tupleForEachFromUntil(TTuple&& tuple, TFunc&& func)
 {
-    using Tuple = typename std::decay<TTuple>::type;
+    using Tuple = std::decay_t<TTuple>;
     static constexpr std::size_t TupleSize = std::tuple_size<Tuple>::value;
     static_assert(TFromIdx <= TupleSize,
         "The from index is too big.");
@@ -338,7 +338,7 @@ struct TupleForEachTypeHelper
     template <std::size_t TRem, typename TTuple, typename TFunc>
     static void exec(TFunc&& func)
     {
-        using Tuple = typename std::decay<TTuple>::type;
+        using Tuple = std::decay_t<TTuple>;
         static_assert(IsTuple<Tuple>::Value, "TTuple must be std::tuple");
         static constexpr std::size_t TupleSize = std::tuple_size<Tuple>::value;
         static_assert(TRem <= TupleSize, "Incorrect TRem");
@@ -383,7 +383,7 @@ struct TupleForEachTypeHelper<false>
 template <typename TTuple, typename TFunc>
 void tupleForEachType(TFunc&& func)
 {
-    using Tuple = typename std::decay<TTuple>::type;
+    using Tuple = std::decay_t<TTuple>;
     static constexpr std::size_t TupleSize = std::tuple_size<Tuple>::value;
     static constexpr bool HasElems = (TupleSize != 0U);
 
@@ -401,7 +401,7 @@ struct TupleForEachWithIdxHelper
     template <std::size_t TRem, typename TTuple, typename TFunc>
     static void exec(TTuple&& tuple, TFunc&& func)
     {
-        using Tuple = typename std::decay<TTuple>::type;
+        using Tuple = std::decay_t<TTuple>;
         static_assert(IsTuple<Tuple>::Value, "TTuple must be std::tuple");
         static constexpr std::size_t TupleSize = std::tuple_size<Tuple>::value;
         static_assert(TRem <= TupleSize, "Incorrect TRem");
@@ -445,7 +445,7 @@ struct TupleForEachWithIdxHelper<false>
 template <typename TTuple, typename TFunc>
 void tupleForEachWithIdx(TTuple&& tuple, TFunc&& func)
 {
-    using Tuple = typename std::decay<TTuple>::type;
+    using Tuple = std::decay_t<TTuple>;
     static constexpr std::size_t TupleSize = std::tuple_size<Tuple>::value;
     static constexpr bool HasElems = (TupleSize != 0U);
 
@@ -463,7 +463,7 @@ struct TupleForEachWithTemplateParamIdxHelper
     template <std::size_t TRem, typename TTuple, typename TFunc>
     static void exec(TTuple&& tuple, TFunc&& func)
     {
-        using Tuple = typename std::decay<TTuple>::type;
+        using Tuple = std::decay_t<TTuple>;
         static_assert(IsTuple<Tuple>::Value, "TTuple must be std::tuple");
         static constexpr std::size_t TupleSize = std::tuple_size<Tuple>::value;
         static_assert(TRem <= TupleSize, "Incorrect TRem");
@@ -514,7 +514,7 @@ struct TupleForEachWithTemplateParamIdxHelper<false>
 template <typename TTuple, typename TFunc>
 void tupleForEachWithTemplateParamIdx(TTuple&& tuple, TFunc&& func)
 {
-    using Tuple = typename std::decay<TTuple>::type;
+    using Tuple = std::decay_t<TTuple>;
     static constexpr std::size_t TupleSize = std::tuple_size<Tuple>::value;
     static constexpr bool HasElems = (TupleSize != 0U);
 
@@ -534,7 +534,7 @@ struct TupleAccumulateHelper
     template <std::size_t TOff, std::size_t TRem, typename TTuple, typename TValue, typename TFunc>
     static constexpr TValue exec(TTuple&& tuple, const TValue& value, TFunc&& func)
     {
-        using Tuple = typename std::decay<TTuple>::type;
+        using Tuple = std::decay_t<TTuple>;
         static_assert(IsTuple<Tuple>::Value, "TTuple must be std::tuple");
         static_assert((TOff + TRem) <= std::tuple_size<Tuple>::value, "Incorrect params");
 
@@ -579,7 +579,7 @@ struct TupleAccumulateHelper<false>
 template <typename TTuple, typename TValue, typename TFunc>
 constexpr TValue tupleAccumulate(TTuple&& tuple, const TValue& value, TFunc&& func)
 {
-    using Tuple = typename std::decay<TTuple>::type;
+    using Tuple = std::decay_t<TTuple>;
 
     return details::TupleAccumulateHelper<std::tuple_size<Tuple>::value != 0>::template exec<0, std::tuple_size<Tuple>::value>(
                 std::forward<TTuple>(tuple),
@@ -607,7 +607,7 @@ constexpr TValue tupleAccumulate(TTuple&& tuple, const TValue& value, TFunc&& fu
 template <std::size_t TFrom, std::size_t TUntil, typename TTuple, typename TValue, typename TFunc>
 constexpr TValue tupleAccumulateFromUntil(TTuple&& tuple, const TValue& value, TFunc&& func)
 {
-    using Tuple = typename std::decay<TTuple>::type;
+    using Tuple = std::decay_t<TTuple>;
 
     static_assert(TFrom <= TUntil, "TFrom mustn't be greater that TUntil");
     static_assert(TUntil <= std::tuple_size<Tuple>::value, "TUntil mustn't exceed size of the tuple");
@@ -631,7 +631,7 @@ public:
     template <std::size_t TOff, std::size_t TRem, typename TTuple, typename TValue, typename TFunc>
     static constexpr TValue exec(const TValue& value, TFunc&& func)
     {
-        using Tuple = typename std::decay<TTuple>::type;
+        using Tuple = std::decay_t<TTuple>;
         static_assert(IsTuple<Tuple>::Value, "TTuple must be std::tuple");
         static_assert((TOff + TRem) <= std::tuple_size<Tuple>::value, "Incorrect TRem");
 
@@ -678,7 +678,7 @@ public:
 template <typename TTuple, typename TValue, typename TFunc>
 constexpr TValue tupleTypeAccumulate(const TValue& value, TFunc&& func)
 {
-    using Tuple = typename std::decay<TTuple>::type;
+    using Tuple = std::decay_t<TTuple>;
     return
         details::TupleTypeAccumulateHelper<
             (0U < std::tuple_size<Tuple>::value)
@@ -706,7 +706,7 @@ constexpr TValue tupleTypeAccumulate(const TValue& value, TFunc&& func)
 template <std::size_t TFrom, std::size_t TUntil, typename TTuple, typename TValue, typename TFunc>
 constexpr TValue tupleTypeAccumulateFromUntil(const TValue& value, TFunc&& func)
 {
-    using Tuple = typename std::decay<TTuple>::type;
+    using Tuple = std::decay_t<TTuple>;
     static_assert(TFrom <= TUntil, "TFrom mustn't be greater that TUntil");
     static_assert(TUntil <= std::tuple_size<Tuple>::value, "TUntil mustn't exceed size of the tuple");
     return
@@ -729,7 +729,7 @@ struct TupleCat
     static_assert(IsTuple<TSecond>::Value, "TSecond must be tuple");
 
     /// @brief Result type of tuples concatenation.
-    using Type = typename std::decay<decltype(std::tuple_cat(std::declval<TFirst>(), std::declval<TSecond>()))>::type;
+    using Type = std::decay_t<decltype(std::tuple_cat(std::declval<TFirst>(), std::declval<TSecond>()))>;
 };
 
 /// @brief Alias to typename TupleCat<TField, TTuple>::Type
@@ -774,7 +774,7 @@ struct TupleSelectedTypeHelper
         static_assert(TCount == (TToIdx - TFromIdx), "Internal error: Bad parameters");
         static_assert(TFromIdx < TToIdx, "Internal error: Bad parameters");
 
-        using Tuple = typename std::decay<TTuple>::type;
+        using Tuple = std::decay_t<TTuple>;
         static_assert(IsTuple<Tuple>::Value, "TTuple must be std::tuple");
         static constexpr std::size_t TupleSize = std::tuple_size<Tuple>::value;
         static_assert(TCount <= TupleSize, "Incorrect TCount");
@@ -827,7 +827,7 @@ struct TupleSelectedTypeHelper
 template <typename TTuple, typename TFunc>
 void tupleForSelectedType(std::size_t idx, TFunc&& func)
 {
-    using Tuple = typename std::decay<TTuple>::type;
+    using Tuple = std::decay_t<TTuple>;
     static_assert(isTuple<Tuple>(), "Provided tupe must be std::tuple");
     static constexpr std::size_t TupleSize = std::tuple_size<Tuple>::value;
     static_assert(0U < TupleSize, "Empty tuples are not supported");
@@ -935,7 +935,7 @@ public:
     template <std::size_t TRem, typename TTuple, typename TFunc>
     static constexpr bool check(TFunc&& func)
     {
-        using Tuple = typename std::decay<TTuple>::type;
+        using Tuple = std::decay_t<TTuple>;
         static_assert(IsTuple<Tuple>::Value, "TTuple must be std::tuple");
         static_assert(TRem <= std::tuple_size<Tuple>::value, "Incorrect TRem");
         using ElemType = typename std::tuple_element<std::tuple_size<Tuple>::value - TRem, Tuple>::type;

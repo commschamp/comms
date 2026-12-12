@@ -743,7 +743,7 @@
 ///     comms::ErrorStatus doRead(TIter& iter, std::size_t len)
 ///     {
 ///         // Get type of the base class
-///         using Base = typename std::decay<decltype(comms::toMessageBase(*this))>::type;
+///         using Base = std::decay_t<decltype(comms::toMessageBase(*this))>;
 ///
 ///         // Read only the flags value
 ///         auto es = Base::template doReadUntilAndUpdateLen<FieldIdx_data>(iter, len);
@@ -948,7 +948,7 @@
 ///     bool doValid() const
 ///     {
 ///         // Get type of the base class
-///         using Base = typename std::decay<decltype(comms::toMessageBase(*this))>::type;
+///         using Base = std::decay_t<decltype(comms::toMessageBase(*this))>;
 ///
 ///         // Check that all fields are valid by themselves
 ///         if (!Base::doValid()) {
@@ -1024,7 +1024,7 @@
 ///     comms::ErrorStatus doRead(TIter& iter, std::size_t len)
 ///     {
 ///         // Get type of the base class
-///         using Base = typename std::decay<decltype(comms::toMessageBase(*this))>::type;
+///         using Base = std::decay_t<decltype(comms::toMessageBase(*this))>;
 ///
 ///         // Update version of the fields
 ///         Base::doFieldsVersionUpdate();
@@ -1047,7 +1047,7 @@
 ///     bool doRefresh()
 ///     {
 ///         // Get type of the base class
-///         using Base = typename std::decay<decltype(comms::toMessageBase(*this))>::type;
+///         using Base = std::decay_t<decltype(comms::toMessageBase(*this))>;
 ///
 ///         // Update version of the fields
 ///         bool updated = Base::doFieldsVersionUpdate();

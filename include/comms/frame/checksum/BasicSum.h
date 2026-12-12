@@ -44,7 +44,7 @@ public:
     TResult operator()(TIter& iter, std::size_t len) const
     {
         using ByteType = typename std::make_unsigned<
-            typename std::decay<decltype(*iter)>::type
+            std::decay_t<decltype(*iter)>
         >::type;
 
         TResult checksum = TInitValue;

@@ -57,7 +57,7 @@ public:
             return;
         }
 
-        using FieldType = typename std::decay<decltype(field)>::type;
+        using FieldType = std::decay_t<decltype(field)>;
         static const auto FieldBitLength =
             comms::util::FieldBitLengthIntType<>::template Type<FieldType>::value;
         static const auto Mask =
@@ -97,7 +97,7 @@ public:
     template <std::size_t TIdx, typename TFieldParam>
     void operator()(TFieldParam&& field)
     {
-        using FieldType = typename std::decay<decltype(field)>::type;
+        using FieldType = std::decay_t<decltype(field)>;
         static const auto FieldBitLength =
             comms::util::FieldBitLengthIntType<>::template Type<FieldType>::value;
         static const auto Mask =
@@ -140,7 +140,7 @@ public:
             return;
         }
 
-        using FieldType = typename std::decay<decltype(field)>::type;
+        using FieldType = std::decay_t<decltype(field)>;
 
         static_assert(FieldType::minLength() == FieldType::maxLength(),
             "Bitfield supports fixed length members only.");
@@ -190,7 +190,7 @@ public:
     void operator()(TFieldParam&& field)
     {
 
-        using FieldType = typename std::decay<decltype(field)>::type;
+        using FieldType = std::decay_t<decltype(field)>;
 
         static_assert(FieldType::minLength() == FieldType::maxLength(),
             "Bitfield supports fixed length members only.");

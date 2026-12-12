@@ -211,7 +211,7 @@ private:
         {
             static_cast<void>(msgPtr);
             // auto& destField = Base::nextLayer().nextLayer().pseudoField();
-            // using DestFieldType = typename std::decay<decltype(destField)>::type;
+            // using DestFieldType = std::decay_t<decltype(destField)>;
             // destField = comms::field_cast<DestFieldType>(field);
             Base::nextLayer().nextLayer().pseudoField() = field;
             return true;

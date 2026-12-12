@@ -102,14 +102,14 @@ class MsgIdLayerOptionsParser<T, TOptions...> : public MsgIdLayerOptionsParser<T
     using BaseImpl = MsgIdLayerOptionsParser<TOptions...>;
 public:
     using FactoryOptions =
-        typename std::decay<
+        std::decay_t<
             decltype(
                 std::tuple_cat(
                     std::declval<std::tuple<T> >(),
                     std::declval<typename BaseImpl::FactoryOptions>()
                 )
             )
-        >::type;
+        >;
 
     // Ignoring all the options if MsgFactory is overriden
     template <typename TInterface, typename TAllMessages, typename... TExtraOptions>

@@ -2082,7 +2082,7 @@ TMessage MessageTestSuite::internalReadWriteTest(
         TS_ASSERT_LESS_THAN(0, diff);
 
         using WriteIterator = typename TMessage::WriteIterator;
-        using CharType = typename std::decay<decltype(*(std::declval<WriteIterator>()))>::type;
+        using CharType = std::decay_t<decltype(*(std::declval<WriteIterator>()))>;
 
         std::unique_ptr<CharType[]> outDataBuf(new CharType[diff]);
         auto writeIter = &outDataBuf[0];

@@ -604,12 +604,12 @@ void MsgIdLayerTestSuite::test1()
     TestFrame frame;
     static_cast<void>(frame.layer_id());
     auto& payloadLayer = frame.layer_payload();
-    using PayloadLayerType = typename std::decay<decltype(payloadLayer)>::type;
+    using PayloadLayerType = std::decay_t<decltype(payloadLayer)>;
     static_assert(comms::frame::isMsgDataLayer<PayloadLayerType>(), "Invalid layer");
     static_cast<void>(payloadLayer);
 
     auto& idLayer = static_cast<const Frame<BeField1, BeMsgBase>&>(frame).layer_id();
-    using IdLayerType = typename std::decay<decltype(idLayer)>::type;
+    using IdLayerType = std::decay_t<decltype(idLayer)>;
     static_assert(comms::frame::isMsgIdLayer<IdLayerType>(), "Invalid layer");
     static_cast<void>(idLayer);
 
@@ -621,12 +621,12 @@ void MsgIdLayerTestSuite::test1()
 
     InPlaceFrame<BeField1, BeMsgBase> inPlaceFrame;
     auto& inPlacePayloadLayer = inPlaceFrame.layer_payload();
-    using InPlacePayloadLayerType = typename std::decay<decltype(inPlacePayloadLayer)>::type;
+    using InPlacePayloadLayerType = std::decay_t<decltype(inPlacePayloadLayer)>;
     static_assert(comms::frame::isMsgDataLayer<InPlacePayloadLayerType>(), "Invalid layer");
     static_cast<void>(inPlacePayloadLayer);
 
     auto& inPlaceIdLayer = static_cast<const InPlaceFrame<BeField1, BeMsgBase>&>(inPlaceFrame).layer_id();
-    using InPlaceIdLayerType = typename std::decay<decltype(inPlaceIdLayer)>::type;
+    using InPlaceIdLayerType = std::decay_t<decltype(inPlaceIdLayer)>;
     static_assert(comms::frame::isMsgIdLayer<InPlaceIdLayerType>(), "Invalid layer");
     static_cast<void>(inPlaceIdLayer);
 
@@ -901,12 +901,12 @@ void MsgIdLayerTestSuite::test13()
     TestFrame frame;
     static_cast<void>(frame.layer_id());
     auto& payloadLayer = frame.layer_payload();
-    using PayloadLayerType = typename std::decay<decltype(payloadLayer)>::type;
+    using PayloadLayerType = std::decay_t<decltype(payloadLayer)>;
     static_assert(comms::frame::isMsgDataLayer<PayloadLayerType>(), "Invalid layer");
     static_cast<void>(payloadLayer);
 
     auto& idLayer = frame.layer_id();
-    using IdLayerType = typename std::decay<decltype(idLayer)>::type;
+    using IdLayerType = std::decay_t<decltype(idLayer)>;
     static_assert(comms::frame::isMsgIdLayer<IdLayerType>(), "Invalid layer");
     static_cast<void>(idLayer);
 

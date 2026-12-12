@@ -262,7 +262,7 @@ protected:
             return false;
         }
 
-        using MsgType = typename std::decay<TMsg>::type;
+        using MsgType = std::decay_t<TMsg>;
         static_assert(MsgType::hasTransportFields(),
             "Message interface class hasn't defined transport fields, "
             "use comms::option::def::ExtraTransportFields option.");
@@ -272,7 +272,7 @@ protected:
         auto& allTransportFields = msgPtr->transportFields();
         auto& transportField = std::get<TIdx>(allTransportFields);
 
-        using FieldType = typename std::decay<decltype(transportField)>::type;
+        using FieldType = std::decay_t<decltype(transportField)>;
         transportField = comms::field_cast<FieldType>(field);
         return true;
     }
@@ -287,7 +287,7 @@ protected:
     template <typename TMsg>
     static void prepareFieldForWrite(const TMsg& msg, Field& field)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         static_assert(MsgType::hasTransportFields(),
             "Message interface class hasn't defined transport fields, "
             "use comms::option::def::ExtraTransportFields option.");

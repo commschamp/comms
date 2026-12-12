@@ -39,7 +39,7 @@ namespace comms
 template <typename TAllMessages, typename TId, typename TMsg, typename THandler>
 decltype(auto) dispatchMsgPolymorphic(TId&& id, TMsg& msg, THandler& handler)
 {
-    using MsgType = typename std::decay<decltype(msg)>::type;
+    using MsgType = std::decay_t<decltype(msg)>;
     static_assert(comms::isMessage<MsgType>(), "msg param must be a valid message");
     return
         details::DispatchMsgPolymorphicHelper<>::template
@@ -61,7 +61,7 @@ decltype(auto) dispatchMsgPolymorphic(TId&& id, TMsg& msg, THandler& handler)
 template <typename TAllMessages, typename TId, typename TMsg, typename THandler>
 decltype(auto) dispatchMsgPolymorphic(TId&& id, std::size_t index, TMsg& msg, THandler& handler)
 {
-    using MsgType = typename std::decay<decltype(msg)>::type;
+    using MsgType = std::decay_t<decltype(msg)>;
     static_assert(comms::isMessage<MsgType>(), "msg param must be a valid message");
     return
         details::DispatchMsgPolymorphicHelper<>::template
@@ -81,7 +81,7 @@ decltype(auto) dispatchMsgPolymorphic(TId&& id, std::size_t index, TMsg& msg, TH
 template <typename TAllMessages, typename TMsg, typename THandler>
 decltype(auto) dispatchMsgPolymorphic(TMsg& msg, THandler& handler)
 {
-    using MsgType = typename std::decay<decltype(msg)>::type;
+    using MsgType = std::decay_t<decltype(msg)>;
     static_assert(comms::isMessage<MsgType>(), "msg param must be a valid message");
     return
         details::DispatchMsgPolymorphicHelper<>::template
@@ -192,7 +192,7 @@ decltype(auto) dispatchMsgStaticBinSearch(TMsg& msg, THandler& handler)
 {
     static_assert(details::allMessagesHaveStaticNumId<TAllMessages>(),
         "All messages in the provided tuple must statically define their numeric ID");
-    using MsgType = typename std::decay<decltype(msg)>::type;
+    using MsgType = std::decay_t<decltype(msg)>;
     static_assert(MsgType::hasGetId(),
         "The used message object must provide polymorphic ID retrieval function");
 
@@ -329,7 +329,7 @@ decltype(auto) dispatchMsgLinearSwitch(TMsg& msg, THandler& handler)
 {
     static_assert(details::allMessagesHaveStaticNumId<TAllMessages>(),
         "All messages in the provided tuple must statically define their numeric ID");
-    using MsgType = typename std::decay<decltype(msg)>::type;
+    using MsgType = std::decay_t<decltype(msg)>;
     static_assert(MsgType::hasGetId(),
         "The used message object must provide polymorphic ID retrieval function");
 
@@ -393,7 +393,7 @@ bool dispatchMsgTypeLinearSwitch(TId&& id, std::size_t index, THandler& handler)
 template <typename TMsg, typename THandler>
 constexpr bool dispatchMsgIsDirect()
 {
-    return details::dispatchMsgPolymorphicIsCompatibleHandler<typename std::decay<TMsg>::type, typename std::decay<THandler>::type>();
+    return details::dispatchMsgPolymorphicIsCompatibleHandler<std::decay_t<TMsg>, std::decay_t<THandler>>();
 }
 
 /// @brief Similar to other @ref dispatchMsgIsDirect(), but
@@ -406,7 +406,7 @@ constexpr bool dispatchMsgIsDirect()
 template <typename TMsg, typename THandler>
 constexpr bool dispatchMsgIsDirect(TMsg&& msg, THandler&& handler)
 {
-    return dispatchMsgIsDirect<typename std::decay<decltype(msg)>::type, typename std::decay<decltype(handler)>::type>();
+    return dispatchMsgIsDirect<std::decay_t<decltype(msg)>, std::decay_t<decltype(handler)>>();
 }
 
 namespace details
@@ -465,7 +465,7 @@ public:
     template <typename TMsg, typename THandler>
     static constexpr bool isDirect(TMsg&& msg, THandler&& handler)
     {
-        return isDirect<typename std::decay<decltype(msg)>::type, typename std::decay<decltype(handler)>::type>();
+        return isDirect<std::decay_t<decltype(msg)>, std::decay_t<decltype(handler)>>();
     }
 
 private:
@@ -707,7 +707,7 @@ constexpr bool dispatchMsgIsPolymorphic()
 template <typename TAllMessages, typename TMsg, typename THandler>
 constexpr bool dispatchMsgIsPolymorphic(TMsg&& msg, THandler&& handler)
 {
-    return dispatchMsgIsPolymorphic<TAllMessages, typename std::decay<decltype(msg)>::type, typename std::decay<decltype(handler)>::type>();
+    return dispatchMsgIsPolymorphic<TAllMessages, std::decay_t<decltype(msg)>, std::decay_t<decltype(handler)>>();
 }
 
 /// @brief Compile time check whether the @ref dispatchMsgType() or
@@ -748,7 +748,7 @@ constexpr bool dispatchMsgIsStaticBinSearch()
 template <typename TAllMessages, typename TMsg, typename THandler>
 constexpr bool dispatchMsgIsStaticBinSearch(TMsg&& msg, THandler&& handler)
 {
-    return dispatchMsgIsStaticBinSearch<TAllMessages, typename std::decay<decltype(msg)>::type, typename std::decay<decltype(handler)>::type>();
+    return dispatchMsgIsStaticBinSearch<TAllMessages, std::decay_t<decltype(msg)>, std::decay_t<decltype(handler)>>();
 }
 
 } // namespace comms

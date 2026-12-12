@@ -227,7 +227,7 @@ public:
     template <typename TIter>
     ErrorStatus read(TIter& iter, std::size_t len)
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using IterCategory =
             typename std::iterator_traits<IterType>::iterator_category;
         static const bool IsRandomAccessIter =
@@ -256,7 +256,7 @@ public:
     template <typename TIter>
     ErrorStatus readN(std::size_t count, TIter& iter, std::size_t& len)
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using IterCategory =
             typename std::iterator_traits<IterType>::iterator_category;
         static const bool IsRandomAccessIter =
@@ -278,7 +278,7 @@ public:
     template <typename TIter>
     void readNoStatusN(std::size_t count, TIter& iter)
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using IterCategory =
             typename std::iterator_traits<IterType>::iterator_category;
         static const bool IsRandomAccessIter =
@@ -662,7 +662,7 @@ private:
     template <typename TIter, typename... TParams>
     ErrorStatus readInternal(TIter& iter, std::size_t len, RawDataTag<TParams...>)
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using DiffType = typename std::iterator_traits<IterType>::difference_type;
         comms::util::assign(value(), iter, iter + static_cast<DiffType>(std::min(len, comms::util::maxSizeOf(value()))));
         std::advance(iter, len);

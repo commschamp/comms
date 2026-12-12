@@ -602,10 +602,10 @@ protected:
     template <typename TOther>
     void assignElements(TOther&& other)
     {
-        static_assert(std::is_base_of<StaticQueueBase, typename std::decay<TOther>::type>::value,
+        static_assert(std::is_base_of<StaticQueueBase, std::decay_t<TOther>>::value,
             "Assignment works only on the same types");
 
-        using DecayedQueueType = typename std::decay<decltype(other)>::type;
+        using DecayedQueueType = std::decay_t<decltype(other)>;
         using NonRefQueueType = typename std::remove_reference<decltype(other)>::type;
 
         using QueueValueType =

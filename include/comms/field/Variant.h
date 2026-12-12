@@ -739,14 +739,14 @@ inline auto toFieldBase(const Variant<TFieldBase, TMembers, TOptions...>& field)
     COMMS_EXPAND(COMMS_DEFINE_FIELD_ENUM(__VA_ARGS__)) \
     decltype(auto) asVariant() { \
         auto& var = comms::field::toFieldBase(*this); \
-        using Var = typename std::decay<decltype(var)>::type; \
+        using Var = std::decay_t<decltype(var)>; \
         static_assert(std::tuple_size<typename Var::Members>::value == FieldIdx_numOfValues, \
             "Invalid number of names for variant field"); \
         return var; \
     }\
     decltype(auto) asVariant() const { \
         auto& var = comms::field::toFieldBase(*this); \
-        using Var = typename std::decay<decltype(var)>::type; \
+        using Var = std::decay_t<decltype(var)>; \
         static_assert(std::tuple_size<typename Var::Members>::value == FieldIdx_numOfValues, \
             "Invalid number of names for variant field"); \
         return var; \

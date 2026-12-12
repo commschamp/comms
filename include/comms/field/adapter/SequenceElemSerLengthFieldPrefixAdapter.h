@@ -303,7 +303,7 @@ private:
     template <typename TIter>
     static void advanceWriteIterator(TIter& iter, std::size_t len)
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using ByteType = typename std::iterator_traits<IterType>::value_type;
         while (len > 0U) {
             *iter = ByteType();

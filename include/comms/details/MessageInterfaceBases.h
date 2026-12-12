@@ -305,7 +305,7 @@ private:
 
     static DispatchRetType dispatchInternal(NonVoidHandleRetTypeTag)
     {
-        using RetTypeInternal = typename std::decay<DispatchRetType>::type;
+        using RetTypeInternal = std::decay_t<DispatchRetType>;
         static const RetTypeInternal Ret = RetTypeInternal();
         return Ret;
     }

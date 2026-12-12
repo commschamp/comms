@@ -5941,7 +5941,7 @@ void FieldsTestSuite::writeReadField(
 
     if (es == comms::ErrorStatus::Success) {
         auto readIter = outDataBuf.data();
-        typename std::decay<decltype(field)>::type newField;
+        std::decay_t<decltype(field)> newField;
         auto readEs = newField.read(readIter, size);
         TS_ASSERT_EQUALS(readEs, comms::ErrorStatus::Success);
         TS_ASSERT_EQUALS(field, newField);

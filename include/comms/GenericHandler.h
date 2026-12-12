@@ -229,14 +229,14 @@ private:
     template <typename... TParams>
     TRetType defaultHandle(ReferenceReturnTag<TParams...>)
     {
-        static typename std::decay<TRetType>::type Value;
+        static std::decay_t<TRetType> Value;
         return Value;
     }
 
     template <typename... TParams>
     TRetType defaultHandle(ValueReturnTag<TParams...>)
     {
-        return typename std::decay<TRetType>::type();
+        return std::decay_t<TRetType>();
     }
 
 };

@@ -280,7 +280,7 @@ TMessage MsgDataLayerTestSuite::internalReadWriteCachedTest(
     std::size_t bufSize,
     comms::ErrorStatus expectedErrStatus)
 {
-    using Interface = typename std::decay<decltype(comms::toMessage(std::declval<TMessage>()))>::type;
+    using Interface = std::decay_t<decltype(comms::toMessage(std::declval<TMessage>()))>;
     using ProtFrame = Frame<Interface>;
 
     ProtFrame frame;
@@ -396,7 +396,7 @@ void MsgDataLayerTestSuite::internalDirectReadWriteTest(
     std::size_t bufSize,
     comms::ErrorStatus expectedErrStatus)
 {
-    using InterfaceType = typename std::decay<decltype(comms::toMessage(msg))>::type;
+    using InterfaceType = std::decay_t<decltype(comms::toMessage(msg))>;
     using ProtFrame = Frame<InterfaceType>;
     ProtFrame frame;
     static_cast<void>(frame);

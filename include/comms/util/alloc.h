@@ -86,7 +86,7 @@ private:
     template <typename TObj, typename... TParams>
     void handleInternal(TObj& obj, DefaultCastCheckTag<TParams...>) const
     {
-        using ObjType = typename std::decay<decltype(obj)>::type;
+        using ObjType = std::decay_t<decltype(obj)>;
         using Tag =
             typename comms::util::LazyShallowConditional<
                 std::is_same<ObjType, TInterfaceType>::value
@@ -142,7 +142,7 @@ private:
     template <typename TObj, typename... TParams>
     void handleInternal(TObj& obj, DefaultCastCheckTag<TParams...>) const
     {
-        using ObjType = typename std::decay<decltype(obj)>::type;
+        using ObjType = std::decay_t<decltype(obj)>;
         using Tag =
             typename comms::util::LazyShallowConditional<
                 std::is_same<ObjType, TInterfaceType>::value

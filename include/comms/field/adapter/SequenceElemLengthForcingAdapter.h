@@ -72,7 +72,7 @@ public:
     template <typename TIter>
     ErrorStatus readElement(ElementType& elem, TIter& iter, std::size_t& len) const
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using IterTag = typename std::iterator_traits<IterType>::iterator_category;
         static_assert(std::is_base_of<std::random_access_iterator_tag, IterTag>::value,
             "Only random access iterator for reading is supported with comms::option::def::SequenceElemLengthForcingEnabled option");
@@ -95,7 +95,7 @@ public:
     template <typename TIter>
     void readElementNoStatus(ElementType& elem, TIter& iter) const
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using IterTag = typename std::iterator_traits<IterType>::iterator_category;
         static_assert(std::is_base_of<std::random_access_iterator_tag, IterTag>::value,
             "Only random access iterator for reading is supported with comms::option::def::SequenceElemLengthForcingEnabled option");

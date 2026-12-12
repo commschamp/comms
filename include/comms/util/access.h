@@ -64,7 +64,7 @@ void writeBig(T value, std::size_t size, TIter& iter)
 template <typename T, typename TIter>
 void writeBig(T value, TIter& iter)
 {
-    using ValueType = typename std::decay<T>::type;
+    using ValueType = std::decay_t<T>;
     writeBig<sizeof(ValueType)>(static_cast<ValueType>(value), iter);
 }
 
@@ -95,7 +95,7 @@ T readBig(TIter& iter)
 template <typename T, typename TIter>
 T readBig(TIter& iter)
 {
-    using ValueType = typename std::decay<T>::type;
+    using ValueType = std::decay_t<T>;
     return static_cast<T>(readBig<ValueType, sizeof(ValueType)>(iter));
 }
 
@@ -154,7 +154,7 @@ void writeLittle(T value, std::size_t size, TIter& iter)
 template <typename T, typename TIter>
 void writeLittle(T value, TIter& iter)
 {
-    using ValueType = typename std::decay<T>::type;
+    using ValueType = std::decay_t<T>;
     writeLittle<sizeof(ValueType)>(static_cast<ValueType>(value), iter);
 }
 
@@ -185,7 +185,7 @@ T readLittle(TIter& iter)
 template <typename T, typename TIter>
 T readLittle(TIter& iter)
 {
-    using ValueType = typename std::decay<T>::type;
+    using ValueType = std::decay_t<T>;
     return static_cast<T>(readLittle<ValueType, sizeof(ValueType)>(iter));
 }
 

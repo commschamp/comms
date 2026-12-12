@@ -88,8 +88,8 @@ struct ProcessHelper
         THandler& handler,
         TExtraValues... extraValues)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
-        using HandlerType = typename std::decay<decltype(handler)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
+        using HandlerType = std::decay_t<decltype(handler)>;
         using Tag = DispatchTag<MsgType, HandlerType>;
         return processSingleWithDispatchInternal(bufIter, len, frame, msg, handler, extraValues..., Tag());
     }
@@ -103,8 +103,8 @@ struct ProcessHelper
         THandler& handler,
         TExtraValues... extraValues)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
-        using FrameType = typename std::decay<decltype(frame)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
+        using FrameType = std::decay_t<decltype(frame)>;
         static_assert((!comms::isMessage<MsgType>()) || (details::allMessagesAreStrongSorted<typename FrameType::AllMessages>()),
             "Cannot dispatch with Dispatcher when using pre-allocated message, use regular polymorphic dispatch with "
             "comms::option::def::Handler option");
@@ -129,7 +129,7 @@ struct ProcessHelper
             return es;
         }
 
-        using FrameType = typename std::decay<decltype(frame)>::type;
+        using FrameType = std::decay_t<decltype(frame)>;
         using AllMessagesType = typename FrameType::AllMessages;
         static_assert(
             comms::isMsgDispatcher<TDispatcher>(),
@@ -148,7 +148,7 @@ struct ProcessHelper
         THandler& handler)
     {
         std::size_t consumed = 0U;
-        using FrameType = typename std::decay<decltype(frame)>::type;
+        using FrameType = std::decay_t<decltype(frame)>;
         using MsgPtr = typename FrameType::MsgPtr;
         while (consumed < len) {
             auto begIter = bufIter + consumed;
@@ -179,7 +179,7 @@ struct ProcessHelper
         THandler& handler)
     {
         std::size_t consumed = 0U;
-        using FrameType = typename std::decay<decltype(frame)>::type;
+        using FrameType = std::decay_t<decltype(frame)>;
         using MsgPtr = typename FrameType::MsgPtr;
         while (consumed < len) {
             auto begIter = bufIter + consumed;
@@ -232,8 +232,8 @@ private:
             TExtraValues... extraValues,
             RegularDispatchTag<>)
         {
-            using MsgType = typename std::decay<decltype(msg)>::type;
-            using FrameType = typename std::decay<decltype(frame)>::type;
+            using MsgType = std::decay_t<decltype(msg)>;
+            using FrameType = std::decay_t<decltype(frame)>;
             static_assert((!comms::isMessage<MsgType>()) || (details::allMessagesAreStrongSorted<typename FrameType::AllMessages>()),
                 "Cannot process pre-allocated message, impossible to retrieve message index for proper dispatch, "
                 "use comms::option::def::Handler option to support polymorphic dispatch");
@@ -256,7 +256,7 @@ private:
                 return es;
             }
 
-            using FrameType = typename std::decay<decltype(frame)>::type;
+            using FrameType = std::decay_t<decltype(frame)>;
             using AllMessagesType = typename FrameType::AllMessages;
             auto& msgObj = details::processMsgCastToMsgObj(msg);
             comms::dispatchMsg<AllMessagesType>(id, idx, msgObj, handler);
