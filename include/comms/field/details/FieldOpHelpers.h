@@ -315,7 +315,7 @@ struct FieldVersionUpdateHelper
     template <typename TField>
     bool operator()(bool updated, TField& field) const
     {
-        using FieldVersionType = std::decay_t<decltype(field)>::VersionType;
+        using FieldVersionType = typename std::decay_t<decltype(field)>::VersionType;
         return field.setVersion(static_cast<FieldVersionType>(m_version)) || updated;
     }
 
