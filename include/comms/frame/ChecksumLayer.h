@@ -63,6 +63,7 @@ namespace frame
 ///         prior to invocation of @b read operation in the wrapped layer(s).
 /// @headerfile comms/frame/ChecksumLayer.h
 /// @extends comms::frame::FrameLayerBase
+/// @see @ref comms::frame::isChecksumLayer()
 template <typename TField, typename TCalc, typename TNextLayer, typename... TOptions>
 class ChecksumLayer : public comms::frame::details::ChecksumLayerBase<TField, TCalc, TNextLayer, TOptions...>
 {
@@ -624,29 +625,30 @@ private:
     }
 };
 
-namespace details
-{
-template <typename T>
-struct ChecksumLayerCheckHelper
-{
-    static const bool Value = false;
-};
-
-template <typename TField, typename TCalc, typename TNextLayer, typename... TOptions>
-struct ChecksumLayerCheckHelper<ChecksumLayer<TField, TCalc, TNextLayer, TOptions...> >
-{
-    static const bool Value = true;
-};
-
-} // namespace details
-
 /// @brief Compile time check of whether the provided type is
-///     a variant of @ref ChecksumLayer
-/// @related ChecksumLayer
+///     a variant of @ref comms::frame::ChecksumLayer
 template <typename T>
 constexpr bool isChecksumLayer()
 {
-    return details::ChecksumLayerCheckHelper<T>::Value;
+    return std::is_base_of<comms::frame::details::ChecksumLayerDetectBase, T>::value;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::ChecksumLayer type
+///     in order to have access to its internal types and functions.
+/// @relates comms::frame::ChecksumLayer
+template <typename TField, typename TCalc, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(ChecksumLayer<TField, TCalc, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::ChecksumLayer type
+///     in order to have access to its internal types and functions.
+/// @relates comms::frame::ChecksumLayer
+template <typename TField, typename TCalc, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(const ChecksumLayer<TField, TCalc, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
 }
 
 }  // namespace frame

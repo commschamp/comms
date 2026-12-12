@@ -195,6 +195,7 @@ using ArrayListBase =
 ///     @li @ref comms::option::app::OrigDataView (valid only if TElement is integral type of 1 byte size.
 /// @extends comms::Field
 /// @headerfile comms/field/ArrayList.h
+/// @see @ref comms::field::isArrayList()
 template <typename TFieldBase, typename TElement, typename... TOptions>
 class ArrayList : public details::ArrayListBase<TFieldBase, TElement, TOptions...>
 {
@@ -717,7 +718,6 @@ bool operator!=(
 ///     variant of comms::field::ArrayList.
 /// @tparam T Any type.
 /// @return true in case provided type is any variant of @ref ArrayList
-/// @related comms::field::ArrayList
 template <typename T>
 constexpr bool isArrayList()
 {

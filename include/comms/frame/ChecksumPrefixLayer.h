@@ -64,6 +64,7 @@ namespace frame
 ///         prior to invocation of @b read operation in the wrapped layer(s).
 /// @headerfile comms/frame/ChecksumPrefixLayer.h
 /// @extends comms::frame::FrameLayerBase
+/// @see @ref comms::frame::isChecksumPrefixLayer()
 template <typename TField, typename TCalc, typename TNextLayer, typename... TOptions>
 class ChecksumPrefixLayer : public comms::frame::details::ChecksumPrefixLayerBase<TField, TCalc, TNextLayer, TOptions...>
 {
@@ -627,29 +628,30 @@ private:
     }
 };
 
-namespace details
-{
-template <typename T>
-struct ChecksumPrefixLayerCheckHelper
-{
-    static const bool Value = false;
-};
-
-template <typename TField, typename TCalc, typename TNextLayer, typename... TOptions>
-struct ChecksumPrefixLayerCheckHelper<ChecksumPrefixLayer<TField, TCalc, TNextLayer, TOptions...> >
-{
-    static const bool Value = true;
-};
-
-} // namespace details
-
 /// @brief Compile time check of whether the provided type is
-///     a variant of @ref ChecksumPrefixLayer
-/// @related ChecksumLayer
+///     a variant of @ref comms::frame::ChecksumPrefixLayer
 template <typename T>
 constexpr bool isChecksumPrefixLayer()
 {
-    return details::ChecksumPrefixLayerCheckHelper<T>::Value;
+    return std::is_base_of<comms::frame::details::ChecksumPrefixLayerDetectBase, T>::value;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::ChecksumPrefixLayer type
+///     in order to have access to its internal types and functions.
+/// @related comms::frame::ChecksumPrefixLayer
+template <typename TField, typename TCalc, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(ChecksumPrefixLayer<TField, TCalc, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::ChecksumPrefixLayer type
+///     in order to have access to its internal types and functions.
+/// @related comms::frame::ChecksumPrefixLayer
+template <typename TField, typename TCalc, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(const ChecksumPrefixLayer<TField, TCalc, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
 }
 
 }  // namespace frame

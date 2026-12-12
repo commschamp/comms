@@ -101,6 +101,7 @@ using BitmaskUndertlyingTypeT =
 ///     @li @ref comms::option::def::WritePadAlign
 /// @extends comms::Field
 /// @headerfile comms/field/BitmaskValue.h
+/// @see @ref comms::field::isBitmaskValue()
 /// @see #COMMS_BITMASK_BITS()
 /// @see #COMMS_BITMASK_BITS_ACCESS()
 /// @see #COMMS_BITMASK_BITS_SEQ()
@@ -561,7 +562,6 @@ bool operator<(
 ///     variant of comms::field::BitmaskValue.
 /// @tparam T Any type.
 /// @return true in case provided type is any variant of @ref BitmaskValue
-/// @related comms::field::BitmaskValue
 template <typename T>
 constexpr bool isBitmaskValue()
 {

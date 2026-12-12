@@ -66,6 +66,7 @@ namespace field
 ///     @li @ref comms::option::def::WritePadAlign
 /// @extends comms::Field
 /// @headerfile comms/field/FloatValue.h
+/// @see @ref comms::field::isFloatValue()
 template <typename TFieldBase, typename T, typename... TOptions>
 class FloatValue : public details::AdaptBasicFieldT<basic::BasicFloatValue<TFieldBase, T>, TOptions...>
 {
@@ -409,7 +410,6 @@ bool operator<(
 ///     variant of comms::field::FloatValue.
 /// @tparam T Any type.
 /// @return true in case provided type is any variant of @ref FloatValue
-/// @related comms::field::FloatValue
 template <typename T>
 constexpr bool isFloatValue()
 {

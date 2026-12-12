@@ -48,6 +48,7 @@ namespace frame
 ///         See also @ref page_custom_size_layer tutorial page.
 /// @headerfile comms/frame/MsgSizeLayer.h
 /// @extends comms::frame::FrameLayerBase
+/// @see comms::frame::isMsgSizeLayer()
 template <typename TField, typename TNextLayer, typename... TOptions>
 class MsgSizeLayer : public comms::frame::details::MsgSizeLayerBase<TField, TNextLayer, TOptions...>
 {
@@ -536,29 +537,30 @@ private:
     }
 };
 
-namespace details
-{
-template <typename T>
-struct MsgSizeLayerCheckHelper
-{
-    static const bool Value = false;
-};
-
-template <typename TField, typename TNextLayer>
-struct MsgSizeLayerCheckHelper<MsgSizeLayer<TField, TNextLayer> >
-{
-    static const bool Value = true;
-};
-
-} // namespace details
-
 /// @brief Compile time check of whether the provided type is
-///     a variant of @ref MsgSizeLayer
-/// @related MsgSizeLayer
+///     a variant of @ref comms::frame::MsgSizeLayer
 template <typename T>
 constexpr bool isMsgSizeLayer()
 {
-    return details::MsgSizeLayerCheckHelper<T>::Value;
+    return std::is_base_of<comms::frame::details::MsgSizeLayerDetectBase, T>::value;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::MsgSizeLayer type
+///     in order to have access to its internal types and functions.
+/// @relates comms::frame::MsgSizeLayer
+template <typename TField, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(MsgSizeLayer<TField, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::MsgSizeLayer type
+///     in order to have access to its internal types and functions.
+/// @relates comms::frame::MsgSizeLayer
+template <typename TField, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(const MsgSizeLayer<TField, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
 }
 
 }  // namespace frame

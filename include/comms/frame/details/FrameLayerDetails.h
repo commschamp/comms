@@ -79,17 +79,14 @@ constexpr bool frameLayerHasDoGetId()
     return FrameLayerHasDoGetId<T>::Value;
 }
 
-template <class T, class R = void>
-struct FrameLayerEnableIfHasMsgPtr { using Type = R; };
-
-template <class T, class Enable = void>
+template <typename T, typename = void>
 struct FrameLayerMsgPtr
 {
     using Type = void;
 };
 
-template <class T>
-struct FrameLayerMsgPtr<T, typename FrameLayerEnableIfHasMsgPtr<typename T::MsgPtr>::Type>
+template <typename T>
+struct FrameLayerMsgPtr<T, std::void_t<typename T::MsgPtr>>
 {
     using Type = typename T::MsgPtr;
 };

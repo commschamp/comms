@@ -50,6 +50,7 @@ namespace field
 ///     @li @ref comms::option::def::WritePadAlign
 /// @extends comms::Field
 /// @headerfile comms/field/Optional.h
+/// @see @ref comms::field::isOptional
 template <typename TField, typename... TOptions>
 class Optional : public details::AdaptBasicFieldT<basic::BasicOptional<TField>, TOptions...>
 {
@@ -511,7 +512,6 @@ bool operator>=(
 ///     variant of comms::field::Optional.
 /// @tparam T Any type.
 /// @return true in case provided type is any variant of @ref Optional
-/// @related comms::field::Optional
 template <typename T>
 constexpr bool isOptional()
 {

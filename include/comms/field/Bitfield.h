@@ -92,6 +92,7 @@ namespace field
 ///     @ref comms::option::def::FixedBitLength option.
 /// @extends comms::Field
 /// @headerfile comms/field/Bitfield.h
+/// @see @ref comms::field::isBitfield()
 /// @see #COMMS_FIELD_MEMBERS_NAMES()
 /// @see #COMMS_FIELD_ALIAS()
 template <typename TFieldBase, typename TMembers, typename... TOptions>
@@ -467,7 +468,6 @@ bool operator<(
 ///     variant of comms::field::Bitfield.
 /// @tparam T Any type.
 /// @return true in case provided type is any variant of @ref Bitfield
-/// @related comms::field::Bitfield
 template <typename T>
 constexpr bool isBitfield()
 {

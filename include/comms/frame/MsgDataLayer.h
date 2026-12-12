@@ -16,6 +16,7 @@
 #include "comms/Field.h"
 #include "comms/details/detect.h"
 #include "comms/details/tag.h"
+#include "comms/frame/details/MsgDataLayerBase.h"
 #include "comms/frame/details/MsgDataLayerOptionsParser.h"
 #include "comms/frame/FrameLayerBase.h"
 #include "comms/Message.h"
@@ -39,8 +40,9 @@ namespace frame
 /// @tparam TOptions Default functionality extension options. Supported options are:
 ///     @li @ref comms::option::def::FieldType - Use this option to override default field type.
 /// @headerfile comms/frame/MsgDataLayer.h
+/// @see @ref comms::frame::isMsgDataLayer()
 template <typename... TOptions>
-class MsgDataLayer
+class MsgDataLayer : public comms::frame::details::MsgDataLayerBase
 {
     using ParsedOptionsInternal =  details::MsgDataLayerOptionsParser<TOptions...>;
 
@@ -221,7 +223,6 @@ public:
         std::size_t size,
         TExtraValues... extraValues)
     {
-
         static_assert(comms::util::IsTuple<TAllFields>::Value,
                                         "Expected TAllFields to be tuple.");
 
@@ -900,43 +901,28 @@ private:
     }
 };
 
-namespace details
-{
-template <typename T>
-struct MsgDataLayerCheckHelper
-{
-    static const bool Value = false;
-};
-
-template <typename... TExtraOpts>
-struct MsgDataLayerCheckHelper<MsgDataLayer<TExtraOpts...> >
-{
-    static const bool Value = true;
-};
-
-} // namespace details
-
 /// @brief Compile time check of whether the provided type is
-///     a variant of @ref MsgDataLayer
-/// @related MsgDataLayer
+///     a variant of @ref comms::frame::MsgDataLayer
 template <typename T>
 constexpr bool isMsgDataLayer()
 {
-    return details::MsgDataLayerCheckHelper<T>::Value;
+    return std::is_base_of<comms::frame::details::MsgDataLayerBase, T>::value;
 }
 
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::MsgDataLayer type
+///     in order to have access to its internal types and functions.
+/// @relates comms::frame::MsgDataLayer
 template <typename... TExtraOpts>
-constexpr
-MsgDataLayer<TExtraOpts...>&
-toFrameLayerBase(MsgDataLayer<TExtraOpts...>& layer)
+inline auto toFrameLayerBase(MsgDataLayer<TExtraOpts...>& layer) -> decltype(layer)
 {
     return layer;
 }
 
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::MsgDataLayer type
+///     in order to have access to its internal types and functions.
+/// @relates comms::frame::MsgDataLayer
 template <typename... TExtraOpts>
-constexpr
-const MsgDataLayer<TExtraOpts...>&
-toFrameLayerBase(const MsgDataLayer<TExtraOpts...>& layer)
+inline auto toFrameLayerBase(const MsgDataLayer<TExtraOpts...>& layer) -> decltype(layer)
 {
     return layer;
 }

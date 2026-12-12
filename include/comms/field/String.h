@@ -165,6 +165,7 @@ using StringBase =
 ///     @li @ref comms::option::def::WritePadAlign
 /// @extends comms::Field
 /// @headerfile comms/field/String.h
+/// @see @ref comms::field::isString()
 template <typename TFieldBase, typename... TOptions>
 class String : public details::StringBase<TFieldBase, TOptions...>
 {
@@ -705,7 +706,6 @@ bool operator<(
 ///     variant of comms::field::String.
 /// @tparam T Any type.
 /// @return true in case provided type is any variant of @ref String
-/// @related comms::field::String
 template <typename T>
 constexpr bool isString()
 {

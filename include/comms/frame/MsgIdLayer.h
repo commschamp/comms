@@ -64,6 +64,7 @@ namespace frame
 ///         inner instance of @ref comms::MsgFactory.
 /// @headerfile comms/frame/MsgIdLayer.h
 /// @extends comms::frame::FrameLayerBase
+/// @see @ref comms::frame::isMsgIdLayer()
 template <typename TField,
           typename TMessage,
           typename TAllMessages,
@@ -926,33 +927,30 @@ private:
     MsgFactory m_factory;
 };
 
-namespace details
-{
-template <typename T>
-struct MsgIdLayerCheckHelper
-{
-    static const bool Value = false;
-};
-
-template <typename TField,
-          typename TMessage,
-          typename TAllMessages,
-          typename TNextLayer,
-          typename... TOptions>
-struct MsgIdLayerCheckHelper<MsgIdLayer<TField, TMessage, TAllMessages, TNextLayer, TOptions...> >
-{
-    static const bool Value = true;
-};
-
-} // namespace details
-
 /// @brief Compile time check of whether the provided type is
-///     a variant of @ref MsgIdLayer
-/// @related MsgIdLayer
+///     a variant of @ref comms::frame::MsgIdLayer
 template <typename T>
 constexpr bool isMsgIdLayer()
 {
-    return details::MsgIdLayerCheckHelper<T>::Value;
+    return std::is_base_of<comms::frame::details::MsgIdLayerDetectBase, T>::value;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::MsgIdLayer type
+///     in order to have access to its internal types and functions.
+/// @relates comms::frame::MsgIdLayer
+template <typename TField, typename TMessage, typename TAllMessages, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(MsgIdLayer<TField, TMessage, TAllMessages, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::MsgIdLayer type
+///     in order to have access to its internal types and functions.
+/// @relates comms::frame::MsgIdLayer
+template <typename TField, typename TMessage, typename TAllMessages, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(const MsgIdLayer<TField, TMessage, TAllMessages, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
 }
 
 }  // namespace frame

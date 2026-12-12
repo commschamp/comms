@@ -59,6 +59,7 @@ namespace frame
 ///         prior to invocation of @b read operation in the wrapped layer(s).
 /// @headerfile comms/frame/SyncSuffixLayer.h
 /// @extends comms::frame::FrameLayerBase
+/// @see @ref comms::frame::isSyncSuffixLayer()
 template <typename TField, typename TNextLayer, typename... TOptions>
 class SyncSuffixLayer : public comms::frame::details::SyncSuffixLayerBase<TField, TNextLayer, TOptions...>
 {
@@ -649,29 +650,30 @@ private:
         "Usage of both comms::option::def::FrameLayerVerifyBeforeRead and comms::option::def::FrameLayerSeekField at the same time are not allowed");
 };
 
-namespace details
-{
-template <typename T>
-struct SyncSuffixLayerCheckHelper
-{
-    static const bool Value = false;
-};
-
-template <typename TField, typename TNextLayer, typename... TOptions>
-struct SyncSuffixLayerCheckHelper<SyncSuffixLayer<TField, TNextLayer, TOptions...> >
-{
-    static const bool Value = true;
-};
-
-} // namespace details
-
 /// @brief Compile time check of whether the provided type is
-///     a variant of @ref SyncSuffixLayer
-/// @related SyncSuffixLayer
+///     a variant of @ref comms::frame::SyncSuffixLayer
 template <typename T>
 constexpr bool isSyncSuffixLayer()
 {
-    return details::SyncSuffixLayerCheckHelper<T>::Value;
+    return std::is_base_of<comms::frame::details::SyncSuffixLayerDetectBase, T>::value;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::SyncSuffixLayer type
+///     in order to have access to its internal types and functions.
+/// @relates comms::frame::SyncSuffixLayer
+template <typename TField, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(SyncSuffixLayer<TField, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::SyncSuffixLayer type
+///     in order to have access to its internal types and functions.
+/// @relates comms::frame::SyncSuffixLayer
+template <typename TField, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(const SyncSuffixLayer<TField, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
 }
 
 }  // namespace frame

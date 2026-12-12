@@ -41,8 +41,14 @@ public:
     using Base = TopBase;
 };
 
+struct MsgIdLayerDetectBase {};
+
 template <typename TField, typename TMessage, typename TAllMessages,typename TNextLayer, typename... TOptions>
-using MsgIdLayerBase = typename MsgIdLayerBaseHelper<TField, TMessage, TAllMessages, TNextLayer, TOptions...>::Base;
+struct MsgIdLayerBase :
+    public MsgIdLayerBaseHelper<TField, TMessage, TAllMessages, TNextLayer, TOptions...>::Base,
+    public MsgIdLayerDetectBase
+{
+};
 
 } // namespace details
 

@@ -53,6 +53,7 @@ namespace frame
 ///         prior to invocation of @b read operation in the wrapped layer(s).
 /// @headerfile comms/frame/SyncPrefixLayer.h
 /// @extends comms::frame::FrameLayerBase
+/// @see @ref isSyncPrefixLayer()
 template <typename TField, typename TNextLayer, typename... TOptions>
 class SyncPrefixLayer : public comms::frame::details::SyncPrefixLayerBase<TField, TNextLayer, TOptions...>
 {
@@ -381,29 +382,30 @@ private:
     }
 };
 
-namespace details
-{
-template <typename T>
-struct SyncPrefixLayerCheckHelper
-{
-    static const bool Value = false;
-};
-
-template <typename TField, typename TNextLayer>
-struct SyncPrefixLayerCheckHelper<SyncPrefixLayer<TField, TNextLayer> >
-{
-    static const bool Value = true;
-};
-
-} // namespace details
-
 /// @brief Compile time check of whether the provided type is
-///     a variant of @ref SyncPrefixLayer
-/// @related SyncPrefixLayer
+///     a variant of @ref comms::frame::SyncPrefixLayer
 template <typename T>
 constexpr bool isSyncPrefixLayer()
 {
-    return details::SyncPrefixLayerCheckHelper<T>::Value;
+    return std::is_base_of<comms::frame::details::SyncPrefixLayerDetectBase, T>::value;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::SyncPrefixLayer type
+///     in order to have access to its internal types and functions.
+/// @relates comms::frame::SyncPrefixLayer
+template <typename TField, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(SyncPrefixLayer<TField, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::SyncPrefixLayer type
+///     in order to have access to its internal types and functions.
+/// @relates comms::frame::SyncPrefixLayer
+template <typename TField, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(const SyncPrefixLayer<TField, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
 }
 
 }  // namespace frame

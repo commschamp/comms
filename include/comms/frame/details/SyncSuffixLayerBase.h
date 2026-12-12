@@ -46,8 +46,14 @@ public:
     using Base = TopBase;
 };
 
+struct SyncSuffixLayerDetectBase {};
+
 template <typename TField, typename TNextLayer, typename... TOptions>
-using SyncSuffixLayerBase = typename SyncSuffixLayerBaseHelper<TField, TNextLayer, TOptions...>::Base;
+struct SyncSuffixLayerBase :
+    public SyncSuffixLayerBaseHelper<TField, TNextLayer, TOptions...>::Base,
+    public SyncSuffixLayerDetectBase
+{
+};
 
 } // namespace details
 

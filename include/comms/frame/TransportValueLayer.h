@@ -66,6 +66,7 @@ namespace frame
 ///         one, i.e. the field is not getting serialised.
 /// @headerfile comms/frame/TransportValueLayer.h
 /// @extends comms::frame::FrameLayerBase
+/// @see @ref comms::frame::isTransportValueLayer()
 template <typename TField, std::size_t TIdx, typename TNextLayer, typename... TOptions>
 class TransportValueLayer : public comms::frame::details::TransportValueLayerBase<TField, TIdx, TNextLayer, TOptions...>
 {
@@ -409,29 +410,30 @@ private:
     }
 };
 
-namespace details
-{
-template <typename T>
-struct TransportValueLayerCheckHelper
-{
-    static const bool Value = false;
-};
-
-template <typename TField, std::size_t TIdx, typename TNextLayer>
-struct TransportValueLayerCheckHelper<TransportValueLayer<TField, TIdx, TNextLayer> >
-{
-    static const bool Value = true;
-};
-
-} // namespace details
-
 /// @brief Compile time check of whether the provided type is
-///     a variant of @ref TransportValueLayer
-/// @related TransportValueLayer
+///     a variant of @ref comms::frame::TransportValueLayer
 template <typename T>
 constexpr bool isTransportValueLayer()
 {
-    return details::TransportValueLayerCheckHelper<T>::Value;
+    return std::is_base_of<comms::frame::details::TransportValueLayerDetectBase, T>::value;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::TransportValueLayer type
+///     in order to have access to its internal types and functions.
+/// @relates comms::frame::TransportValueLayer
+template <typename TField, std::size_t TIdx, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(TransportValueLayer<TField, TIdx, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::TransportValueLayer type
+///     in order to have access to its internal types and functions.
+/// @relates comms::frame::TransportValueLayer
+template <typename TField, std::size_t TIdx, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(const TransportValueLayer<TField, TIdx, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
 }
 
 }  // namespace frame

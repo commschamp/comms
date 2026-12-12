@@ -77,6 +77,7 @@ namespace field
 ///     @li @ref comms::option::def::WritePadAlign
 /// @extends comms::Field
 /// @headerfile comms/field/IntValue.h
+/// @see @ref comms::field::isIntValue()
 template <typename TFieldBase, typename T, typename... TOptions>
 class IntValue : public details::AdaptBasicFieldT<basic::BasicIntValue<TFieldBase, T>, TOptions...>
 {
@@ -662,7 +663,6 @@ bool operator<(
 ///     variant of comms::field::IntValue.
 /// @tparam T Any type.
 /// @return true in case provided type is any variant of @ref IntValue
-/// @related comms::field::IntValue
 template <typename T>
 constexpr bool isIntValue()
 {

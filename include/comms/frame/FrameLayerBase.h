@@ -864,13 +864,13 @@ private:
         >;
 
     template <typename TMsg, typename... TParams>
-    static auto toMsgPtrInternal(TMsg& msg, MessageObjTag<TParams...>) -> decltype(&msg)
+    static decltype(auto) toMsgPtrInternal(TMsg& msg, MessageObjTag<TParams...>)
     {
         return &msg;
     }
 
     template <typename TMsg, typename... TParams>
-    static auto toMsgPtrInternal(TMsg& msg, SmartPtrTag<TParams...>) -> decltype(msg.get())
+    static decltype(auto) toMsgPtrInternal(TMsg& msg, SmartPtrTag<TParams...>)
     {
         return msg.get();
     }
@@ -881,7 +881,7 @@ protected:
     ///     to the real object
     /// @see @ref isMessageObjRef().
     template <typename TMsg>
-    static auto toMsgPtr(TMsg& msg) -> decltype(toMsgPtrInternal(msg, MsgTypeTag<typename std::decay<decltype(msg)>::type>()))
+    static decltype(auto) toMsgPtr(TMsg& msg)
     {
         return toMsgPtrInternal(msg, MsgTypeTag<typename std::decay<decltype(msg)>::type>());
     }
@@ -1506,6 +1506,7 @@ private:
 
 /// @brief Upcast protocol layer in order to have
 ///     access to its internal types.
+/// @related comms::frame::FrameLayerBase
 template <
     typename TField,
     typename TNextLayer,
@@ -1519,6 +1520,7 @@ toFrameLayerBase(FrameLayerBase<TField, TNextLayer, TDerived, TOptions...>& laye
 
 /// @brief Upcast protocol layer in order to have
 ///     access to its internal types.
+/// @related comms::frame::FrameLayerBase
 template <
     typename TField,
     typename TNextLayer,

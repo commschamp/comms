@@ -46,8 +46,14 @@ public:
     using Base = TopBase;
 };
 
+struct ChecksumLayerDetectBase {};
+
 template <typename TField, typename TCalc, typename TNextLayer, typename... TOptions>
-using ChecksumLayerBase = typename ChecksumLayerBaseHelper<TField, TCalc, TNextLayer, TOptions...>::Base;
+struct ChecksumLayerBase :
+    public ChecksumLayerBaseHelper<TField, TCalc, TNextLayer, TOptions...>::Base,
+    public ChecksumLayerDetectBase
+{
+};
 
 } // namespace details
 

@@ -2490,7 +2490,7 @@ void FieldsTestSuite::test50()
     TS_ASSERT(field2.hasAllBitsSet_M0());
 }
 
-class Field_51 : public 
+class Field_51 : public
     comms::field::Bitfield<
         comms::Field<FieldsTestSuite::BigEndianOpt>,
         std::tuple<
@@ -2507,7 +2507,7 @@ class Field_51 : public
         >
     >
 {
-    using Base = 
+    using Base =
         comms::field::Bitfield<
             comms::Field<FieldsTestSuite::BigEndianOpt>,
             std::tuple<
@@ -3809,7 +3809,7 @@ class Test71_Field : public
         comms::option::HasCustomRefresh
     >
 {
-    using Base = 
+    using Base =
         comms::field::Bundle<
             comms::Field<comms::option::BigEndian>,
             std::tuple<
@@ -3828,7 +3828,7 @@ class Test71_Field : public
             comms::option::HasCustomRead,
             comms::option::HasCustomRefresh
         >;
-        
+
 public:
     COMMS_FIELD_MEMBERS_NAMES(mask, val);
 
@@ -4227,14 +4227,14 @@ class Test78_Field : public
         >
     >
 {
-    using Base = 
+    using Base =
         comms::field::Variant<
             Test70_FieldBase,
             std::tuple<
                 Test70_Mem1,
                 Test70_Mem2
             >
-        >;    
+        >;
 public:
     COMMS_VARIANT_MEMBERS_NAMES(mem1, mem2);
 };

@@ -76,6 +76,7 @@ namespace field
 ///     @li @ref comms::option::def::WritePadAlign
 /// @extends comms::Field
 /// @headerfile comms/field/Variant.h
+/// @see @ref comms::field::isVariant()
 /// @see COMMS_VARIANT_MEMBERS_NAMES()
 template <typename TFieldBase, typename TMembers, typename... TOptions>
 class Variant : public
@@ -704,7 +705,6 @@ bool operator<(
 ///     variant of comms::field::Variant.
 /// @tparam T Any type.
 /// @return true in case provided type is any variant of @ref Variant
-/// @related comms::field::Variant
 template <typename T>
 constexpr bool isVariant()
 {

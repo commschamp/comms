@@ -76,6 +76,7 @@ namespace field
 ///     @li @ref comms::option::def::WritePadAlign
 /// @extends comms::Field
 /// @headerfile comms/field/Bundle.h
+/// @see @ref comms::field::isEnumValue()
 template <typename TFieldBase, typename TEnum, typename... TOptions>
 class EnumValue : public details::AdaptBasicFieldT<basic::BasicEnumValue<TFieldBase, TEnum>, TOptions...>
 {
@@ -434,7 +435,6 @@ bool operator<(
 ///     variant of comms::field::EnumValue.
 /// @tparam T Any type.
 /// @return true in case provided type is any variant of @ref EnumValue
-/// @related comms::field::EnumValue
 template <typename T>
 constexpr bool isEnumValue()
 {
