@@ -708,7 +708,7 @@ bool operator<(
 template <typename T>
 constexpr bool isVariant()
 {
-    return std::is_same<typename T::CommsTag, tag::Variant>::value;
+    return std::is_same_v<typename T::CommsTag, tag::Variant>;
 }
 
 /// @brief Upcast type of the field definition to its parent @ref comms::field::Variant type

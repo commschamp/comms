@@ -52,7 +52,7 @@ struct DynMemoryDeleteHandler
     {
         using HandleTag =
             typename comms::util::LazyShallowConditional<
-                std::is_void<TDefaultType>::value
+                std::is_void_v<TDefaultType>
             >::template Type<
                 NoDefaultCastTag,
                 DefaultCastCheckTag
@@ -89,7 +89,7 @@ private:
         using ObjType = std::decay_t<decltype(obj)>;
         using Tag =
             typename comms::util::LazyShallowConditional<
-                std::is_same<ObjType, TInterfaceType>::value
+                std::is_same_v<ObjType, TInterfaceType>
             >::template Type<
                 ForcedDefaultCastTag,
                 NoDefaultCastTag
@@ -107,7 +107,7 @@ struct InPlaceDeleteHandler
     {
         using HandleTag =
             typename comms::util::LazyShallowConditional<
-                std::is_void<TDefaultType>::value
+                std::is_void_v<TDefaultType>
             >::template Type<
                 NoDefaultCastTag,
                 DefaultCastCheckTag
@@ -145,7 +145,7 @@ private:
         using ObjType = std::decay_t<decltype(obj)>;
         using Tag =
             typename comms::util::LazyShallowConditional<
-                std::is_same<ObjType, TInterfaceType>::value
+                std::is_same_v<ObjType, TInterfaceType>
             >::template Type<
                 ForcedDefaultCastTag,
                 NoDefaultCastTag
@@ -247,10 +247,10 @@ public:
     InPlaceDeleter(InPlaceDeleter<U>&& other)
         : m_allocated(other.m_allocated)
     {
-        static_assert(std::is_base_of<T, U>::value ||
-                      std::is_base_of<U, T>::value ||
-                      std::is_convertible<U, T>::value ||
-                      std::is_convertible<T, U>::value ,
+        static_assert(std::is_base_of_v<T, U> ||
+                      std::is_base_of_v<U, T> ||
+                      std::is_convertible_v<U, T> ||
+                      std::is_convertible_v<T, U> ,
             "To make Deleter convertible, their template parameters "
             "must be convertible.");
 
@@ -266,10 +266,10 @@ public:
     template <typename U>
     InPlaceDeleter& operator=(InPlaceDeleter<U>&& other)
     {
-        static_assert(std::is_base_of<T, U>::value ||
-                      std::is_base_of<U, T>::value ||
-                      std::is_convertible<U, T>::value ||
-                      std::is_convertible<T, U>::value ,
+        static_assert(std::is_base_of_v<T, U> ||
+                      std::is_base_of_v<U, T> ||
+                      std::is_convertible_v<U, T> ||
+                      std::is_convertible_v<T, U> ,
             "To make Deleter convertible, their template parameters "
             "must be convertible.");
 
@@ -318,7 +318,7 @@ public:
     template <typename TObj, typename... TArgs>
     static Ptr alloc(TArgs&&... args)
     {
-        static_assert(std::is_base_of<TInterface, TObj>::value,
+        static_assert(std::is_base_of_v<TInterface, TObj>,
             "TObj does not inherit from TInterface");
         return Ptr(new TObj(std::forward<TArgs>(args)...));
     }
@@ -331,7 +331,7 @@ public:
     template <typename TObj>
     static Ptr wrap(TObj* obj)
     {
-        static_assert(std::is_base_of<TInterface, TObj>::value,
+        static_assert(std::is_base_of_v<TInterface, TObj>,
             "TObj does not inherit from TInterface");
         return Ptr(obj);
     }
@@ -378,7 +378,7 @@ public:
     template <typename TObj, typename... TArgs>
     static Ptr alloc(TId id, unsigned idx, TArgs&&... args)
     {
-        static_assert(std::is_base_of<TInterface, TObj>::value,
+        static_assert(std::is_base_of_v<TInterface, TObj>,
             "TObj does not inherit from TInterface");
         return Ptr(new TObj(std::forward<TArgs>(args)...), Deleter(id, idx));
     }
@@ -432,15 +432,15 @@ public:
             return Ptr();
         }
 
-        static_assert(std::is_base_of<TInterface, TObj>::value,
+        static_assert(std::is_base_of_v<TInterface, TObj>,
             "TObj does not inherit from TInterface");
 
         static_assert(comms::util::IsInTuple<TAllTypes>::template Type<TObj>::value,
             "TObj must be in provided tuple of supported types");
 
         static_assert(
-            std::has_virtual_destructor<TInterface>::value ||
-            std::is_same<TInterface, TObj>::value,
+            std::has_virtual_destructor_v<TInterface> ||
+            std::is_same_v<TInterface, TObj>,
             "TInterface is expected to have virtual destructor");
 
         static_assert(sizeof(TObj) <= sizeof(m_place), "Object is too big");
@@ -477,7 +477,7 @@ public:
             return Ptr();
         }
 
-        static_assert(std::is_base_of<TInterface, TObj>::value,
+        static_assert(std::is_base_of_v<TInterface, TObj>,
             "TObj does not inherit from TInterface");
         COMMS_ASSERT(obj == reinterpret_cast<TInterface*>(&m_place)); // Wrong object if fails
         COMMS_ASSERT(m_allocated); // Error if not set
@@ -552,7 +552,7 @@ public:
             return Ptr();
         }
 
-        static_assert(std::is_base_of<TInterface, TObj>::value,
+        static_assert(std::is_base_of_v<TInterface, TObj>,
             "TObj does not inherit from TInterface");
 
         static_assert(comms::util::IsInTuple<TAllocMessages>::template Type<TObj>::value, ""

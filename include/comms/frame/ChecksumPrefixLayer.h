@@ -151,7 +151,7 @@ public:
         TExtraValues... extraValues)
     {
         using IterType = std::decay_t<decltype(iter)>;
-        static_assert(std::is_same<typename std::iterator_traits<IterType>::iterator_category, std::random_access_iterator_tag>::value,
+        static_assert(std::is_same_v<typename std::iterator_traits<IterType>::iterator_category, std::random_access_iterator_tag>,
             "The read operation is expected to use random access iterator");
 
         auto* msgPtr = BaseImpl::toMsgPtr(msg);
@@ -254,7 +254,7 @@ public:
 
         using MsgPtr = typename BaseImpl::MsgPtr;
         static_assert(
-            !std::is_void<MsgPtr>::value,
+            !std::is_void_v<MsgPtr>,
             "Please use update() overload that accepts message object as its first parameter");
 
         auto* msgPtr = static_cast<typename MsgPtr::element_type*>(nullptr);
@@ -603,7 +603,7 @@ private:
 template <typename T>
 constexpr bool isChecksumPrefixLayer()
 {
-    return std::is_base_of<comms::frame::details::ChecksumPrefixLayerDetectBase, T>::value;
+    return std::is_base_of_v<comms::frame::details::ChecksumPrefixLayerDetectBase, T>;
 }
 
 /// @brief Upcast type of the layer definition to its parent @ref comms::frame::ChecksumPrefixLayer type

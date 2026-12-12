@@ -39,7 +39,7 @@ using AlignedStorage = typename AlignedStorageT<TSize, TAlign>::Type;
 #else // #if COMMS_IS_CPP23
 
 template <std::size_t TSize, std::size_t TAlign>
-using AlignedStorage = typename std::aligned_storage<TSize, TAlign>::type;
+using AlignedStorage = std::aligned_storage_t<TSize, TAlign>;
 
 #endif // #if COMMS_IS_CPP23
 

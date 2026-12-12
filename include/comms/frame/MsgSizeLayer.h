@@ -141,7 +141,7 @@ public:
         using IterType = std::decay_t<decltype(iter)>;
         using IterTag = typename std::iterator_traits<IterType>::iterator_category;
         static_assert(
-            std::is_base_of<std::random_access_iterator_tag, IterTag>::value,
+            std::is_base_of_v<std::random_access_iterator_tag, IterTag>,
             "Current implementation of MsgSizeLayer requires iterator used for reading to be random-access one.");
 
         auto begIter = iter;
@@ -237,7 +237,7 @@ public:
         using LocalMsgPtr = typename BaseImpl::MsgPtr;
         using ConstNullptrType =
             typename details::MsgSizeLayerConstNullPtrCastHelper<
-                !std::is_void<LocalMsgPtr>::value
+                !std::is_void_v<LocalMsgPtr>
             >::template Type<LocalMsgPtr>;
         auto noMsgPtr = static_cast<ConstNullptrType>(nullptr);
         return doUpdateInternal(noMsgPtr, field, iter, size, std::forward<TNextLayerUpdater>(nextLayerUpdater), NoMsgTypeTag<>());
@@ -542,7 +542,7 @@ private:
 template <typename T>
 constexpr bool isMsgSizeLayer()
 {
-    return std::is_base_of<comms::frame::details::MsgSizeLayerDetectBase, T>::value;
+    return std::is_base_of_v<comms::frame::details::MsgSizeLayerDetectBase, T>;
 }
 
 /// @brief Upcast type of the layer definition to its parent @ref comms::frame::MsgSizeLayer type

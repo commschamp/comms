@@ -1125,8 +1125,8 @@ struct PseudoValue {};
 template <typename T>
 struct VersionType
 {
-    static_assert(std::is_integral<T>::value, "Only unsigned integral types are supported for versions");
-    static_assert(std::is_unsigned<T>::value, "Only unsigned integral types are supported for versions");
+    static_assert(std::is_integral_v<T>, "Only unsigned integral types are supported for versions");
+    static_assert(std::is_unsigned_v<T>, "Only unsigned integral types are supported for versions");
 };
 
 /// @brief Mark message / field class to have custom

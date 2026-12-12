@@ -43,9 +43,7 @@ public:
     template <typename TIter>
     TResult operator()(TIter& iter, std::size_t len) const
     {
-        using ByteType = typename std::make_unsigned<
-            std::decay_t<decltype(*iter)>
-        >::type;
+        using ByteType = std::make_unsigned_t<std::decay_t<decltype(*iter)>>;
 
         TResult checksum = TInitValue;
         for (auto idx = 0U; idx < len; ++idx) {

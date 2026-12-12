@@ -66,7 +66,7 @@ class ReadIteratorHelper
     template <typename TMsg, typename TIter, typename... TParams>
     static decltype(auto) getInternal(TIter&& iter, HasReadIterTag<TParams...>)
     {
-        static_assert(std::is_convertible<std::decay_t<decltype(iter)>, typename TMsg::ReadIterator>::value,
+        static_assert(std::is_convertible_v<std::decay_t<decltype(iter)>, typename TMsg::ReadIterator>,
             "Provided iterator is not convertible to read iterator type used by message interface");
         return typename TMsg::ReadIterator(std::forward<TIter>(iter));
     }

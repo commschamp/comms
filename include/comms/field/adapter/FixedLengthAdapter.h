@@ -63,7 +63,7 @@ public:
         typename comms::util::Conditional<
             (TLen < sizeof(BaseSerialisedType))
         >::template Type<
-            typename comms::util::SizeToType<TLen, std::is_signed<BaseSerialisedType>::value>::Type,
+            typename comms::util::SizeToType<TLen, std::is_signed_v<BaseSerialisedType>>::Type,
             BaseSerialisedType
         >;
 
@@ -156,13 +156,13 @@ private:
     template <typename...>
     using HasSignTag =
         typename comms::util::LazyShallowConditional<
-            std::is_signed<SerialisedType>::value && TSignExtend
+            std::is_signed_v<SerialisedType> && TSignExtend
         >::template Type<
             SignedTag,
             UnsignedTag
         >;
 
-    using UnsignedSerialisedType = typename std::make_unsigned<SerialisedType>::type;
+    using UnsignedSerialisedType = std::make_unsigned_t<SerialisedType>;
 
     template <typename... TParams>
     static constexpr SerialisedType adjustToSerialised(BaseSerialisedType val, JustCastTag<TParams...>)

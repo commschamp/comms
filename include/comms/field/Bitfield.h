@@ -471,7 +471,7 @@ bool operator<(
 template <typename T>
 constexpr bool isBitfield()
 {
-    return std::is_same<typename T::CommsTag, tag::Bitfield>::value;
+    return std::is_same_v<typename T::CommsTag, tag::Bitfield>;
 }
 
 /// @brief Upcast type of the field definition to its parent @ref comms::field::Bitfield type

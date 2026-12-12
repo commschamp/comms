@@ -242,7 +242,7 @@ TMessage MsgDataLayerTestSuite::internalReadWriteTest(
 
     using ProtFrame =
         typename comms::util::Conditional<
-            std::is_base_of<BeMessageBase, Message>::value
+            std::is_base_of_v<BeMessageBase, Message>
         >::template Type<
             Frame<BeMessageBase>,
             Frame<LeMessageBase>
@@ -326,7 +326,7 @@ TMessage MsgDataLayerTestSuite::internalReadWriteToVectorTest(
 
     using ProtFrame =
         typename comms::util::Conditional<
-            std::is_base_of<BackInsertBeMessageBase, Message>::value
+            std::is_base_of_v<BackInsertBeMessageBase, Message>
         >::template Type<
             Frame<BackInsertBeMessageBase>,
             Frame<BackInsertLeMessageBase>
@@ -364,7 +364,7 @@ void MsgDataLayerTestSuite::internalWriteReadTest(
 
     using ProtFrame =
         typename comms::util::Conditional<
-            std::is_base_of<BeMessageBase, Message>::value
+            std::is_base_of_v<BeMessageBase, Message>
         >::template Type<
             Frame<BeMessageBase>,
             Frame<LeMessageBase>

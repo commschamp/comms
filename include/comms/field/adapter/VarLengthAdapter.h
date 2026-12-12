@@ -48,7 +48,7 @@ public:
     static_assert(TMaxLen <= sizeof(std::uint64_t), "Currently variable length greater than 8 bytes is not supported");
 
     using SerialisedType =
-        typename comms::util::SizeToType<TMaxLen, std::is_signed<BaseSerialisedType>::value>::Type;
+        typename comms::util::SizeToType<TMaxLen, std::is_signed_v<BaseSerialisedType>>::Type;
 
     using Endian = typename BaseImpl::Endian;
 
@@ -169,13 +169,13 @@ private:
 
     using HasSignTag =
         typename comms::util::LazyShallowConditional<
-            std::is_signed<SerialisedType>::value
+            std::is_signed_v<SerialisedType>
         >::template Type<
             SignedTag,
             UnsignedTag
         >;
 
-    using UnsignedSerialisedType = typename std::make_unsigned<SerialisedType>::type;
+    using UnsignedSerialisedType = std::make_unsigned_t<SerialisedType>;
 
     template <typename... TParams>
     std::size_t lengthInternal(UnsignedTag<TParams...>) const

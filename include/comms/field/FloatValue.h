@@ -413,7 +413,7 @@ bool operator<(
 template <typename T>
 constexpr bool isFloatValue()
 {
-    return std::is_same<typename T::CommsTag, tag::Float>::value;
+    return std::is_same_v<typename T::CommsTag, tag::Float>;
 }
 
 /// @brief Upcast type of the field definition to its parent @ref comms::field::FloatValue type

@@ -29,7 +29,7 @@ namespace basic
 template <typename TFieldBase, typename T>
 class BasicIntValue : public TFieldBase
 {
-    static_assert(std::is_integral<T>::value, "T must be integral value");
+    static_assert(std::is_integral_v<T>, "T must be integral value");
 
     using BaseImpl = TFieldBase;
 public:
@@ -38,7 +38,7 @@ public:
     using SerialisedType = ValueType;
     using ScalingRatio = std::ratio<1, 1>;
     using CommsTag = comms::field::tag::Int;
-    using DisplayOffsetType = typename std::make_signed<ValueType>::type;
+    using DisplayOffsetType = std::make_signed_t<ValueType>;
 
     BasicIntValue() = default;
     BasicIntValue(const BasicIntValue&) = default;

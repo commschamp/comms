@@ -524,7 +524,7 @@ protected:
     {
         using Tag =
             typename comms::util::LazyShallowConditional<
-                std::is_same<TActual, void>::value
+                std::is_same_v<TActual, void>
             >::template Type<
                 NoActual,
                 HasActual
@@ -573,7 +573,7 @@ protected:
     {
         using Tag =
             typename comms::util::LazyShallowConditional<
-                std::is_same<TActual, void>::value
+                std::is_same_v<TActual, void>
             >::template Type<
                 NoActual,
                 HasActual
@@ -620,7 +620,7 @@ protected:
     {
         using Tag =
             typename comms::util::LazyShallowConditional<
-                std::is_same<TActual, void>::value
+                std::is_same_v<TActual, void>
             >::template Type<
                 NoActual,
                 HasActual
@@ -661,7 +661,7 @@ protected:
     {
         using Tag =
             typename comms::util::LazyShallowConditional<
-                std::is_same<TActual, void>::value
+                std::is_same_v<TActual, void>
             >::template Type<
                 NoActual,
                 HasActual
@@ -738,7 +738,7 @@ private:
     {
         using Tag =
             typename comms::util::LazyShallowConditional<
-                std::is_same<TActual, void>::value
+                std::is_same_v<TActual, void>
             >::template Type<
                 NoActual,
                 HasActual
@@ -759,7 +759,7 @@ protected:
     {
         using Tag =
             typename comms::util::LazyShallowConditional<
-                std::is_same<TActual, void>::value
+                std::is_same_v<TActual, void>
             >::template Type<
                 NoDowncast,
                 Downcast
@@ -797,7 +797,7 @@ protected:
     ~MessageImplDispatchBase() noexcept = default;
     virtual typename TBase::DispatchRetType dispatchImpl(typename TBase::Handler& handler) override
     {
-        static_assert(std::is_base_of<TBase, TActual>::value,
+        static_assert(std::is_base_of_v<TBase, TActual>,
             "TActual is not derived class");
         return handler.handle(static_cast<TActual&>(*this));
     }
@@ -832,7 +832,7 @@ protected:
     {
         using Tag =
             typename comms::util::LazyShallowConditional<
-                std::is_same<TActual, void>::value
+                std::is_same_v<TActual, void>
             >::template Type<
                 NoDowncastTag,
                 DowncastTag
@@ -904,7 +904,7 @@ public:
     {
         using IterType = std::decay_t<decltype(iter)>;
         using IterCategory = typename std::iterator_traits<IterType>::iterator_category;
-        static_assert(std::is_base_of<std::random_access_iterator_tag, IterCategory>::value,
+        static_assert(std::is_base_of_v<std::random_access_iterator_tag, IterCategory>,
             "Use random access iterators when using comms::option::def::ReadAlign option");
 
         while (0U < size) {
@@ -936,7 +936,7 @@ public:
     {
         using IterType = std::decay_t<decltype(iter)>;
         using IterCategory = typename std::iterator_traits<IterType>::iterator_category;
-        static_assert(std::is_base_of<std::random_access_iterator_tag, IterCategory>::value,
+        static_assert(std::is_base_of_v<std::random_access_iterator_tag, IterCategory>,
             "Use random access iterators when using comms::option::def::WritePadAlign option");
 
         auto fromIter = iter;

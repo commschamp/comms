@@ -195,7 +195,7 @@ public:
     template <typename TField>
     using AdaptVariantResetOnDestruct =
         typename comms::util::Conditional<
-            std::is_same<typename TField::CommsTag, comms::field::tag::Variant>::value
+            std::is_same_v<typename TField::CommsTag, comms::field::tag::Variant>
         >::template Type<
             comms::field::adapter::VariantResetOnDestructAdapter<TField>,
             TField

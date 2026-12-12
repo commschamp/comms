@@ -565,7 +565,7 @@ bool operator<(
 template <typename T>
 constexpr bool isBitmaskValue()
 {
-    return std::is_same<typename T::CommsTag, tag::Bitmask>::value;
+    return std::is_same_v<typename T::CommsTag, tag::Bitmask>;
 }
 
 /// @brief Upcast type of the field definition to its parent @ref comms::field::BitmaskValue type

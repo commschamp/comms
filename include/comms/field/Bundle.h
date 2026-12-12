@@ -820,7 +820,7 @@ bool operator>=(
 template <typename T>
 constexpr bool isBundle()
 {
-    return std::is_same<typename T::CommsTag, tag::Bundle>::value;
+    return std::is_same_v<typename T::CommsTag, tag::Bundle>;
 }
 
 /// @brief Upcast type of the field definition to its parent @ref comms::field::Bundle type

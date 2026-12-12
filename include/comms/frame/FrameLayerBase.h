@@ -233,7 +233,7 @@ public:
                 NormalReadTag
             >;
 
-        static_assert(std::is_same<Tag, NormalReadTag<> >::value || canSplitRead(),
+        static_assert(std::is_same_v<Tag, NormalReadTag<> > || canSplitRead(),
             "Read split is disallowed by at least one of the inner layers");
         return readInternal(msg, iter, size, Tag(), extraValues...);
     }
@@ -979,7 +979,7 @@ protected:
 
         using FieldType = std::decay_t<decltype(field)>;
         static_assert(
-            std::is_same<Field, FieldType>::value,
+            std::is_same_v<Field, FieldType>,
             "Field has wrong type");
 
         return field;

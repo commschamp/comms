@@ -146,7 +146,7 @@ public:
                 >::template Type<
                     InterfaceOpTag<>,
                     typename comms::util::LazyShallowConditional<
-                        std::is_pointer<MsgType>::value
+                        std::is_pointer_v<MsgType>
                     >::template Type<
                         PointerOpTag,
                         OtherOpTag
@@ -237,14 +237,14 @@ public:
 
         using IterType = std::decay_t<decltype(iter)>;
         using IterTag = typename std::iterator_traits<IterType>::iterator_category;
-        static_assert(std::is_base_of<std::random_access_iterator_tag, IterTag>::value,
+        static_assert(std::is_base_of_v<std::random_access_iterator_tag, IterTag>,
                 "Caching read from non random access iterators are not supported at this moment.");
 
         auto& dataField = std::get<Idx>(allFields);
 
         using FieldType = std::decay_t<decltype(dataField)>;
         static_assert(
-            std::is_same<Field, FieldType>::value,
+            std::is_same_v<Field, FieldType>,
             "Field has wrong type");
 
         auto dataIter = iter;
@@ -329,7 +329,7 @@ public:
                 >::template Type<
                     InterfaceOpTag<>,
                     typename comms::util::LazyShallowConditional<
-                        std::is_pointer<MsgType>::value
+                        std::is_pointer_v<MsgType>
                     >::template Type<
                         PointerOpTag,
                         OtherOpTag
@@ -377,7 +377,7 @@ public:
         auto& dataField = std::get<Idx>(allFields);
         using FieldType = std::decay_t<decltype(dataField)>;
         static_assert(
-            std::is_same<Field, FieldType>::value,
+            std::is_same_v<Field, FieldType>,
             "Field has wrong type");
 
         using IterType = std::decay_t<decltype(iter)>;
@@ -646,10 +646,10 @@ private:
 
         using IterType = std::decay_t<decltype(iter)>;
 
-        static_assert(std::is_convertible<IterType, typename MsgType::ReadIterator>::value,
+        static_assert(std::is_convertible_v<IterType, typename MsgType::ReadIterator>,
             "The provided iterator is not convertible to ReadIterator defined by Message class");
 
-        using ReadIter = typename std::add_lvalue_reference<typename MsgType::ReadIterator>::type;
+        using ReadIter = std::add_lvalue_reference_t<typename MsgType::ReadIterator>;
 
         auto result = msg.read(static_cast<ReadIter>(iter), size);
         if ((result == ErrorStatus::NotEnoughData) &&
@@ -776,10 +776,10 @@ private:
 
         using IterType = std::decay_t<decltype(iter)>;
 
-        static_assert(std::is_convertible<IterType, typename MsgType::WriteIterator>::value,
+        static_assert(std::is_convertible_v<IterType, typename MsgType::WriteIterator>,
             "The provided iterator is not convertible to WriteIterator defined by Message class");
 
-        using WriteIter = typename std::add_lvalue_reference<typename MsgType::WriteIterator>::type;
+        using WriteIter = std::add_lvalue_reference_t<typename MsgType::WriteIterator>;
 
         return msg.write(static_cast<WriteIter>(iter), size);
     }
@@ -906,7 +906,7 @@ private:
 template <typename T>
 constexpr bool isMsgDataLayer()
 {
-    return std::is_base_of<comms::frame::details::MsgDataLayerBase, T>::value;
+    return std::is_base_of_v<comms::frame::details::MsgDataLayerBase, T>;
 }
 
 /// @brief Upcast type of the layer definition to its parent @ref comms::frame::MsgDataLayer type

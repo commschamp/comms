@@ -616,7 +616,7 @@ private:
                 >
             >;
 
-        static_assert(!std::is_void<TagTmp>::value,
+        static_assert(!std::is_void_v<TagTmp>,
             "The string storage value type must have either resize() or remove_suffix() "
             "member functions");
         doResize(count, TagTmp());
@@ -709,7 +709,7 @@ bool operator<(
 template <typename T>
 constexpr bool isString()
 {
-    return std::is_same<typename T::CommsTag, tag::String>::value;
+    return std::is_same_v<typename T::CommsTag, tag::String>;
 }
 
 /// @brief Upcast type of the field definition to its parent @ref comms::field::String type

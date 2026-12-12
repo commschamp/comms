@@ -35,7 +35,7 @@ public:
     static typename TMessage::MsgIdParamType doGetId()
     {
         static_assert(TMessage::hasMsgIdType(), "Message interface class must define its id type");
-        static_assert(!std::is_same<Tag<TMessage>, NoIdTag<> >::value, "Must be able to retrieve ID");
+        static_assert(!std::is_same_v<Tag<TMessage>, NoIdTag<> >, "Must be able to retrieve ID");
 
         return doGetIdInternal<TMessage>(Tag<TMessage>());
     }

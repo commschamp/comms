@@ -81,7 +81,7 @@ template <typename TFieldBase, typename TEnum, typename... TOptions>
 class EnumValue : public details::AdaptBasicFieldT<basic::BasicEnumValue<TFieldBase, TEnum>, TOptions...>
 {
     using BaseImpl = details::AdaptBasicFieldT<basic::BasicEnumValue<TFieldBase, TEnum>, TOptions...>;
-    static_assert(std::is_enum<TEnum>::value, "TEnum must be enum type");
+    static_assert(std::is_enum_v<TEnum>, "TEnum must be enum type");
 
 public:
     /// @brief Base class provided in the first template parameter.
@@ -438,7 +438,7 @@ bool operator<(
 template <typename T>
 constexpr bool isEnumValue()
 {
-    return std::is_same<typename T::CommsTag, tag::Enum>::value;
+    return std::is_same_v<typename T::CommsTag, tag::Enum>;
 }
 
 /// @brief Upcast type of the field definition to its parent @ref comms::field::EnumValue type

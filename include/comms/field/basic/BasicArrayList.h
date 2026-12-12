@@ -66,7 +66,7 @@ struct BasicArrayListMaxLengthRetrieveHelper<comms::util::StaticString<TSize> >
 template <typename TElem>
 using BasicArrayListFieldHasVarLengthBoolType =
     typename comms::util::LazyDeepConditional<
-        std::is_integral<TElem>::value
+        std::is_integral_v<TElem>
     >::template Type<
         comms::util::FalseType,
         comms::util::FieldCheckVarLength,
@@ -76,7 +76,7 @@ using BasicArrayListFieldHasVarLengthBoolType =
 template <typename TElem>
 using HasBasicArrayListElemNonDefaultRefreshBoolType =
     typename comms::util::LazyDeepConditional<
-        std::is_integral<TElem>::value
+        std::is_integral_v<TElem>
     >::template Type<
         comms::util::FalseType,
         comms::util::FieldCheckNonDefaultRefresh,
@@ -86,7 +86,7 @@ using HasBasicArrayListElemNonDefaultRefreshBoolType =
 template <typename TElem>
 using IsBasicArrayListElemVersionDependentBoolType =
     typename comms::util::LazyDeepConditional<
-        std::is_integral<TElem>::value
+        std::is_integral_v<TElem>
     >::template Type<
         comms::util::FalseType,
         comms::util::FieldCheckVersionDependent,
@@ -120,7 +120,7 @@ public:
     using ValueType = TStorage;
     using CommsTag =
         typename comms::util::Conditional<
-            std::is_integral<ElementType>::value
+            std::is_integral_v<ElementType>
         >::template Type<
             comms::field::tag::RawArrayList,
             comms::field::tag::ArrayList
@@ -231,9 +231,9 @@ public:
         using IterCategory =
             typename std::iterator_traits<IterType>::iterator_category;
         static const bool IsRandomAccessIter =
-            std::is_base_of<std::random_access_iterator_tag, IterCategory>::value;
+            std::is_base_of_v<std::random_access_iterator_tag, IterCategory>;
         static const bool IsRawData =
-            std::is_integral<ElementType>::value && (sizeof(ElementType) == sizeof(std::uint8_t));
+            std::is_integral_v<ElementType> && (sizeof(ElementType) == sizeof(std::uint8_t));
 
         using Tag =
             typename comms::util::LazyShallowConditional<
@@ -260,9 +260,9 @@ public:
         using IterCategory =
             typename std::iterator_traits<IterType>::iterator_category;
         static const bool IsRandomAccessIter =
-            std::is_base_of<std::random_access_iterator_tag, IterCategory>::value;
+            std::is_base_of_v<std::random_access_iterator_tag, IterCategory>;
         static const bool IsRawData =
-            std::is_integral<ElementType>::value && (sizeof(ElementType) == sizeof(std::uint8_t));
+            std::is_integral_v<ElementType> && (sizeof(ElementType) == sizeof(std::uint8_t));
 
         using Tag =
             typename comms::util::LazyShallowConditional<
@@ -282,9 +282,9 @@ public:
         using IterCategory =
             typename std::iterator_traits<IterType>::iterator_category;
         static const bool IsRandomAccessIter =
-            std::is_base_of<std::random_access_iterator_tag, IterCategory>::value;
+            std::is_base_of_v<std::random_access_iterator_tag, IterCategory>;
         static const bool IsRawData =
-            std::is_integral<ElementType>::value && (sizeof(ElementType) == sizeof(std::uint8_t));
+            std::is_integral_v<ElementType> && (sizeof(ElementType) == sizeof(std::uint8_t));
 
         using Tag =
             typename comms::util::LazyShallowConditional<
@@ -388,7 +388,7 @@ private:
     template <typename... TParams>
     using ElemTag =
         typename comms::util::Conditional<
-            std::is_integral<ElementType>::value
+            std::is_integral_v<ElementType>
         >::template Type<
             IntegralElemTag<TParams...>,
             FieldElemTag<TParams...>

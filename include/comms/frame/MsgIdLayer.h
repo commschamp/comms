@@ -388,7 +388,7 @@ private:
     template <typename TId>
     using IdParamTag =
         typename comms::util::LazyShallowConditional<
-            std::is_base_of<MsgIdType, TId>::value
+            std::is_base_of_v<MsgIdType, TId>
         >::template Type<
             IdParamAsIsTag,
             IdParamCastTag
@@ -694,7 +694,7 @@ private:
             }
 
             using IterType = std::decay_t<decltype(iter)>;
-            static_assert(std::is_same<typename std::iterator_traits<IterType>::iterator_category, std::random_access_iterator_tag>::value,
+            static_assert(std::is_same_v<typename std::iterator_traits<IterType>::iterator_category, std::random_access_iterator_tag>,
                 "Iterator used for reading is expected to be random access one");
             IterType readStart = iter;
 
@@ -932,7 +932,7 @@ private:
 template <typename T>
 constexpr bool isMsgIdLayer()
 {
-    return std::is_base_of<comms::frame::details::MsgIdLayerDetectBase, T>::value;
+    return std::is_base_of_v<comms::frame::details::MsgIdLayerDetectBase, T>;
 }
 
 /// @brief Upcast type of the layer definition to its parent @ref comms::frame::MsgIdLayer type

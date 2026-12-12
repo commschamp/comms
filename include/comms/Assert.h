@@ -100,7 +100,7 @@ private:
 template < typename TAssert>
 class EnableAssert
 {
-    static_assert(std::is_base_of<Assert, TAssert>::value,
+    static_assert(std::is_base_of_v<Assert, TAssert>,
         "TAssert class must be derived class of Assert");
 public:
     /// Type of assert object.

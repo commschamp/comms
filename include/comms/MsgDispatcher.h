@@ -144,8 +144,8 @@ class MsgDispatcher : public comms::details::MsgDispatcherDetectBase
     template <typename TAllMessages, typename TTag>
     static constexpr bool isDispatchPolymorphicInternal(TTag)
     {
-        static_assert(!std::is_same<TTag, NoForcingTag>::value, "Invalid tag dispatch");
-        return std::is_same<TTag, comms::traits::dispatch::Polymorphic>::value;
+        static_assert(!std::is_same_v<TTag, NoForcingTag>, "Invalid tag dispatch");
+        return std::is_same_v<TTag, comms::traits::dispatch::Polymorphic>;
     }
 
     template <typename TAllMessages>
@@ -157,8 +157,8 @@ class MsgDispatcher : public comms::details::MsgDispatcherDetectBase
     template <typename TAllMessages, typename TTag>
     static constexpr bool isDispatchStaticBinSearchInternal(TTag)
     {
-        static_assert(!std::is_same<TTag, NoForcingTag>::value, "Invalid tag dispatch");
-        return std::is_same<TTag, comms::traits::dispatch::StaticBinSearch>::value;
+        static_assert(!std::is_same_v<TTag, NoForcingTag>, "Invalid tag dispatch");
+        return std::is_same_v<TTag, comms::traits::dispatch::StaticBinSearch>;
     }
 
     template <typename TAllMessages>
@@ -170,8 +170,8 @@ class MsgDispatcher : public comms::details::MsgDispatcherDetectBase
     template <typename TAllMessages, typename TTag>
     static constexpr bool isDispatchLinearSwitchInternal(TTag)
     {
-        static_assert(!std::is_same<TTag, NoForcingTag>::value, "Invalid tag dispatch");
-        return std::is_same<TTag, comms::traits::dispatch::LinearSwitch>::value;
+        static_assert(!std::is_same_v<TTag, NoForcingTag>, "Invalid tag dispatch");
+        return std::is_same_v<TTag, comms::traits::dispatch::LinearSwitch>;
     }
 
 public:
@@ -266,7 +266,7 @@ public:
 template <typename T>
 constexpr bool isMsgDispatcher()
 {
-    return std::is_base_of<comms::details::MsgDispatcherDetectBase, T>::value || comms::details::hasMsgDispatcherTag<T>();
+    return std::is_base_of_v<comms::details::MsgDispatcherDetectBase, T> || comms::details::hasMsgDispatcherTag<T>();
 }
 
 } // namespace comms

@@ -61,12 +61,12 @@ public:
     {
         using IterType = std::decay_t<decltype(iter)>;
         using IterTag = typename std::iterator_traits<IterType>::iterator_category;
-        static_assert(std::is_base_of<std::random_access_iterator_tag, IterTag>::value,
+        static_assert(std::is_base_of_v<std::random_access_iterator_tag, IterTag>,
             "Only random access iterator for reading is supported with comms::option::def::SequenceTerminationFieldSuffix option");
 
         using ReadElemTag =
             typename comms::util::LazyShallowConditional<
-                std::is_integral<ElementType>::value && (sizeof(ElementType) == sizeof(std::uint8_t))
+                std::is_integral_v<ElementType> && (sizeof(ElementType) == sizeof(std::uint8_t))
             >::template Type<
                 RawDataTag,
                 FieldTag

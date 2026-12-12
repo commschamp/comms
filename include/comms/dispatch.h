@@ -448,12 +448,12 @@ public:
 
     static constexpr bool isPolymorphic()
     {
-        return std::is_same<Tag<>, PolymorphicTag<> >::value;
+        return std::is_same_v<Tag<>, PolymorphicTag<> >;
     }
 
     static constexpr bool isStaticBinSearch()
     {
-        return std::is_same<Tag<>, StaticBinSearchTag<> >::value;
+        return std::is_same_v<Tag<>, StaticBinSearchTag<> >;
     }
 
     template <typename TMsg, typename THandler>

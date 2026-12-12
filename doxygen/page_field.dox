@@ -467,19 +467,19 @@
 /// @b std::uin32_t, etc...
 /// @code
 /// using BitmaskField_1byte = comms::field::BitmaskValue<MyFieldBase, comms::option::def::FixedLength<1> >;
-/// static_assert(std::is_same<BitmaskField_1byte::ValueType, std::uint8_t>::value, "std::uint8_t type is expected");
+/// static_assert(std::is_same_v<BitmaskField_1byte::ValueType, std::uint8_t>, "std::uint8_t type is expected");
 /// assert(BitmaskField_1byte().length() == 1U);
 ///
 /// using BitmaskField_2bytes = comms::field::BitmaskValue<MyFieldBase, comms::option::def::FixedLength<2> >;
-/// static_assert(std::is_same<BitmaskField_2bytes::ValueType, std::uint16_t>::value, "std::uint16_t type is expected");
+/// static_assert(std::is_same_v<BitmaskField_2bytes::ValueType, std::uint16_t>, "std::uint16_t type is expected");
 /// assert(BitmaskField_2bytes().length() == 2U);
 ///
 /// using BitmaskField_3bytes = comms::field::BitmaskValue<MyFieldBase, comms::option::def::FixedLength<3> >;
-/// static_assert(std::is_same<BitmaskField_3bytes::ValueType, std::uint32_t>::value, "std::uint32_t type is expected");
+/// static_assert(std::is_same_v<BitmaskField_3bytes::ValueType, std::uint32_t>, "std::uint32_t type is expected");
 /// assert(BitmaskField_2bytes().length() == 3U);
 ///
 /// using BitmaskField_4bytes = comms::field::BitmaskValue<MyFieldBase, comms::option::def::FixedLength<4> >;
-/// static_assert(std::is_same<BitmaskField_4bytes::ValueType, std::uint32_t>::value, "std::uint32_t type is expected");
+/// static_assert(std::is_same_v<BitmaskField_4bytes::ValueType, std::uint32_t>, "std::uint32_t type is expected");
 /// assert(BitmaskField_2bytes().length() == 4U);
 /// @endcode
 /// All the @ref sec_field_tutorial_common_options can also be used with

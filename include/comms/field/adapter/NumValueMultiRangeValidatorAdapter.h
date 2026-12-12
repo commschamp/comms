@@ -35,7 +35,7 @@ public:
     using ValueType = typename BaseImpl::ValueType;
 
     static_assert(
-        std::is_integral<ValueType>::value || std::is_enum<ValueType>::value || std::is_floating_point<ValueType>::value,
+        std::is_integral_v<ValueType> || std::is_enum_v<ValueType> || std::is_floating_point_v<ValueType>,
         "Only numeric fields are supported for multi range validation.");
 
     bool valid() const

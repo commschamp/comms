@@ -1834,7 +1834,7 @@ void FieldsTestSuite::test38()
     static_assert(!Field::isVersionDependent(),
         "Invalid version dependency assumption");
 
-    static_assert(std::is_same<Field::ValueType, std::string>::value,
+    static_assert(std::is_same_v<Field::ValueType, std::string>,
         "Invalid storage assumption assumption");
 
     static_assert(Field::minLength() == 6U, "Invalid min length");
@@ -2724,11 +2724,11 @@ void FieldsTestSuite::test57()
         "Invalid version dependency assumption");
 
     using Scaling = comms::units::details::ScalingRatioOf<Field>;
-    static_assert(std::is_same<Scaling, std::ratio<1, 10> >::value, "Wrong scaling");
-    static_assert(std::is_same<Field::UnitsRatio, std::milli >::value, "Wrong scaling");
+    static_assert(std::is_same_v<Scaling, std::ratio<1, 10> >, "Wrong scaling");
+    static_assert(std::is_same_v<Field::UnitsRatio, std::milli>, "Wrong scaling");
 
     using FullRatio = comms::units::details::FullUnitsRatioOf<Field, std::milli>;
-    static_assert(std::is_same<Scaling, FullRatio>::value, "Wrong ratio");
+    static_assert(std::is_same_v<Scaling, FullRatio>, "Wrong ratio");
 
     static const std::uint32_t InitVal = 600000;
     Field field;
@@ -3650,9 +3650,9 @@ class Test70_Field : public
 public:
     COMMS_VARIANT_MEMBERS_NAMES(mem1, mem2);
 
-    static_assert(std::is_same<typename Field_mem1::Field_key::ValueType, std::uint8_t>::value, "Invalid type");
-    static_assert(std::is_same<typename Field_mem1::Field_value::ValueType, std::uint16_t>::value, "Invalid type");
-    static_assert(std::is_same<typename Field_mem2::Field_value::ValueType, std::uint32_t>::value, "Invalid type");
+    static_assert(std::is_same_v<typename Field_mem1::Field_key::ValueType, std::uint8_t>, "Invalid type");
+    static_assert(std::is_same_v<typename Field_mem1::Field_value::ValueType, std::uint16_t>, "Invalid type");
+    static_assert(std::is_same_v<typename Field_mem2::Field_value::ValueType, std::uint32_t>, "Invalid type");
 };
 
 class Test70_LengthRetriever
@@ -4024,10 +4024,10 @@ void FieldsTestSuite::test74()
     > Field;
 
 #if COMMS_HAS_CPP17_STRING_VIEW
-    static_assert(std::is_same<Field::ValueType, std::string_view>::value,
+    static_assert(std::is_same_v<Field::ValueType, std::string_view>,
         "std::string_view is expected to be used for this field");
 #else // #if COMMS_HAS_CPP17_STRING_VIEW
-    static_assert(std::is_same<Field::ValueType, comms::util::StringView>::value,
+    static_assert(std::is_same_v<Field::ValueType, comms::util::StringView>,
         "comms::util::StringView is expected to be used for this field");
 #endif // #if COMMS_HAS_CPP17_STRING_VIEW
 
@@ -4092,10 +4092,10 @@ void FieldsTestSuite::test75()
         "Invalid version dependency assumption");
 
 #if COMMS_HAS_CPP20_SPAN
-    static_assert(std::is_same<Field::ValueType, std::span<std::uint8_t> >::value,
+    static_assert(std::is_same_v<Field::ValueType, std::span<std::uint8_t> >,
         "Expected to be std::span");
 #else
-    static_assert(std::is_same<Field::ValueType, comms::util::ArrayView<std::uint8_t> >::value,
+    static_assert(std::is_same_v<Field::ValueType, comms::util::ArrayView<std::uint8_t> >,
         "Expected to be comms::util::ArrayView");
 #endif
 

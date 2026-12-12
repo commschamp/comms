@@ -959,10 +959,10 @@ void UtilTestSuite::test24()
         comms::util::detect::hasPtrSizeConstructor<comms::util::StringView>(),
             "comms::util::StringView must have ptr + size constructor");
 
-    static_assert(std::is_base_of<comms::util::details::StaticVectorCasted<char, unsigned char, 20>, StaticVecChar>::value,
+    static_assert(std::is_base_of_v<comms::util::details::StaticVectorCasted<char, unsigned char, 20>, StaticVecChar>,
             "Wrong base class");
 
-    static_assert(std::is_base_of<comms::util::details::StaticVectorGeneric<unsigned char, 20>, StaticVecChar>::value,
+    static_assert(std::is_base_of_v<comms::util::details::StaticVectorGeneric<unsigned char, 20>, StaticVecChar>,
             "Wrong base class");
 
 #if COMMS_HAS_CPP17_STRING_VIEW

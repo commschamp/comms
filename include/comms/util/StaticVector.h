@@ -929,7 +929,7 @@ template <>
 struct StaticVectorBaseSignedIntegral<true>
 {
     template <typename T, std::size_t TSize>
-    using Type = StaticVectorCasted<T, typename std::make_unsigned<T>::type, TSize>;
+    using Type = StaticVectorCasted<T, std::make_unsigned_t<T>, TSize>;
 };
 
 template <>
@@ -941,7 +941,7 @@ struct StaticVectorBaseSignedIntegral<false>
 
 template <typename T, std::size_t TSize>
 using ChooseStaticVectorBase =
-    typename StaticVectorBaseSignedIntegral<std::is_integral<T>::value && std::is_signed<T>::value>::template Type<T, TSize>;
+    typename StaticVectorBaseSignedIntegral<std::is_integral_v<T> && std::is_signed_v<T>>::template Type<T, TSize>;
 
 }  // namespace details
 

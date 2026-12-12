@@ -29,9 +29,9 @@ namespace basic
 template <typename TFieldBase, typename T>
 class BasicEnumValue : public TFieldBase
 {
-    static_assert(std::is_enum<T>::value, "T must be enum");
+    static_assert(std::is_enum_v<T>, "T must be enum");
 
-    using UnderlyingType = typename std::underlying_type<T>::type;
+    using UnderlyingType = std::underlying_type_t<T>;
 
     using BaseImpl = TFieldBase;
 

@@ -70,7 +70,7 @@ struct IsInTupleHelper // <true>
     template <typename TType, typename TFirst, typename... TRest>
     using Type =
         typename comms::util::Conditional<
-            std::is_same<TType, TFirst>::value
+            std::is_same_v<TType, TFirst>
         >::template Type<
             std::true_type,
             typename IsInTupleHelper<(sizeof...(TRest) != 0U)>::template Type<TType, TRest...>
@@ -886,13 +886,13 @@ struct TupleTailCheckHelpler
     using Type =
         std::integral_constant<
             bool,
-            std::is_same<
+            std::is_same_v<
                 TTail,
                 StrippedTail<
                     (std::tuple_size<TElems>::value - std::tuple_size<TTail>::value),
                     TElems
                 >
-            >::value
+            >
         >;
 };
 
@@ -903,7 +903,7 @@ struct TupleTailCheckHelpler<false>
     using Type =
         std::integral_constant<
             bool,
-            std::is_same<TTail, TElems>::value
+            std::is_same_v<TTail, TElems>
     >;
 };
 

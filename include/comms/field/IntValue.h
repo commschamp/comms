@@ -165,7 +165,7 @@ public:
     ///     @ref comms::option::def::ScalingRatio option.
     static constexpr bool hasScaling()
     {
-        return ParsedOptions::HasScalingRatio && !std::is_same<ScalingRatio, std::ratio<1, 1> >::value;
+        return ParsedOptions::HasScalingRatio && !std::is_same_v<ScalingRatio, std::ratio<1, 1> >;
     }
 
     /// @brief Compile time inquiry of whether @ref comms::option::def::FieldType option
@@ -484,7 +484,7 @@ private:
     {
         using TagTmp =
             typename comms::util::LazyShallowConditional<
-                std::is_floating_point<TRet>::value
+                std::is_floating_point_v<TRet>
             >::template Type<
                 ScaleAsFpTag,
                 ScaleAsIntTag
@@ -496,7 +496,7 @@ private:
     template <typename TRet, typename... TParams>
     TRet scaleAsInternal(ScaleAsFpTag<TParams...>) const
     {
-        static_assert(std::is_floating_point<TRet>::value,
+        static_assert(std::is_floating_point_v<TRet>,
             "TRet is expected to be floating point type");
         return static_cast<TRet>(BaseImpl::value()) * (static_cast<TRet>(ParsedOptions::ScalingRatio::num) / static_cast<TRet>(ParsedOptions::ScalingRatio::den));
     }
@@ -504,12 +504,12 @@ private:
     template <typename TRet, typename... TParams>
     TRet scaleAsInternal(ScaleAsIntTag<TParams...>) const
     {
-        static_assert(std::is_integral<TRet>::value,
+        static_assert(std::is_integral_v<TRet>,
             "TRet is expected to be integral type");
 
         using CastType =
             typename comms::util::Conditional<
-                std::is_signed<TRet>::value
+                std::is_signed_v<TRet>
             >::template Type<
                 std::intmax_t,
                 std::uintmax_t
@@ -531,7 +531,7 @@ private:
     {
         using TagTmp =
             typename comms::util::LazyShallowConditional<
-                std::is_floating_point<std::decay_t<decltype(val)>>::value
+                std::is_floating_point_v<std::decay_t<decltype(val)>>
             >::template Type<
                 ScaleAsFpTag,
                 ScaleAsIntTag
@@ -567,7 +567,7 @@ private:
     {
         using CastType =
             typename comms::util::Conditional<
-                std::is_signed<std::decay_t<decltype(val)>>::value
+                std::is_signed_v<std::decay_t<decltype(val)>>
             >::template Type<
                 std::intmax_t,
                 std::uintmax_t
@@ -666,7 +666,7 @@ bool operator<(
 template <typename T>
 constexpr bool isIntValue()
 {
-    return std::is_same<typename T::CommsTag, tag::Int>::value;
+    return std::is_same_v<typename T::CommsTag, tag::Int>;
 }
 
 /// @brief Upcast type of the field definition to its parent @ref comms::field::IntValue type

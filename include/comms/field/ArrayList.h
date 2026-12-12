@@ -79,7 +79,7 @@ struct ArrayListSequenceFixedSizeUseFixedSizeStorageType<false>
     template <typename TElement, typename TOpt>
     using Type =
         typename ArrayListOrigDataViewStorageType<
-            TOpt::HasOrigDataView && std::is_integral<TElement>::value && (sizeof(TElement) == sizeof(std::uint8_t))
+            TOpt::HasOrigDataView && std::is_integral_v<TElement> && (sizeof(TElement) == sizeof(std::uint8_t))
         >::template Type<TElement>;
 };
 
@@ -649,7 +649,7 @@ private:
             "comms::option::def::Units option is not applicable to ArrayList field");
     static_assert(!ParsedOptions::HasMultiRangeValidation,
             "comms::option::def::ValidNumValueRange (or similar) option is not applicable to ArrayList field");
-    static_assert((!ParsedOptions::HasOrigDataView) || (std::is_integral<TElement>::value && (sizeof(TElement) == sizeof(std::uint8_t))),
+    static_assert((!ParsedOptions::HasOrigDataView) || (std::is_integral_v<TElement> && (sizeof(TElement) == sizeof(std::uint8_t))),
         "Usage of comms::option::app::OrigDataView option is allowed only for raw binary data (std::uint8_t) types.");
     static_assert(!ParsedOptions::HasVersionsRange,
             "comms::option::def::ExistsBetweenVersions (or similar) option is not applicable to ArrayList field");
@@ -722,8 +722,8 @@ template <typename T>
 constexpr bool isArrayList()
 {
     return
-        std::is_same<typename T::CommsTag, tag::ArrayList>::value ||
-        std::is_same<typename T::CommsTag, tag::RawArrayList>::value;
+        std::is_same_v<typename T::CommsTag, tag::ArrayList> ||
+        std::is_same_v<typename T::CommsTag, tag::RawArrayList>;
 }
 
 /// @brief Upcast type of the field definition to its parent @ref comms::field::ArrayList type

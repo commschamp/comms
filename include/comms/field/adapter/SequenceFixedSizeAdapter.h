@@ -66,7 +66,7 @@ public:
 
         using Tag =
             typename comms::util::LazyShallowConditional<
-                std::is_integral<ElementType>::value && (sizeof(ElementType) == sizeof(std::uint8_t))
+                std::is_integral_v<ElementType> && (sizeof(ElementType) == sizeof(std::uint8_t))
             >::template Type<
                 HasRawDataTag,
                 HasFieldsTag

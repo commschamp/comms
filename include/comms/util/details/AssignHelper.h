@@ -35,7 +35,7 @@ public:
     static void assign(T& obj, TIter from, TIter to)
     {
         using ObjType = std::decay_t<decltype(obj)>;
-        static_assert(!std::is_same<Tag<ObjType>, UnknownTag<> >::value, "Assignment to provided type is not supported");
+        static_assert(!std::is_same_v<Tag<ObjType>, UnknownTag<> >, "Assignment to provided type is not supported");
         assignInternal(obj, from, to, Tag<ObjType>());
     }
 
@@ -110,7 +110,7 @@ private:
     {
         using IterType = std::decay_t<TIter>;
         using IterTag = typename std::iterator_traits<IterType>::iterator_category;
-        static_assert(std::is_base_of<std::random_access_iterator_tag, IterTag>::value,
+        static_assert(std::is_base_of_v<std::random_access_iterator_tag, IterTag>,
             "Only random access iterator is supported for provided type assignments");
 
         auto diff = std::distance(from, to);

@@ -270,7 +270,7 @@ template <
 >
 class Crc
 {
-    static_assert(std::is_unsigned<TResult>::value,
+    static_assert(std::is_unsigned_v<TResult>,
         "The TResult type is expected to be unsigned integral one");
 public:
     /// @brief Operator that is invoked to calculate the checksum value
@@ -289,9 +289,7 @@ public:
 
         for (std::size_t byte = 0U; byte < len; ++byte)
         {
-            using ByteType = typename std::make_unsigned<
-                std::decay_t<decltype(*iter)>
-            >::type;
+            using ByteType = std::make_unsigned_t<std::decay_t<decltype(*iter)>>;
 
             auto val = static_cast<std::uint8_t>(static_cast<ByteType>(*iter));
             comms::cast_assign(val) = reflect(val) ^ static_cast<decltype(val)>(rem >> (Width - 8));

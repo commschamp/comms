@@ -63,7 +63,7 @@ public:
 protected:
     virtual MessageInterfaceDispatchRetType<THandler> dispatchImpl(TMsgBase& msg, THandler& handler) const override final
     {
-        static_assert(std::is_base_of<TMsgBase, TMessage>::value, "TMessage must extend TMsgBase");
+        static_assert(std::is_base_of_v<TMsgBase, TMessage>, "TMessage must extend TMsgBase");
         auto& castedMsg = static_cast<TMessage&>(msg);
         return handler.handle(castedMsg);
     }
@@ -126,7 +126,7 @@ protected:
 
     virtual MessageInterfaceDispatchRetType<THandler> dispatchImpl(TMsgBase& msg, THandler& handler) const override final
     {
-        static_assert(std::is_base_of<TMsgBase, TMessage>::value, "TMessage must extend TMsgBase");
+        static_assert(std::is_base_of_v<TMsgBase, TMessage>, "TMessage must extend TMsgBase");
         auto& castedMsg = static_cast<TMessage&>(msg);
         return handler.handle(castedMsg);
     }
@@ -641,7 +641,7 @@ private:
     static decltype(auto) dispatchInternal(TMsgBase& msg, THandler& handler, NoIdInterfaceTag<TParams...>)
     {
         static_assert(TMsgBase::hasDispatch(), "The message must provide polymorphic dispatch");
-        static_assert(std::is_base_of<typename TMsgBase::Handler, THandler>::value,
+        static_assert(std::is_base_of_v<typename TMsgBase::Handler, THandler>,
             "Incompatible handlers");
 
         using RetType = MessageInterfaceDispatchRetType<THandler>;
@@ -698,7 +698,7 @@ private:
         THandler& handler,
         DispatchInterfaceTag<TParams...>)
     {
-        static_assert(std::is_base_of<typename TMsgBase::Handler, THandler>::value,
+        static_assert(std::is_base_of_v<typename TMsgBase::Handler, THandler>,
             "Incompatible handlers");
 
         using RetType = MessageInterfaceDispatchRetType<THandler>;

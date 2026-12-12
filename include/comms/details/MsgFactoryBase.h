@@ -52,7 +52,7 @@ class MsgFactoryBase
     using ParsedOptionsInternal = details::MsgFactoryOptionsParser<TOptions...>;
 
     static const bool InterfaceHasVirtualDestructor =
-        std::has_virtual_destructor<TMsgBase>::value;
+        std::has_virtual_destructor_v<TMsgBase>;
 
     using AllMessagesInternal =
         typename ParsedOptionsInternal::template AllMessages<TAllMessages>;
@@ -207,10 +207,10 @@ protected:
     template <typename TObj, typename... TArgs>
     MsgPtr allocMsg(TArgs&&... args) const
     {
-        static_assert(std::is_base_of<Message, TObj>::value,
+        static_assert(std::is_base_of_v<Message, TObj>,
             "TObj is not a proper message type");
 
-        static_assert(std::has_virtual_destructor<TObj>::value,
+        static_assert(std::has_virtual_destructor_v<TObj>,
             "This function is expected to be called for message objects with virtual destructor");
         static_assert(
             (!ParsedOptionsInternal::HasInPlaceAllocation) ||
@@ -223,10 +223,10 @@ protected:
     template <typename TObj, typename... TArgs>
     MsgPtr allocMsg(MsgIdParamType id, unsigned idx, TArgs&&... args) const
     {
-        static_assert(std::is_base_of<Message, TObj>::value,
+        static_assert(std::is_base_of_v<Message, TObj>,
             "TObj is not a proper message type");
 
-        static_assert(!std::has_virtual_destructor<TObj>::value,
+        static_assert(!std::has_virtual_destructor_v<TObj>,
             "This function is expected to be called for message objects without virtual destructor");
 
         static_assert(
@@ -331,7 +331,7 @@ private:
         AllocGenericTag<TParams...>,
         VirtualDestructorTag<TParams...>) const
     {
-        static_assert(std::is_base_of<Message, typename ParsedOptions::GenericMessage>::value,
+        static_assert(std::is_base_of_v<Message, typename ParsedOptions::GenericMessage>,
             "The requested GenericMessage class must have the same interface class as all other messages");
         return allocMsg<typename ParsedOptions::GenericMessage>(id);
     }
@@ -343,7 +343,7 @@ private:
         AllocGenericTag<TParams...>,
         NonVirtualDestructorTag<TParams...>) const
     {
-        static_assert(std::is_base_of<Message, typename ParsedOptions::GenericMessage>::value,
+        static_assert(std::is_base_of_v<Message, typename ParsedOptions::GenericMessage>,
             "The requested GenericMessage class must have the same interface class as all other messages");
         return allocMsg<typename ParsedOptions::GenericMessage>(id, idx, id);
     }
@@ -388,7 +388,7 @@ private:
     template <typename... TParams>
     static constexpr bool isDispatchPolymorphicInternal(ForcedTag<TParams...>)
     {
-        return std::is_same<comms::traits::dispatch::Polymorphic, typename ParsedOptions::ForcedDispatch>::value;
+        return std::is_same_v<comms::traits::dispatch::Polymorphic, typename ParsedOptions::ForcedDispatch>;
     }
 
     template <typename... TParams>
@@ -400,7 +400,7 @@ private:
     template <typename... TParams>
     static constexpr bool isDispatchStaticBinSearchInternal(ForcedTag<TParams...>)
     {
-        return std::is_same<comms::traits::dispatch::StaticBinSearch, typename ParsedOptions::ForcedDispatch>::value;
+        return std::is_same_v<comms::traits::dispatch::StaticBinSearch, typename ParsedOptions::ForcedDispatch>;
     }
 
     template <typename... TParams>
@@ -412,7 +412,7 @@ private:
     template <typename... TParams>
     static constexpr bool isDispatchLinearSwitchInternal(ForcedTag<TParams...>)
     {
-        return std::is_same<comms::traits::dispatch::LinearSwitch, typename ParsedOptions::ForcedDispatch>::value;
+        return std::is_same_v<comms::traits::dispatch::LinearSwitch, typename ParsedOptions::ForcedDispatch>;
     }
 
     template <typename... TParams>

@@ -44,7 +44,7 @@ public:
     {
         using IterType = std::decay_t<decltype(iter)>;
         using IterCategory = typename std::iterator_traits<IterType>::iterator_category;
-        static_assert(std::is_base_of<std::random_access_iterator_tag, IterCategory>::value,
+        static_assert(std::is_base_of_v<std::random_access_iterator_tag, IterCategory>,
             "Use random access iterators when using comms::option::def::WritePadAlign option");
 
         auto fromIter = iter;

@@ -170,13 +170,13 @@ private:
 
     using HasSignTag =
         typename comms::util::LazyShallowConditional<
-            std::is_signed<SerialisedType>::value
+            std::is_signed_v<SerialisedType>
         >::template Type<
             SignedTag,
             UnsignedTag
         >;
 
-    using UnsignedSerialisedType = typename std::make_unsigned<SerialisedType>::type;
+    using UnsignedSerialisedType = std::make_unsigned_t<SerialisedType>;
 
     template <typename... TParams>
     static constexpr SerialisedType signExtUnsignedSerialised(

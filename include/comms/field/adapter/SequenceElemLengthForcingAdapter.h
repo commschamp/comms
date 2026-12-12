@@ -74,7 +74,7 @@ public:
     {
         using IterType = std::decay_t<decltype(iter)>;
         using IterTag = typename std::iterator_traits<IterType>::iterator_category;
-        static_assert(std::is_base_of<std::random_access_iterator_tag, IterTag>::value,
+        static_assert(std::is_base_of_v<std::random_access_iterator_tag, IterTag>,
             "Only random access iterator for reading is supported with comms::option::def::SequenceElemLengthForcingEnabled option");
 
         if (m_forced == Cleared) {
@@ -97,7 +97,7 @@ public:
     {
         using IterType = std::decay_t<decltype(iter)>;
         using IterTag = typename std::iterator_traits<IterType>::iterator_category;
-        static_assert(std::is_base_of<std::random_access_iterator_tag, IterTag>::value,
+        static_assert(std::is_base_of_v<std::random_access_iterator_tag, IterTag>,
             "Only random access iterator for reading is supported with comms::option::def::SequenceElemLengthForcingEnabled option");
 
         if (m_forced == Cleared) {

@@ -179,7 +179,7 @@ private:
 template <typename TFunc>
 class BasicVariantExecHelper
 {
-    static_assert(std::is_lvalue_reference<TFunc>::value || std::is_rvalue_reference<TFunc>::value,
+    static_assert(std::is_lvalue_reference_v<TFunc> || std::is_rvalue_reference_v<TFunc>,
         "Wrong type of template parameter");
 public:
     template <typename U>
@@ -203,7 +203,7 @@ private:
 template <typename TFunc>
 class BasicVariantConstExecHelper
 {
-    static_assert(std::is_lvalue_reference<TFunc>::value || std::is_rvalue_reference<TFunc>::value,
+    static_assert(std::is_lvalue_reference_v<TFunc> || std::is_rvalue_reference_v<TFunc>,
         "Wrong type of template parameter");
 public:
     template <typename U>
@@ -258,7 +258,7 @@ public:
     {
         using IterType = std::decay_t<decltype(iter)>;
         using IterCategory = typename std::iterator_traits<IterType>::iterator_category;
-        static_assert(std::is_base_of<std::random_access_iterator_tag, IterCategory>::value,
+        static_assert(std::is_base_of_v<std::random_access_iterator_tag, IterCategory>,
             "Variant field only supports read with random access iterators");
 
         m_es = comms::ErrorStatus::NumOfErrorStatuses;

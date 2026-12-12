@@ -82,7 +82,7 @@ private:
     template <typename TField, typename TConvRatio>
     using RatioTag =
         typename comms::util::LazyShallowConditional<
-            std::is_same<FullUnitsRatioOf<TField, TConvRatio>, std::ratio<1, 1> >::value
+            std::is_same_v<FullUnitsRatioOf<TField, TConvRatio>, std::ratio<1, 1> >
         >::template Type<
             NoConversionTag,
             HasConversionTag
@@ -91,7 +91,7 @@ private:
     template <typename TRet>
     using TypeTag =
         typename comms::util::LazyShallowConditional<
-            std::is_floating_point<TRet>::value
+            std::is_floating_point_v<TRet>
         >::template Type<
             ConvertToFpTag,
             ConvertToIntTag
@@ -113,7 +113,7 @@ private:
     template <typename TRet, typename TRatio, typename TField, typename... TParams>
     static TRet getValueInternal(const TField& field, ConvertToFpTag<TParams...>)
     {
-        static_assert(std::is_floating_point<TRet>::value,
+        static_assert(std::is_floating_point_v<TRet>,
             "TRet is expected to be floating point type");
         return static_cast<TRet>(field.value()) * (static_cast<TRet>(TRatio::num) / static_cast<TRet>(TRatio::den));
     }
@@ -121,30 +121,30 @@ private:
     template <typename TRet, typename TRatio, typename TField, typename... TParams>
     static TRet getValueInternal(const TField& field, ConvertToIntTag<TParams...>)
     {
-        static_assert(std::is_integral<TRet>::value,
+        static_assert(std::is_integral_v<TRet>,
             "TRet is expected to be integral type");
 
         using FieldType = std::decay_t<decltype(field)>;
         using ValueType = typename FieldType::ValueType;
 
         static_assert(
-            std::is_integral<ValueType>::value ||
-            std::is_floating_point<ValueType>::value ||
-            std::is_enum<ValueType>::value,
+            std::is_integral_v<ValueType> ||
+            std::is_floating_point_v<ValueType> ||
+            std::is_enum_v<ValueType>,
             "Unexpected field in units conversion");
 
         using CastType =
             typename comms::util::Conditional<
-                std::is_floating_point<ValueType>::value
+                std::is_floating_point_v<ValueType>
             >::template Type<
                 typename comms::util::Conditional<
-                    std::is_same<ValueType, float>::value
+                    std::is_same_v<ValueType, float>
                 >::template Type<
                     double,
                     ValueType
                 >,
                 typename comms::util::Conditional<
-                    std::is_signed<TRet>::value
+                    std::is_signed_v<TRet>
                 >::template Type<
                     std::intmax_t,
                     std::uintmax_t
@@ -178,23 +178,23 @@ private:
         using ValueType = typename FieldType::ValueType;
 
         static_assert(
-            std::is_integral<ValueType>::value ||
-            std::is_floating_point<ValueType>::value ||
-            std::is_enum<ValueType>::value,
+            std::is_integral_v<ValueType> ||
+            std::is_floating_point_v<ValueType> ||
+            std::is_enum_v<ValueType>,
             "Unexpected field in units conversion");
 
         using CastType =
             typename comms::util::Conditional<
-                std::is_floating_point<ValueType>::value
+                std::is_floating_point_v<ValueType>
             >::template Type<
                 typename comms::util::Conditional<
-                    std::is_same<ValueType, float>::value
+                    std::is_same_v<ValueType, float>
                 >::template Type<
                     double,
                     ValueType
                 >,
                 typename comms::util::Conditional<
-                    std::is_signed<std::decay_t<decltype(value)>>::value
+                    std::is_signed_v<std::decay_t<decltype(value)>>
                 >::template Type<
                     std::intmax_t,
                     std::uintmax_t
@@ -214,7 +214,7 @@ private:
         using ValueType = typename FieldType::ValueType;
 
         auto epsilon = DecayedType(0);
-        if ((TRatio::num < TRatio::den) && std::is_integral<ValueType>::value) {
+        if ((TRatio::num < TRatio::den) && std::is_integral_v<ValueType>) {
             epsilon = static_cast<DecayedType>(TRatio::num) / static_cast<DecayedType>(TRatio::den + 1);
         }
 
@@ -236,7 +236,7 @@ private:
 template <typename TField, typename TType>
 constexpr bool hasExpectedUnits()
 {
-    return std::is_same<typename TField::UnitsType, TType>::value;
+    return std::is_same_v<typename TField::UnitsType, TType>;
 }
 
 template <typename TRet, typename TConvRatio, typename TField>
@@ -347,7 +347,7 @@ private:
     template <typename TConvRatio>
     using SetUnitsTag =
         typename comms::util::LazyShallowConditional<
-            std::is_same<TConvRatio, typename comms::traits::units::RadiansRatio>::value
+            std::is_same_v<TConvRatio, typename comms::traits::units::RadiansRatio>
         >::template Type<
             RadiansToDegreesTag,
             DegreesToRadiansTag
@@ -356,7 +356,7 @@ private:
     template <typename TConvRatio>
     using GetUnitsTag =
         typename comms::util::LazyShallowConditional<
-            std::is_same<TConvRatio, typename comms::traits::units::RadiansRatio>::value
+            std::is_same_v<TConvRatio, typename comms::traits::units::RadiansRatio>
         >::template Type<
             DegreesToRadiansTag,
             RadiansToDegreesTag
@@ -365,7 +365,7 @@ private:
     template <typename TField, typename TConvRatio>
     using GetTag =
         typename comms::util::LazyShallowConditional<
-            std::is_same<TConvRatio, typename TField::UnitsRatio>::value
+            std::is_same_v<TConvRatio, typename TField::UnitsRatio>
         >::template Type<
             SameUnitsTag,
             GetUnitsTag,
@@ -375,7 +375,7 @@ private:
     template <typename TField, typename TConvRatio>
     using SetTag =
         typename comms::util::LazyShallowConditional<
-            std::is_same<TConvRatio, typename TField::UnitsRatio>::value
+            std::is_same_v<TConvRatio, typename TField::UnitsRatio>
         >::template Type<
             SameUnitsTag,
             SetUnitsTag,
@@ -392,7 +392,7 @@ private:
     static TRet getValueInternal(const TField& field, DegreesToRadiansTag<TParams...>)
     {
         using FieldType = std::decay_t<decltype(field)>;
-        static_assert(std::is_same<typename FieldType::UnitsRatio, comms::traits::units::DegreesRatio>::value,
+        static_assert(std::is_same_v<typename FieldType::UnitsRatio, comms::traits::units::DegreesRatio>,
              "The field is expected to contain degrees.");
 
         return PI<TRet>::Value * UnitsValueConverter<>::getValue<TRet, TConvRatio>(field);
@@ -402,7 +402,7 @@ private:
     static TRet getValueInternal(const TField& field, RadiansToDegreesTag<TParams...>)
     {
         using FieldType = std::decay_t<decltype(field)>;
-        static_assert(std::is_same<typename FieldType::UnitsRatio, comms::traits::units::RadiansRatio>::value,
+        static_assert(std::is_same_v<typename FieldType::UnitsRatio, comms::traits::units::RadiansRatio>,
              "The field is expected to contain radians.");
 
         return UnitsValueConverter<>::getValue<TRet, TConvRatio>(field) / PI<TRet>::Value;
@@ -418,13 +418,13 @@ private:
     static void setValueInternal(TField& field, TVal&& val, DegreesToRadiansTag<TParams...>)
     {
         using FieldType = std::decay_t<decltype(field)>;
-        static_assert(std::is_same<typename FieldType::UnitsRatio, comms::traits::units::RadiansRatio>::value,
+        static_assert(std::is_same_v<typename FieldType::UnitsRatio, comms::traits::units::RadiansRatio>,
              "The field is expected to contain radians.");
 
         using ValueType = std::decay_t<decltype(val)>;
         using PiType =
             typename comms::util::Conditional<
-                std::is_floating_point<ValueType>::value
+                std::is_floating_point_v<ValueType>
             >::template Type<
                 ValueType,
                 double
@@ -437,13 +437,13 @@ private:
     static void setValueInternal(TField& field, TVal&& val, RadiansToDegreesTag<TParams...>)
     {
         using FieldType = std::decay_t<decltype(field)>;
-        static_assert(std::is_same<typename FieldType::UnitsRatio, comms::traits::units::DegreesRatio>::value,
+        static_assert(std::is_same_v<typename FieldType::UnitsRatio, comms::traits::units::DegreesRatio>,
              "The field is expected to contain degrees.");
 
         using ValueType = std::decay_t<decltype(val)>;
         using PiType =
             typename comms::util::Conditional<
-                std::is_floating_point<ValueType>::value
+                std::is_floating_point_v<ValueType>
             >::template Type<
                 ValueType,
                 double
@@ -554,8 +554,8 @@ constexpr bool isNanoseconds()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Time>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::NanosecondsRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Time> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::NanosecondsRatio>;
 }
 
 /// @brief Compile time check whether the field type holds nanoseconds.
@@ -607,8 +607,8 @@ constexpr bool isMicroseconds()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Time>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::MicrosecondsRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Time> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::MicrosecondsRatio>;
 }
 
 /// @brief Compile time check whether the field type holds microseconds.
@@ -660,8 +660,8 @@ constexpr bool isMilliseconds()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Time>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::MillisecondsRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Time> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::MillisecondsRatio>;
 }
 
 /// @brief Compile time check whether the field type holds milliseconds.
@@ -713,8 +713,8 @@ constexpr bool isSeconds()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Time>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::SecondsRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Time> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::SecondsRatio>;
 }
 
 /// @brief Compile time check whether the field type holds seconds.
@@ -766,8 +766,8 @@ constexpr bool isMinutes()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Time>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::MinutesRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Time> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::MinutesRatio>;
 }
 
 /// @brief Compile time check whether the field type holds minutes.
@@ -819,8 +819,8 @@ constexpr bool isHours()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Time>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::HoursRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Time> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::HoursRatio>;
 }
 
 /// @brief Compile time check whether the field type holds hours.
@@ -872,8 +872,8 @@ constexpr bool isDays()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Time>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::DaysRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Time> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::DaysRatio>;
 }
 
 /// @brief Compile time check whether the field type holds days.
@@ -925,8 +925,8 @@ constexpr bool isWeeks()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Time>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::WeeksRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Time> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::WeeksRatio>;
 }
 
 /// @brief Compile time check whether the field type holds weeks.
@@ -978,8 +978,8 @@ constexpr bool isNanometers()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Distance>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::NanometersRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Distance> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::NanometersRatio>;
 }
 
 /// @brief Compile time check whether the field type holds nanometers.
@@ -1031,8 +1031,8 @@ constexpr bool isMicrometers()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Distance>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::MicrometersRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Distance> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::MicrometersRatio>;
 }
 
 /// @brief Compile time check whether the field type holds micrometers.
@@ -1084,8 +1084,8 @@ constexpr bool isMillimeters()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Distance>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::MillimetersRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Distance> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::MillimetersRatio>;
 }
 
 /// @brief Compile time check whether the field type holds millimeters.
@@ -1137,8 +1137,8 @@ constexpr bool isCentimeters()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Distance>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::CentimetersRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Distance> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::CentimetersRatio>;
 }
 
 /// @brief Compile time check whether the field type holds centimeters.
@@ -1190,8 +1190,8 @@ constexpr bool isMeters()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Distance>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::MetersRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Distance> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::MetersRatio>;
 }
 
 /// @brief Compile time check whether the field type holds meters.
@@ -1243,8 +1243,8 @@ constexpr bool isKilometers()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Distance>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::KilometersRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Distance> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::KilometersRatio>;
 }
 
 /// @brief Compile time check whether the field type holds kilometers.
@@ -1296,8 +1296,8 @@ constexpr bool isNanometersPerSecond()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Speed>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::NanometersPerSecondRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Speed> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::NanometersPerSecondRatio>;
 }
 
 /// @brief Compile time check whether the field type holds nanometers per second.
@@ -1349,8 +1349,8 @@ constexpr bool isMicrometersPerSecond()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Speed>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::MicrometersPerSecondRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Speed> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::MicrometersPerSecondRatio>;
 }
 
 /// @brief Compile time check whether the field type holds micrometers per second.
@@ -1402,8 +1402,8 @@ constexpr bool isMillimetersPerSecond()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Speed>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::MillimetersPerSecondRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Speed> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::MillimetersPerSecondRatio>;
 }
 
 /// @brief Compile time check whether the field type holds millimeters per second.
@@ -1455,8 +1455,8 @@ constexpr bool isCentimetersPerSecond()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Speed>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::CentimetersPerSecondRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Speed> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::CentimetersPerSecondRatio>;
 }
 
 /// @brief Compile time check whether the field type holds centimeters per second.
@@ -1508,8 +1508,8 @@ constexpr bool isMetersPerSecond()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Speed>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::MetersPerSecondRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Speed> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::MetersPerSecondRatio>;
 }
 
 /// @brief Compile time check whether the field type holds meters per second.
@@ -1561,8 +1561,8 @@ constexpr bool isKilometersPerSecond()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Speed>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::KilometersPerSecondRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Speed> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::KilometersPerSecondRatio>;
 }
 
 /// @brief Compile time check whether the field type holds kilometers per second.
@@ -1614,8 +1614,8 @@ constexpr bool isKilometersPerHour()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Speed>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::KilometersPerHourRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Speed> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::KilometersPerHourRatio>;
 }
 
 /// @brief Compile time check whether the field type holds kilometers per hour.
@@ -1667,8 +1667,8 @@ constexpr bool isHertz()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Frequency>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::HzRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Frequency> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::HzRatio>;
 }
 
 /// @brief Compile time check whether the field type holds hertz.
@@ -1720,8 +1720,8 @@ constexpr bool isKilohertz()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Frequency>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::KiloHzRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Frequency> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::KiloHzRatio>;
 }
 
 /// @brief Compile time check whether the field type holds kilohertz.
@@ -1773,8 +1773,8 @@ constexpr bool isMegahertz()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Frequency>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::MegaHzRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Frequency> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::MegaHzRatio>;
 }
 
 /// @brief Compile time check whether the field type holds megahertz.
@@ -1826,8 +1826,8 @@ constexpr bool isGigahertz()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Frequency>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::GigaHzRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Frequency> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::GigaHzRatio>;
 }
 
 /// @brief Compile time check whether the field type holds gigahertz.
@@ -1879,8 +1879,8 @@ constexpr bool isDegrees()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Angle>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::DegreesRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Angle> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::DegreesRatio>;
 }
 
 /// @brief Compile time check whether the field type holds degrees.
@@ -1932,8 +1932,8 @@ constexpr bool isRadians()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Angle>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::RadiansRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Angle> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::RadiansRatio>;
 }
 
 /// @brief Compile time check whether the field type holds radia s.
@@ -1985,8 +1985,8 @@ constexpr bool isNanoamps()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Current>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::NanoampsRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Current> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::NanoampsRatio>;
 }
 
 /// @brief Compile time check whether the field type holds nanoamps.
@@ -2038,8 +2038,8 @@ constexpr bool isMicroamps()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Current>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::MicroampsRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Current> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::MicroampsRatio>;
 }
 
 /// @brief Compile time check whether the field type holds microamps.
@@ -2091,8 +2091,8 @@ constexpr bool isMilliamps()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Current>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::MilliampsRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Current> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::MilliampsRatio>;
 }
 
 /// @brief Compile time check whether the field type holds milliamps.
@@ -2144,8 +2144,8 @@ constexpr bool isAmps()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Current>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::AmpsRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Current> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::AmpsRatio>;
 }
 
 /// @brief Compile time check whether the field type holds amps.
@@ -2197,8 +2197,8 @@ constexpr bool isKiloamps()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Current>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::KiloampsRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Current> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::KiloampsRatio>;
 }
 
 /// @brief Compile time check whether the field type holds kiloamps.
@@ -2250,8 +2250,8 @@ constexpr bool isNanovolts()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Voltage>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::NanovoltsRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Voltage> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::NanovoltsRatio>;
 }
 
 /// @brief Compile time check whether the field type holds nanovolts.
@@ -2303,8 +2303,8 @@ constexpr bool isMicrovolts()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Voltage>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::MicrovoltsRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Voltage> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::MicrovoltsRatio>;
 }
 
 /// @brief Compile time check whether the field type holds microvolts.
@@ -2356,8 +2356,8 @@ constexpr bool isMillivolts()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Voltage>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::MillivoltsRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Voltage> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::MillivoltsRatio>;
 }
 
 /// @brief Compile time check whether the field type holds millivolts.
@@ -2409,8 +2409,8 @@ constexpr bool isVolts()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Voltage>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::VoltsRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Voltage> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::VoltsRatio>;
 }
 
 /// @brief Compile time check whether the field type holds volts.
@@ -2462,8 +2462,8 @@ constexpr bool isKilovolts()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Voltage>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::KilovoltsRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Voltage> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::KilovoltsRatio>;
 }
 
 /// @brief Compile time check whether the field type holds kilovolts.
@@ -2515,8 +2515,8 @@ constexpr bool isBytes()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Memory>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::BytesRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Memory> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::BytesRatio>;
 }
 
 /// @brief Compile time check whether the field type holds bytes.
@@ -2568,8 +2568,8 @@ constexpr bool isKilobytes()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Memory>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::KilobytesRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Memory> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::KilobytesRatio>;
 }
 
 /// @brief Compile time check whether the field type holds kilobytes.
@@ -2621,8 +2621,8 @@ constexpr bool isMegabytes()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Memory>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::MegabytesRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Memory> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::MegabytesRatio>;
 }
 
 /// @brief Compile time check whether the field type holds megabytes.
@@ -2674,8 +2674,8 @@ constexpr bool isGigabytes()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Memory>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::GigabytesRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Memory> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::GigabytesRatio>;
 }
 
 /// @brief Compile time check whether the field type holds gigabytes.
@@ -2727,8 +2727,8 @@ constexpr bool isTerabytes()
 {
     return
         TField::hasUnits() &&
-        std::is_same<typename TField::UnitsType, comms::traits::units::Memory>::value &&
-        std::is_same<typename TField::UnitsRatio, comms::traits::units::TerabytesRatio>::value;
+        std::is_same_v<typename TField::UnitsType, comms::traits::units::Memory> &&
+        std::is_same_v<typename TField::UnitsRatio, comms::traits::units::TerabytesRatio>;
 }
 
 /// @brief Compile time check whether the field type holds terabytes.

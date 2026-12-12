@@ -90,7 +90,7 @@ private:
     public:
         COMMS_MSG_TRANSPORT_FIELDS_NAMES(flags);
 
-        static_assert(std::is_same<TransportField_flags, comms::field::IntValue<BigEndianField, std::uint8_t> >::value, "Invalid assumption");
+        static_assert(std::is_same_v<TransportField_flags, comms::field::IntValue<BigEndianField, std::uint8_t> >, "Invalid assumption");
 
         virtual ~NonPolymorphicInterface() = default;
     };

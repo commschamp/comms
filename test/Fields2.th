@@ -789,7 +789,7 @@ void FieldsTestSuite2::test9()
         comms::option::app::CustomStorageType<comms::util::StringView>
     > Field;
 
-    static_assert(std::is_same<Field::ValueType, comms::util::StringView>::value,
+    static_assert(std::is_same_v<Field::ValueType, comms::util::StringView>,
         "comms::util::StringView is expected to be used for this field");
 
     static_assert(!Field::isVersionDependent(),
@@ -2331,7 +2331,7 @@ void FieldsTestSuite2::test41()
         >;
 
     static_assert(
-        std::is_same<Field::Endian, comms::traits::endian::Big>::value || std::is_same<Field::Endian, comms::traits::endian::Little>::value,
+        std::is_same_v<Field::Endian, comms::traits::endian::Big> || std::is_same_v<Field::Endian, comms::traits::endian::Little>,
         "System endian didn't work");
 }
 

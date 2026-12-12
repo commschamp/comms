@@ -927,7 +927,7 @@ void MsgIdLayerTestSuite::test14()
 
     using TestFrame = FramePolymorphic<BeField1, BeMsgBase>;
     static_assert(TestFrame::MsgFactory::hasForcedDispatch(), "Invalid options");
-    static_assert(std::is_same<TestFrame::MsgFactory::ParsedOptions::ForcedDispatch, comms::traits::dispatch::Polymorphic>::value,
+    static_assert(std::is_same_v<TestFrame::MsgFactory::ParsedOptions::ForcedDispatch, comms::traits::dispatch::Polymorphic>,
         "Invalid options");
     static_assert(TestFrame::isDispatchPolymorphic(), "Wrong dispatch");
     static_assert(!TestFrame::isDispatchStaticBinSearch(), "Wrong dispatch");
@@ -958,7 +958,7 @@ void MsgIdLayerTestSuite::test15()
 
     using TestFrame = FramePolymorphic<BeField1, BeMsgBase, Test15Messages>;
     static_assert(TestFrame::MsgFactory::hasForcedDispatch(), "Invalid options");
-    static_assert(std::is_same<TestFrame::MsgFactory::ParsedOptions::ForcedDispatch, comms::traits::dispatch::Polymorphic>::value,
+    static_assert(std::is_same_v<TestFrame::MsgFactory::ParsedOptions::ForcedDispatch, comms::traits::dispatch::Polymorphic>,
         "Invalid options");
     static_assert(TestFrame::isDispatchPolymorphic(), "Wrong dispatch");
     static_assert(!TestFrame::isDispatchStaticBinSearch(), "Wrong dispatch");
@@ -990,7 +990,7 @@ void MsgIdLayerTestSuite::test16()
 
     using TestFrame = FramePolymorphic<BeField1, BeMsgBase, Test16Messages>;
     static_assert(TestFrame::MsgFactory::hasForcedDispatch(), "Invalid options");
-    static_assert(std::is_same<TestFrame::MsgFactory::ParsedOptions::ForcedDispatch, comms::traits::dispatch::Polymorphic>::value,
+    static_assert(std::is_same_v<TestFrame::MsgFactory::ParsedOptions::ForcedDispatch, comms::traits::dispatch::Polymorphic>,
         "Invalid options");
     static_assert(TestFrame::isDispatchPolymorphic(), "Wrong dispatch");
     static_assert(!TestFrame::isDispatchStaticBinSearch(), "Wrong dispatch");
@@ -1014,7 +1014,7 @@ void MsgIdLayerTestSuite::test17()
 
     using TestFrame = FrameStaticBinSearch<BeField1, BeMsgBase>;
     static_assert(TestFrame::MsgFactory::hasForcedDispatch(), "Invalid options");
-    static_assert(std::is_same<TestFrame::MsgFactory::ParsedOptions::ForcedDispatch, comms::traits::dispatch::StaticBinSearch>::value,
+    static_assert(std::is_same_v<TestFrame::MsgFactory::ParsedOptions::ForcedDispatch, comms::traits::dispatch::StaticBinSearch>,
         "Invalid options");
     static_assert(!TestFrame::isDispatchPolymorphic(), "Wrong dispatch");
     static_assert(TestFrame::isDispatchStaticBinSearch(), "Wrong dispatch");
@@ -1045,7 +1045,7 @@ void MsgIdLayerTestSuite::test18()
 
     using TestFrame = FrameStaticBinSearch<BeField1, BeMsgBase, Test18Messages>;
     static_assert(TestFrame::MsgFactory::hasForcedDispatch(), "Invalid options");
-    static_assert(std::is_same<TestFrame::MsgFactory::ParsedOptions::ForcedDispatch, comms::traits::dispatch::StaticBinSearch>::value,
+    static_assert(std::is_same_v<TestFrame::MsgFactory::ParsedOptions::ForcedDispatch, comms::traits::dispatch::StaticBinSearch>,
         "Invalid options");
     static_assert(!TestFrame::isDispatchPolymorphic(), "Wrong dispatch");
     static_assert(TestFrame::isDispatchStaticBinSearch(), "Wrong dispatch");
@@ -1077,7 +1077,7 @@ void MsgIdLayerTestSuite::test19()
 
     using TestFrame = FrameStaticBinSearch<BeField1, BeMsgBase, Test19Messages>;
     static_assert(TestFrame::MsgFactory::hasForcedDispatch(), "Invalid options");
-    static_assert(std::is_same<TestFrame::MsgFactory::ParsedOptions::ForcedDispatch, comms::traits::dispatch::StaticBinSearch>::value,
+    static_assert(std::is_same_v<TestFrame::MsgFactory::ParsedOptions::ForcedDispatch, comms::traits::dispatch::StaticBinSearch>,
         "Invalid options");
     static_assert(!TestFrame::isDispatchPolymorphic(), "Wrong dispatch");
     static_assert(TestFrame::isDispatchStaticBinSearch(), "Wrong dispatch");
@@ -1101,7 +1101,7 @@ void MsgIdLayerTestSuite::test20()
 
     using TestFrame = FrameLinearSwitch<BeField1, BeMsgBase>;
     static_assert(TestFrame::MsgFactory::hasForcedDispatch(), "Invalid options");
-    static_assert(std::is_same<TestFrame::MsgFactory::ParsedOptions::ForcedDispatch, comms::traits::dispatch::LinearSwitch>::value,
+    static_assert(std::is_same_v<TestFrame::MsgFactory::ParsedOptions::ForcedDispatch, comms::traits::dispatch::LinearSwitch>,
         "Invalid options");
     static_assert(!TestFrame::isDispatchPolymorphic(), "Wrong dispatch");
     static_assert(!TestFrame::isDispatchStaticBinSearch(), "Wrong dispatch");
@@ -1132,7 +1132,7 @@ void MsgIdLayerTestSuite::test21()
 
     using TestFrame = FrameLinearSwitch<BeField1, BeMsgBase, Test21Messages>;
     static_assert(TestFrame::MsgFactory::hasForcedDispatch(), "Invalid options");
-    static_assert(std::is_same<TestFrame::MsgFactory::ParsedOptions::ForcedDispatch, comms::traits::dispatch::LinearSwitch>::value,
+    static_assert(std::is_same_v<TestFrame::MsgFactory::ParsedOptions::ForcedDispatch, comms::traits::dispatch::LinearSwitch>,
         "Invalid options");
     static_assert(!TestFrame::isDispatchPolymorphic(), "Wrong dispatch");
     static_assert(!TestFrame::isDispatchStaticBinSearch(), "Wrong dispatch");
@@ -1164,7 +1164,7 @@ void MsgIdLayerTestSuite::test22()
 
     using TestFrame = FrameLinearSwitch<BeField1, BeMsgBase, Test22Messages>;
     static_assert(TestFrame::MsgFactory::hasForcedDispatch(), "Invalid options");
-    static_assert(std::is_same<TestFrame::MsgFactory::ParsedOptions::ForcedDispatch, comms::traits::dispatch::LinearSwitch>::value,
+    static_assert(std::is_same_v<TestFrame::MsgFactory::ParsedOptions::ForcedDispatch, comms::traits::dispatch::LinearSwitch>,
         "Invalid options");
     static_assert(!TestFrame::isDispatchPolymorphic(), "Wrong dispatch");
     static_assert(!TestFrame::isDispatchStaticBinSearch(), "Wrong dispatch");

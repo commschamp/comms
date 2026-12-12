@@ -399,7 +399,7 @@ private:
 template <typename T>
 constexpr bool isTransportValueLayer()
 {
-    return std::is_base_of<comms::frame::details::TransportValueLayerDetectBase, T>::value;
+    return std::is_base_of_v<comms::frame::details::TransportValueLayerDetectBase, T>;
 }
 
 /// @brief Upcast type of the layer definition to its parent @ref comms::frame::TransportValueLayer type

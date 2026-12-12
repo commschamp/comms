@@ -97,7 +97,7 @@ public:
     using BaseImpl::handle;
     virtual TRetType handle(T1& msg)
     {
-        static_assert(std::is_base_of<TDefault, T1>::value,
+        static_assert(std::is_base_of_v<TDefault, T1>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -105,7 +105,7 @@ public:
 
     virtual TRetType handle(T2& msg)
     {
-        static_assert(std::is_base_of<TDefault, T2>::value,
+        static_assert(std::is_base_of_v<TDefault, T2>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -113,7 +113,7 @@ public:
 
     virtual TRetType handle(T3& msg)
     {
-        static_assert(std::is_base_of<TDefault, T3>::value,
+        static_assert(std::is_base_of_v<TDefault, T3>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -121,7 +121,7 @@ public:
 
     virtual TRetType handle(T4& msg)
     {
-        static_assert(std::is_base_of<TDefault, T4>::value,
+        static_assert(std::is_base_of_v<TDefault, T4>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -129,7 +129,7 @@ public:
 
     virtual TRetType handle(T5& msg)
     {
-        static_assert(std::is_base_of<TDefault, T5>::value,
+        static_assert(std::is_base_of_v<TDefault, T5>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -137,7 +137,7 @@ public:
 
     virtual TRetType handle(T6& msg)
     {
-        static_assert(std::is_base_of<TDefault, T6>::value,
+        static_assert(std::is_base_of_v<TDefault, T6>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -145,7 +145,7 @@ public:
 
     virtual TRetType handle(T7& msg)
     {
-        static_assert(std::is_base_of<TDefault, T7>::value,
+        static_assert(std::is_base_of_v<TDefault, T7>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -153,7 +153,7 @@ public:
 
     virtual TRetType handle(T8& msg)
     {
-        static_assert(std::is_base_of<TDefault, T8>::value,
+        static_assert(std::is_base_of_v<TDefault, T8>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -161,7 +161,7 @@ public:
 
     virtual TRetType handle(T9& msg)
     {
-        static_assert(std::is_base_of<TDefault, T9>::value,
+        static_assert(std::is_base_of_v<TDefault, T9>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -169,7 +169,7 @@ public:
 
     virtual TRetType handle(T10& msg)
     {
-        static_assert(std::is_base_of<TDefault, T10>::value,
+        static_assert(std::is_base_of_v<TDefault, T10>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -192,7 +192,7 @@ public:
     {
         using Tag =
             typename comms::util::LazyShallowConditional<
-                std::is_void<TRetType>::value
+                std::is_void_v<TRetType>
             >::template Type<
                 VoidReturnTag,
                 RetValueShallowCondWrap
@@ -214,7 +214,7 @@ private:
     template <typename... TParams>
     using RetValueShallowCondWrap =
         typename comms::util::LazyShallowConditional<
-            std::is_lvalue_reference<TRetType>::value
+            std::is_lvalue_reference_v<TRetType>
         >::template Type<
             ReferenceReturnTag,
             ValueReturnTag,
@@ -264,7 +264,7 @@ public:
     using BaseImpl::handle;
     virtual TRetType handle(T1& msg)
     {
-        static_assert(std::is_base_of<TDefault, T1>::value,
+        static_assert(std::is_base_of_v<TDefault, T1>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -272,7 +272,7 @@ public:
 
     virtual TRetType handle(T2& msg)
     {
-        static_assert(std::is_base_of<TDefault, T2>::value,
+        static_assert(std::is_base_of_v<TDefault, T2>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -280,7 +280,7 @@ public:
 
     virtual TRetType handle(T3& msg)
     {
-        static_assert(std::is_base_of<TDefault, T3>::value,
+        static_assert(std::is_base_of_v<TDefault, T3>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -288,7 +288,7 @@ public:
 
     virtual TRetType handle(T4& msg)
     {
-        static_assert(std::is_base_of<TDefault, T4>::value,
+        static_assert(std::is_base_of_v<TDefault, T4>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -296,7 +296,7 @@ public:
 
     virtual TRetType handle(T5& msg)
     {
-        static_assert(std::is_base_of<TDefault, T5>::value,
+        static_assert(std::is_base_of_v<TDefault, T5>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -304,7 +304,7 @@ public:
 
     virtual TRetType handle(T6& msg)
     {
-        static_assert(std::is_base_of<TDefault, T6>::value,
+        static_assert(std::is_base_of_v<TDefault, T6>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -312,7 +312,7 @@ public:
 
     virtual TRetType handle(T7& msg)
     {
-        static_assert(std::is_base_of<TDefault, T7>::value,
+        static_assert(std::is_base_of_v<TDefault, T7>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -320,7 +320,7 @@ public:
 
     virtual TRetType handle(T8& msg)
     {
-        static_assert(std::is_base_of<TDefault, T8>::value,
+        static_assert(std::is_base_of_v<TDefault, T8>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -328,7 +328,7 @@ public:
 
     virtual TRetType handle(T9& msg)
     {
-        static_assert(std::is_base_of<TDefault, T9>::value,
+        static_assert(std::is_base_of_v<TDefault, T9>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -358,7 +358,7 @@ public:
     using BaseImpl::handle;
     virtual TRetType handle(T1& msg)
     {
-        static_assert(std::is_base_of<TDefault, T1>::value,
+        static_assert(std::is_base_of_v<TDefault, T1>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -366,7 +366,7 @@ public:
 
     virtual TRetType handle(T2& msg)
     {
-        static_assert(std::is_base_of<TDefault, T2>::value,
+        static_assert(std::is_base_of_v<TDefault, T2>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -374,7 +374,7 @@ public:
 
     virtual TRetType handle(T3& msg)
     {
-        static_assert(std::is_base_of<TDefault, T3>::value,
+        static_assert(std::is_base_of_v<TDefault, T3>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -382,7 +382,7 @@ public:
 
     virtual TRetType handle(T4& msg)
     {
-        static_assert(std::is_base_of<TDefault, T4>::value,
+        static_assert(std::is_base_of_v<TDefault, T4>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -390,7 +390,7 @@ public:
 
     virtual TRetType handle(T5& msg)
     {
-        static_assert(std::is_base_of<TDefault, T5>::value,
+        static_assert(std::is_base_of_v<TDefault, T5>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -398,7 +398,7 @@ public:
 
     virtual TRetType handle(T6& msg)
     {
-        static_assert(std::is_base_of<TDefault, T6>::value,
+        static_assert(std::is_base_of_v<TDefault, T6>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -406,7 +406,7 @@ public:
 
     virtual TRetType handle(T7& msg)
     {
-        static_assert(std::is_base_of<TDefault, T7>::value,
+        static_assert(std::is_base_of_v<TDefault, T7>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -414,7 +414,7 @@ public:
 
     virtual TRetType handle(T8& msg)
     {
-        static_assert(std::is_base_of<TDefault, T8>::value,
+        static_assert(std::is_base_of_v<TDefault, T8>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -443,7 +443,7 @@ public:
     using BaseImpl::handle;
     virtual TRetType handle(T1& msg)
     {
-        static_assert(std::is_base_of<TDefault, T1>::value,
+        static_assert(std::is_base_of_v<TDefault, T1>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -451,7 +451,7 @@ public:
 
     virtual TRetType handle(T2& msg)
     {
-        static_assert(std::is_base_of<TDefault, T2>::value,
+        static_assert(std::is_base_of_v<TDefault, T2>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -459,7 +459,7 @@ public:
 
     virtual TRetType handle(T3& msg)
     {
-        static_assert(std::is_base_of<TDefault, T3>::value,
+        static_assert(std::is_base_of_v<TDefault, T3>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -467,7 +467,7 @@ public:
 
     virtual TRetType handle(T4& msg)
     {
-        static_assert(std::is_base_of<TDefault, T4>::value,
+        static_assert(std::is_base_of_v<TDefault, T4>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -475,7 +475,7 @@ public:
 
     virtual TRetType handle(T5& msg)
     {
-        static_assert(std::is_base_of<TDefault, T5>::value,
+        static_assert(std::is_base_of_v<TDefault, T5>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -483,7 +483,7 @@ public:
 
     virtual TRetType handle(T6& msg)
     {
-        static_assert(std::is_base_of<TDefault, T6>::value,
+        static_assert(std::is_base_of_v<TDefault, T6>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -491,7 +491,7 @@ public:
 
     virtual TRetType handle(T7& msg)
     {
-        static_assert(std::is_base_of<TDefault, T7>::value,
+        static_assert(std::is_base_of_v<TDefault, T7>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -519,7 +519,7 @@ public:
     using BaseImpl::handle;
     virtual TRetType handle(T1& msg)
     {
-        static_assert(std::is_base_of<TDefault, T1>::value,
+        static_assert(std::is_base_of_v<TDefault, T1>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -527,7 +527,7 @@ public:
 
     virtual TRetType handle(T2& msg)
     {
-        static_assert(std::is_base_of<TDefault, T2>::value,
+        static_assert(std::is_base_of_v<TDefault, T2>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -535,7 +535,7 @@ public:
 
     virtual TRetType handle(T3& msg)
     {
-        static_assert(std::is_base_of<TDefault, T3>::value,
+        static_assert(std::is_base_of_v<TDefault, T3>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -543,7 +543,7 @@ public:
 
     virtual TRetType handle(T4& msg)
     {
-        static_assert(std::is_base_of<TDefault, T4>::value,
+        static_assert(std::is_base_of_v<TDefault, T4>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -551,7 +551,7 @@ public:
 
     virtual TRetType handle(T5& msg)
     {
-        static_assert(std::is_base_of<TDefault, T5>::value,
+        static_assert(std::is_base_of_v<TDefault, T5>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -559,7 +559,7 @@ public:
 
     virtual TRetType handle(T6& msg)
     {
-        static_assert(std::is_base_of<TDefault, T6>::value,
+        static_assert(std::is_base_of_v<TDefault, T6>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -586,7 +586,7 @@ public:
     using BaseImpl::handle;
     virtual TRetType handle(T1& msg)
     {
-        static_assert(std::is_base_of<TDefault, T1>::value,
+        static_assert(std::is_base_of_v<TDefault, T1>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -594,7 +594,7 @@ public:
 
     virtual TRetType handle(T2& msg)
     {
-        static_assert(std::is_base_of<TDefault, T2>::value,
+        static_assert(std::is_base_of_v<TDefault, T2>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -602,7 +602,7 @@ public:
 
     virtual TRetType handle(T3& msg)
     {
-        static_assert(std::is_base_of<TDefault, T3>::value,
+        static_assert(std::is_base_of_v<TDefault, T3>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -610,7 +610,7 @@ public:
 
     virtual TRetType handle(T4& msg)
     {
-        static_assert(std::is_base_of<TDefault, T4>::value,
+        static_assert(std::is_base_of_v<TDefault, T4>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -618,7 +618,7 @@ public:
 
     virtual TRetType handle(T5& msg)
     {
-        static_assert(std::is_base_of<TDefault, T5>::value,
+        static_assert(std::is_base_of_v<TDefault, T5>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -644,7 +644,7 @@ public:
     using BaseImpl::handle;
     virtual TRetType handle(T1& msg)
     {
-        static_assert(std::is_base_of<TDefault, T1>::value,
+        static_assert(std::is_base_of_v<TDefault, T1>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -652,7 +652,7 @@ public:
 
     virtual TRetType handle(T2& msg)
     {
-        static_assert(std::is_base_of<TDefault, T2>::value,
+        static_assert(std::is_base_of_v<TDefault, T2>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -660,7 +660,7 @@ public:
 
     virtual TRetType handle(T3& msg)
     {
-        static_assert(std::is_base_of<TDefault, T3>::value,
+        static_assert(std::is_base_of_v<TDefault, T3>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -668,7 +668,7 @@ public:
 
     virtual TRetType handle(T4& msg)
     {
-        static_assert(std::is_base_of<TDefault, T4>::value,
+        static_assert(std::is_base_of_v<TDefault, T4>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -688,7 +688,7 @@ public:
     using BaseImpl::handle;
     virtual TRetType handle(T1& msg)
     {
-        static_assert(std::is_base_of<TDefault, T1>::value,
+        static_assert(std::is_base_of_v<TDefault, T1>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -696,7 +696,7 @@ public:
 
     virtual TRetType handle(T2& msg)
     {
-        static_assert(std::is_base_of<TDefault, T2>::value,
+        static_assert(std::is_base_of_v<TDefault, T2>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -704,7 +704,7 @@ public:
 
     virtual TRetType handle(T3& msg)
     {
-        static_assert(std::is_base_of<TDefault, T3>::value,
+        static_assert(std::is_base_of_v<TDefault, T3>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -724,7 +724,7 @@ public:
     using BaseImpl::handle;
     virtual TRetType handle(T1& msg)
     {
-        static_assert(std::is_base_of<TDefault, T1>::value,
+        static_assert(std::is_base_of_v<TDefault, T1>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -732,7 +732,7 @@ public:
 
     virtual TRetType handle(T2& msg)
     {
-        static_assert(std::is_base_of<TDefault, T2>::value,
+        static_assert(std::is_base_of_v<TDefault, T2>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));
@@ -752,7 +752,7 @@ public:
     using BaseImpl::handle;
     virtual TRetType handle(T1& msg)
     {
-        static_assert(std::is_base_of<TDefault, T1>::value,
+        static_assert(std::is_base_of_v<TDefault, T1>,
             "TDefault must be base class for every element in TAll");
 
         return this->handle(static_cast<TDefault&>(msg));

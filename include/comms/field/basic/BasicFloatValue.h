@@ -30,7 +30,7 @@ namespace basic
 template <typename TFieldBase, typename T>
 class BasicFloatValue : public TFieldBase
 {
-    static_assert(std::is_floating_point<T>::value, "T must be floating point value");
+    static_assert(std::is_floating_point_v<T>, "T must be floating point value");
 
     using BaseImpl = TFieldBase;
 public:

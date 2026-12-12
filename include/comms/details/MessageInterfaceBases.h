@@ -81,7 +81,7 @@ public:
     using MsgIdType = TId;
     using MsgIdParamType =
         typename comms::util::Conditional<
-            std::is_integral<MsgIdType>::value || std::is_enum<MsgIdType>::value
+            std::is_integral_v<MsgIdType> || std::is_enum_v<MsgIdType>
         >::template Type<
             MsgIdType,
             const MsgIdType&
@@ -286,7 +286,7 @@ protected:
         COMMS_ASSERT(Must_not_be_called);
         using Tag =
             typename comms::util::Conditional<
-                std::is_void<DispatchRetType>::value
+                std::is_void_v<DispatchRetType>
             >::template Type<
                 VoidHandleRetTypeTag,
                 NonVoidHandleRetTypeTag

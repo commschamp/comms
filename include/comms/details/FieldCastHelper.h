@@ -50,8 +50,8 @@ private:
     using IsIntegral =
         std::integral_constant<
             bool,
-            std::is_enum<typename TField::ValueType>::value ||
-                std::is_integral<typename TField::ValueType>::value
+            std::is_enum_v<typename TField::ValueType> ||
+                std::is_integral_v<typename TField::ValueType>
         >;
 
     template <typename TFieldFrom, typename TFieldTo>

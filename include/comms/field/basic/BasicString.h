@@ -69,7 +69,7 @@ public:
     using ElementType = typename TStorage::value_type;
     using CommsTag = comms::field::tag::String;
 
-    static_assert(std::is_integral<ElementType>::value, "String of characters only supported");
+    static_assert(std::is_integral_v<ElementType>, "String of characters only supported");
     static_assert(sizeof(ElementType) == sizeof(char), "Single byte charactes only supported");
 
     BasicString() = default;
@@ -174,7 +174,7 @@ public:
         using IterType = std::decay_t<decltype(iter)>;
         using IterCategory =
             typename std::iterator_traits<IterType>::iterator_category;
-        static_assert(std::is_base_of<std::random_access_iterator_tag, IterCategory>::value,
+        static_assert(std::is_base_of_v<std::random_access_iterator_tag, IterCategory>,
             "Iterator for reading is expected to be random access one");
 
         using ConstPointer = typename ValueType::const_pointer;
@@ -280,7 +280,7 @@ private:
         using IterType = std::decay_t<decltype(iter)>;
         using IterCategory = typename std::iterator_traits<IterType>::iterator_category;
         static const bool InputIter =
-                std::is_base_of<std::input_iterator_tag, IterCategory>::value;
+                std::is_base_of_v<std::input_iterator_tag, IterCategory>;
         using Tag =
             typename comms::util::LazyShallowConditional<
                 InputIter

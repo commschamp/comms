@@ -238,7 +238,7 @@ private:
         TExtraValues... extraValues)
     {
         using IterType = std::decay_t<decltype(iter)>;
-        static_assert(std::is_same<typename std::iterator_traits<IterType>::iterator_category, std::random_access_iterator_tag>::value,
+        static_assert(std::is_same_v<typename std::iterator_traits<IterType>::iterator_category, std::random_access_iterator_tag>,
             "The read operation is expected to use random access iterator");
 
         auto& thisObj = BaseImpl::thisLayer();
@@ -372,7 +372,7 @@ private:
     {
         using EscTag =
             typename comms::util::LazyShallowConditional<
-                std::is_same<EscField, void>::value
+                std::is_same_v<EscField, void>
             >::template Type<
                 NoEscapeTag,
                 EscapeSupportedTag
@@ -387,7 +387,7 @@ private:
 template <typename T>
 constexpr bool isSyncPrefixLayer()
 {
-    return std::is_base_of<comms::frame::details::SyncPrefixLayerDetectBase, T>::value;
+    return std::is_base_of_v<comms::frame::details::SyncPrefixLayerDetectBase, T>;
 }
 
 /// @brief Upcast type of the layer definition to its parent @ref comms::frame::SyncPrefixLayer type

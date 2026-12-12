@@ -101,10 +101,10 @@ private:
             CommonOptions
         >;
 
-    static_assert(std::has_virtual_destructor<BeMessageBase>::value,
+    static_assert(std::has_virtual_destructor_v<BeMessageBase>,
         "BeMessageBase is expected to have virtual destructor");
 
-    static_assert(std::has_virtual_destructor<LeMessageBase>::value,
+    static_assert(std::has_virtual_destructor_v<LeMessageBase>,
         "LeMessageBase is expected to have virtual destructor");
 
     static_assert(BeMessageBase::hasMsgIdType(), "Wrong interface");
@@ -130,7 +130,7 @@ private:
             BasicCommonOptions
         >;
 
-    static_assert(!std::has_virtual_destructor<BeBasicMessageBase>::value,
+    static_assert(!std::has_virtual_destructor_v<BeBasicMessageBase>,
         "BeBasicMessageBase is expected to NOT have virtual destructor");
 
     static_assert(BeBasicMessageBase::hasMsgIdType(), "Wrong interface");
@@ -157,7 +157,7 @@ private:
             ReadOnlyCommonOptions
         >;
 
-    static_assert(std::has_virtual_destructor<BeReadOnlyMessageBase>::value,
+    static_assert(std::has_virtual_destructor_v<BeReadOnlyMessageBase>,
         "BeReadOnlyMessageBase is expected to have virtual destructor");
 
     using WriteOnlyCommonOptions =
@@ -184,7 +184,7 @@ private:
     static_assert(!BeWriteOnlyMessageBase::hasTransportFields(), "Wrong interface");
     static_assert(!BeWriteOnlyMessageBase::hasVersionInTransportFields(), "Wrong interface");
 
-    static_assert(std::has_virtual_destructor<BeWriteOnlyMessageBase>::value,
+    static_assert(std::has_virtual_destructor_v<BeWriteOnlyMessageBase>,
         "BeWriteOnlyMessageBase is expected to have virtual destructor");
 
     using LengthOnlyCommonOptions =
@@ -211,13 +211,13 @@ private:
     static_assert(!BeLengthOnlyMessageBase::hasTransportFields(), "Wrong interface");
     static_assert(!BeLengthOnlyMessageBase::hasVersionInTransportFields(), "Wrong interface");
 
-    static_assert(std::has_virtual_destructor<BeLengthOnlyMessageBase>::value,
+    static_assert(std::has_virtual_destructor_v<BeLengthOnlyMessageBase>,
         "BeLengthOnlyMessageBase is expected to have virtual destructor");
 
     using BeMsg1 = Message1<BeMessageBase>;
     using LeMsg1 = Message1<LeMessageBase>;
 
-    static_assert(std::is_same<BeMsg1::Field_value1::ValueType, std::uint16_t>::value, "Check failed");
+    static_assert(std::is_same_v<BeMsg1::Field_value1::ValueType, std::uint16_t>, "Check failed");
 
     using BeMsg2 = Message2<BeMessageBase>;
 
@@ -258,7 +258,7 @@ private:
     static_assert(!BeRefreshableMessageBase::hasTransportFields(), "Wrong interface");
     static_assert(!BeRefreshableMessageBase::hasVersionInTransportFields(), "Wrong interface");
 
-    static_assert(std::has_virtual_destructor<BeRefreshableMessageBase>::value,
+    static_assert(std::has_virtual_destructor_v<BeRefreshableMessageBase>,
         "BeRefreshableMessageBase is expected to have virtual destructor");
 
     using BeRefreshableMsg4 = Message4<BeRefreshableMessageBase>;
@@ -283,7 +283,7 @@ private:
     static_assert(!NoIdMsgBase::hasTransportFields(), "Wrong interface");
     static_assert(!NoIdMsgBase::hasVersionInTransportFields(), "Wrong interface");
 
-    static_assert(std::has_virtual_destructor<NoIdMsgBase>::value,
+    static_assert(std::has_virtual_destructor_v<NoIdMsgBase>,
         "NoIdMsgBase is expected to have virtual destructor");
 
     using NoIdMsg1 = Message1<NoIdMsgBase>;
@@ -681,7 +681,7 @@ void MessageTestSuite::test11()
             comms::option::def::MsgIdType<MessageType>
         >;
 
-    static_assert(!std::has_virtual_destructor<Msg1>::value, "Error");
+    static_assert(!std::has_virtual_destructor_v<Msg1>, "Error");
 
     using Msg2 =
         comms::Message<
@@ -690,7 +690,7 @@ void MessageTestSuite::test11()
             comms::option::app::ReadIterator<const char*>
         >;
 
-    static_assert(std::has_virtual_destructor<Msg2>::value, "Error");
+    static_assert(std::has_virtual_destructor_v<Msg2>, "Error");
 
     using Msg3 =
         comms::Message<
@@ -700,7 +700,7 @@ void MessageTestSuite::test11()
             comms::option::app::NoVirtualDestructor
         >;
 
-    static_assert(!std::has_virtual_destructor<Msg3>::value, "Error");
+    static_assert(!std::has_virtual_destructor_v<Msg3>, "Error");
 
     using Msg4 =
         comms::Message<
@@ -709,7 +709,7 @@ void MessageTestSuite::test11()
             comms::option::app::WriteIterator<char*>
         >;
 
-    static_assert(std::has_virtual_destructor<Msg4>::value, "Error");
+    static_assert(std::has_virtual_destructor_v<Msg4>, "Error");
 
     using Msg5 =
         comms::Message<
@@ -719,7 +719,7 @@ void MessageTestSuite::test11()
             comms::option::app::NoVirtualDestructor
         >;
 
-    static_assert(!std::has_virtual_destructor<Msg5>::value, "Error");
+    static_assert(!std::has_virtual_destructor_v<Msg5>, "Error");
 
     using Msg6 =
         comms::Message<
@@ -728,7 +728,7 @@ void MessageTestSuite::test11()
             comms::option::app::IdInfoInterface
         >;
 
-    static_assert(std::has_virtual_destructor<Msg6>::value, "Error");
+    static_assert(std::has_virtual_destructor_v<Msg6>, "Error");
 
     using Msg7 =
         comms::Message<
@@ -738,7 +738,7 @@ void MessageTestSuite::test11()
             comms::option::app::NoVirtualDestructor
         >;
 
-    static_assert(!std::has_virtual_destructor<Msg7>::value, "Error");
+    static_assert(!std::has_virtual_destructor_v<Msg7>, "Error");
 
     using Msg8 =
         comms::Message<
@@ -747,7 +747,7 @@ void MessageTestSuite::test11()
             comms::option::app::ValidCheckInterface
         >;
 
-    static_assert(std::has_virtual_destructor<Msg8>::value, "Error");
+    static_assert(std::has_virtual_destructor_v<Msg8>, "Error");
 
     using Msg9 =
         comms::Message<
@@ -757,7 +757,7 @@ void MessageTestSuite::test11()
             comms::option::app::NoVirtualDestructor
         >;
 
-    static_assert(!std::has_virtual_destructor<Msg9>::value, "Error");
+    static_assert(!std::has_virtual_destructor_v<Msg9>, "Error");
 
     using Msg10 =
         comms::Message<
@@ -766,7 +766,7 @@ void MessageTestSuite::test11()
             comms::option::app::LengthInfoInterface
         >;
 
-    static_assert(std::has_virtual_destructor<Msg10>::value, "Error");
+    static_assert(std::has_virtual_destructor_v<Msg10>, "Error");
 
     using Msg11 =
         comms::Message<
@@ -776,7 +776,7 @@ void MessageTestSuite::test11()
             comms::option::app::NoVirtualDestructor
         >;
 
-    static_assert(!std::has_virtual_destructor<Msg11>::value, "Error");
+    static_assert(!std::has_virtual_destructor_v<Msg11>, "Error");
 
     using Msg12 =
         comms::Message<
@@ -785,7 +785,7 @@ void MessageTestSuite::test11()
             comms::option::app::RefreshInterface
         >;
 
-    static_assert(std::has_virtual_destructor<Msg12>::value, "Error");
+    static_assert(std::has_virtual_destructor_v<Msg12>, "Error");
 
     using Msg13 =
         comms::Message<
@@ -795,7 +795,7 @@ void MessageTestSuite::test11()
             comms::option::app::NoVirtualDestructor
         >;
 
-    static_assert(!std::has_virtual_destructor<Msg13>::value, "Error");
+    static_assert(!std::has_virtual_destructor_v<Msg13>, "Error");
 }
 
 void MessageTestSuite::test12()

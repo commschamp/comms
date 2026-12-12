@@ -108,7 +108,7 @@ public:
     }
 
 private:
-    typename std::remove_reference<TFunc>::type m_func;
+    std::remove_reference_t<TFunc> m_func;
     bool m_engaged;
 };
 
