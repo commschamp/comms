@@ -45,8 +45,6 @@
         return COMMS_DO_ALIAS_ALL_MEM_ACC(prefix_, __VA_ARGS__); \
     }
 
-#define COMMS_DO_ALIAS_NOTEMPLATE(prefix_, f1_, ...) COMMS_EXPAND(COMMS_DO_ALIAS(prefix_, f1_, __VA_ARGS__))
-
 // ----------------------------------------------
 
 #define COMMS_FIELD_ALIAS_TYPE(P_, m_) COMMS_CONCATENATE(P_, m_)

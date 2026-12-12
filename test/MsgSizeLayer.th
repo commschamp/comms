@@ -44,53 +44,53 @@ public:
 private:
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::IdInfoInterface,
-        comms::option::ReadIterator<const char*>,
-        comms::option::ValidCheckInterface,
-        comms::option::LengthInfoInterface
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::app::IdInfoInterface,
+        comms::option::app::ReadIterator<const char*>,
+        comms::option::app::ValidCheckInterface,
+        comms::option::app::LengthInfoInterface
     > CommonOptions;
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::IdInfoInterface,
-        comms::option::ReadIterator<const char*>,
-        comms::option::ValidCheckInterface
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::app::IdInfoInterface,
+        comms::option::app::ReadIterator<const char*>,
+        comms::option::app::ValidCheckInterface
     > NoLengthOptions;
 
     typedef std::tuple<
-        comms::option::BigEndian,
-        comms::option::WriteIterator<char*>,
+        comms::option::def::BigEndian,
+        comms::option::app::WriteIterator<char*>,
         CommonOptions
     > BeTraits;
 
     typedef std::tuple<
-        comms::option::BigEndian,
-        comms::option::WriteIterator<char*>,
+        comms::option::def::BigEndian,
+        comms::option::app::WriteIterator<char*>,
         NoLengthOptions
     > BeNoLengthTraits;
 
     typedef std::tuple<
-        comms::option::BigEndian,
-        comms::option::WriteIterator<std::back_insert_iterator<std::vector<char> > >,
+        comms::option::def::BigEndian,
+        comms::option::app::WriteIterator<std::back_insert_iterator<std::vector<char> > >,
         CommonOptions
     > BeBackInsertTraits;
 
     typedef std::tuple<
-        comms::option::BigEndian,
-        comms::option::WriteIterator<std::back_insert_iterator<std::vector<char> > >,
+        comms::option::def::BigEndian,
+        comms::option::app::WriteIterator<std::back_insert_iterator<std::vector<char> > >,
         NoLengthOptions
     > BeNoLengthBackInsertTraits;
 
     typedef std::tuple<
-        comms::option::LittleEndian,
-        comms::option::WriteIterator<char*>,
+        comms::option::def::LittleEndian,
+        comms::option::app::WriteIterator<char*>,
         CommonOptions
     > LeTraits;
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::BigEndian
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::def::BigEndian
     > NonPolymorphicBigEndianTraits;
 
     typedef TestMessageBase<BeTraits> BeMsgBase;
@@ -122,8 +122,8 @@ private:
         comms::field::IntValue<
             TField,
             unsigned,
-            comms::option::FixedLength<TSize>,
-            comms::option::NumValueSerOffset<static_cast<std::intmax_t>(TOffset)>
+            comms::option::def::FixedLength<TSize>,
+            comms::option::def::NumValueSerOffset<static_cast<std::intmax_t>(TOffset)>
         >;
 
     template <typename TField, std::size_t TMin = 1, std::size_t TMax = 4>
@@ -131,7 +131,7 @@ private:
         comms::field::IntValue<
             TField,
             unsigned,
-            comms::option::VarLength<TMin, TMax>
+            comms::option::def::VarLength<TMin, TMax>
         >;
 
     template <typename TField>
@@ -260,7 +260,7 @@ private:
         comms::field::EnumValue<
             TField,
             MessageType,
-            comms::option::FixedLength<TLen>
+            comms::option::def::FixedLength<TLen>
         >;
 
     template <typename TField>
@@ -335,7 +335,7 @@ private:
                 TMessage,
                 AllTestMessages<TMessage>,
                 comms::frame::MsgDataLayer<>,
-                comms::option::InPlaceAllocation
+                comms::option::app::InPlaceAllocation
             >
         >;
 
@@ -365,7 +365,7 @@ private:
                 TMessage,
                 AllTestMessages<TMessage>,
                 comms::frame::MsgDataLayer<>,
-                comms::option::SupportGenericMessage<GenericMsg<TMessage> >
+                comms::option::app::SupportGenericMessage<GenericMsg<TMessage> >
             >
         >;
 

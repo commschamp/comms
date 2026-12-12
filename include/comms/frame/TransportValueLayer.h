@@ -90,7 +90,7 @@ public:
     ~TransportValueLayer() noexcept = default;
 
     /// @brief Compile time inquiry of whether this class was extended via
-    ///    @ref comms::option::ExtendingClass option.
+    ///    @ref comms::option::def::ExtendingClass option.
     static constexpr bool hasExtendingClass()
     {
         return ParsedOptionsInternal::HasExtendingClass;
@@ -248,32 +248,6 @@ protected:
     /// @details Default implementation just assigns to the field accessed using
     ///     @b TIdx index passed as the template argument to the class definition.@n
     ///     May be overridden by the extending class if some complex functionality is required.
-    /// @param[out] msg Reference to the created message object
-    /// @param[in] field Field, value of which needs to be re-assigned
-    /// @deprecated Use @ref comms::frame::TransportValueLayer::reassignFieldValueToMsg() "reassignFieldValueToMsg()"
-    ///     instead.
-    template <typename TMsg>
-    static void reassignFieldValue(TMsg& msg, const Field& field)
-    {
-        using MsgType = typename std::decay<decltype(msg)>::type;
-        static_assert(MsgType::hasTransportFields(),
-            "Message interface class hasn't defined transport fields, "
-            "use comms::option::def::ExtraTransportFields option.");
-        static_assert(TIdx < std::tuple_size<typename MsgType::TransportFields>::value,
-            "TIdx is too big, exceeds the amount of transport fields defined in interface class");
-
-        auto& allTransportFields = msg.transportFields();
-        auto& transportField = std::get<TIdx>(allTransportFields);
-
-        using FieldType = typename std::decay<decltype(transportField)>::type;
-        transportField = comms::field_cast<FieldType>(field);
-    }
-
-    /// @brief Re-assign the value from the input field to appropriate transport field
-    ///     in the message object.
-    /// @details Default implementation just assigns to the field accessed using
-    ///     @b TIdx index passed as the template argument to the class definition.@n
-    ///     May be overridden by the extending class if some complex functionality is required.
     /// @param[in] field Field, value of which needs to be re-assigned
     /// @param[in, out] msgPtr Pointer to the created message object
     /// @return @b true in case of successful operation, @b false othewise @n
@@ -288,8 +262,18 @@ protected:
             return false;
         }
 
-        auto& thisObj = BaseImpl::thisLayer();
-        thisObj.reassignFieldValue(*msgPtr, field);
+        using MsgType = typename std::decay<TMsg>::type;
+        static_assert(MsgType::hasTransportFields(),
+            "Message interface class hasn't defined transport fields, "
+            "use comms::option::def::ExtraTransportFields option.");
+        static_assert(TIdx < std::tuple_size<typename MsgType::TransportFields>::value,
+            "TIdx is too big, exceeds the amount of transport fields defined in interface class");
+
+        auto& allTransportFields = msgPtr->transportFields();
+        auto& transportField = std::get<TIdx>(allTransportFields);
+
+        using FieldType = typename std::decay<decltype(transportField)>::type;
+        transportField = comms::field_cast<FieldType>(field);
         return true;
     }
 

@@ -43,7 +43,7 @@ namespace frame
 /// @tparam TField Type of the field that is used as to represent checksum value.
 /// @tparam TNextLayer Next transport layer in frame.
 /// @tparam TOptions Extending functionality options. Supported options are:
-///     @li  @ref comms::option::ExtendingClass - Use this option to provide a class
+///     @li  @ref comms::option::def::ExtendingClass - Use this option to provide a class
 ///         name of the extending class, which can be used to extend existing functionality.
 ///         See also @ref page_custom_checksum_layer tutorial page.
 ///     @li @ref comms::option::def::FrameLayerVerifyBeforeRead - By default, the
@@ -93,7 +93,7 @@ public:
     SyncSuffixLayer& operator=(SyncSuffixLayer&&) = default;
 
     /// @brief Compile time inquiry of whether this class was extended via
-    ///    @ref comms::option::ExtendingClass option.
+    ///    @ref comms::option::def::ExtendingClass option.
     static constexpr bool hasExtendingClass()
     {
         return ParsedOptionsInternal::HasExtendingClass;

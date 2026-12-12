@@ -43,7 +43,7 @@ namespace frame
 /// @tparam TField Type of the field that describes the "size" field.
 /// @tparam TNextLayer Next transport layer in frame.
 /// @tparam TOptions Default functionality extension options. Supported options are:
-///     @li  @ref comms::option::ExtendingClass - Use this option to provide a class
+///     @li  @ref comms::option::def::ExtendingClass - Use this option to provide a class
 ///         name of the extending class, which can be used to extend existing functionality.
 ///         See also @ref page_custom_size_layer tutorial page.
 /// @headerfile comms/frame/MsgSizeLayer.h
@@ -78,7 +78,7 @@ public:
     MsgSizeLayer& operator=(MsgSizeLayer&&) = default;
 
     /// @brief Compile time inquiry of whether this class was extended via
-    ///    @ref comms::option::ExtendingClass option.
+    ///    @ref comms::option::def::ExtendingClass option.
     static constexpr bool hasExtendingClass()
     {
         return ParsedOptionsInternal::HasExtendingClass;

@@ -2334,7 +2334,7 @@
 /// @ref comms::processAllWithDispatchViaDispatcher() function instead, which
 /// uses @ref comms::MsgDispatcher to force a particular way of dispatching.
 /// @code
-/// using MyDispatcher = comms::MsgDispatcher<comms::option::ForceDispatchStaticBinSearch>
+/// using MyDispatcher = comms::MsgDispatcher<comms::option::app::ForceDispatchStaticBinSearch>
 /// std::size_t consumed =
 ///     comms::processAllWithDispatchViaDispatcher<MyDispatcher>(buf, bufLen, frame, handler);
 /// @endcode

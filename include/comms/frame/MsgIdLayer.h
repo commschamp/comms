@@ -127,7 +127,7 @@ public:
     ~MsgIdLayer() noexcept = default;
 
     /// @brief Compile time inquiry of whether this class was extended via
-    ///    @ref comms::option::ExtendingClass option.
+    ///    @ref comms::option::def::ExtendingClass option.
     static constexpr bool hasExtendingClass()
     {
         return ParsedOptionsInternal::HasExtendingClass;

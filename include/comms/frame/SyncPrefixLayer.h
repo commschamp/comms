@@ -42,7 +42,7 @@ namespace frame
 ///     to specify its default value to be equal to the expected "sync" value.
 /// @tparam TNextLayer Next transport layer in frame.
 /// @tparam TOptions Extending functionality options. Supported options are:
-///     @li  @ref comms::option::ExtendingClass - Use this option to provide a class
+///     @li  @ref comms::option::def::ExtendingClass - Use this option to provide a class
 ///         name of the extending class, which can be used to extend existing functionality.
 ///         See also @ref page_custom_sync_prefix_layer.
 ///     @li @ref comms::option::def::FrameLayerSeekField - By default, the
@@ -81,7 +81,7 @@ public:
     ~SyncPrefixLayer() noexcept = default;
 
     /// @brief Compile time inquiry of whether this class was extended via
-    ///    @ref comms::option::ExtendingClass option.
+    ///    @ref comms::option::def::ExtendingClass option.
     static constexpr bool hasExtendingClass()
     {
         return ParsedOptionsInternal::HasExtendingClass;

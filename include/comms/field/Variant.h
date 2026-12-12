@@ -760,7 +760,7 @@ inline auto toFieldBase(const Variant<TFieldBase, TMembers, TOptions...>& field)
 ///     and provided as a template parameter to the definition of the
 ///     @ref comms::field::Variant field.
 ///     @code
-///     using MyFieldBase = comms::Field<comms::option::BigEndian>;
+///     using MyFieldBase = comms::Field<comms::option::def::BigEndian>;
 ///     using Field1 = ...;
 ///     using Field2 = ...;
 ///     using Field3 = ...;

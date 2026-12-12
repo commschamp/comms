@@ -73,20 +73,20 @@ class Message1 : public
         comms::MessageBase<
             TMessage,
             TExtraOpts...,
-            comms::option::StaticNumIdImpl<MessageType1>,
-            comms::option::FieldsImpl<FieldsMessage1<typename TMessage::Field> >,
-            comms::option::MsgType<Message1<TMessage, TExtraOpts...> >,
-            comms::option::HasName
+            comms::option::def::StaticNumIdImpl<MessageType1>,
+            comms::option::def::FieldsImpl<FieldsMessage1<typename TMessage::Field> >,
+            comms::option::def::MsgType<Message1<TMessage, TExtraOpts...> >,
+            comms::option::def::HasName
         >
 {
     using Base =
         comms::MessageBase<
             TMessage,
             TExtraOpts...,
-            comms::option::StaticNumIdImpl<MessageType1>,
-            comms::option::FieldsImpl<FieldsMessage1<typename TMessage::Field> >,
-            comms::option::MsgType<Message1<TMessage, TExtraOpts...> >,
-            comms::option::HasName
+            comms::option::def::StaticNumIdImpl<MessageType1>,
+            comms::option::def::FieldsImpl<FieldsMessage1<typename TMessage::Field> >,
+            comms::option::def::MsgType<Message1<TMessage, TExtraOpts...> >,
+            comms::option::def::HasName
         >;
 public:
     static const bool AreFieldsVersionDependent = Base::areFieldsVersionDependent();
@@ -128,20 +128,20 @@ class Message2 : public
     comms::MessageBase<
         TMessage,
         TExtraOpts...,
-        comms::option::StaticNumIdImpl<MessageType2>,
-        comms::option::ZeroFieldsImpl,
-        comms::option::MsgType<Message2<TMessage, TExtraOpts...> >,
-        comms::option::HasName
+        comms::option::def::StaticNumIdImpl<MessageType2>,
+        comms::option::def::ZeroFieldsImpl,
+        comms::option::def::MsgType<Message2<TMessage, TExtraOpts...> >,
+        comms::option::def::HasName
     >
 {
     using Base =
         comms::MessageBase<
             TMessage,
             TExtraOpts...,
-            comms::option::StaticNumIdImpl<MessageType2>,
-            comms::option::ZeroFieldsImpl,
-            comms::option::MsgType<Message2<TMessage, TExtraOpts...> >,
-            comms::option::HasName
+            comms::option::def::StaticNumIdImpl<MessageType2>,
+            comms::option::def::ZeroFieldsImpl,
+            comms::option::def::MsgType<Message2<TMessage, TExtraOpts...> >,
+            comms::option::def::HasName
         >;
 
 public:
@@ -165,11 +165,11 @@ using Message3Fields =
         comms::field::IntValue<
             TField,
             std::int16_t,
-            comms::option::FixedLength<1>,
-            comms::option::ValidNumValueRange<-120, 120>,
-            comms::option::DefaultNumValue<127> >, // invalid upon creation
-        comms::field::BitmaskValue<TField, comms::option::FixedLength<2> >,
-        comms::field::BitmaskValue<TField, comms::option::FixedLength<3> >
+            comms::option::def::FixedLength<1>,
+            comms::option::def::ValidNumValueRange<-120, 120>,
+            comms::option::def::DefaultNumValue<127> >, // invalid upon creation
+        comms::field::BitmaskValue<TField, comms::option::def::FixedLength<2> >,
+        comms::field::BitmaskValue<TField, comms::option::def::FixedLength<3> >
     >;
 
 template <typename TMessage, typename... TExtraOpts>
@@ -177,20 +177,20 @@ class Message3 : public
     comms::MessageBase<
         TMessage,
         TExtraOpts...,
-        comms::option::StaticNumIdImpl<MessageType3>,
-        comms::option::FieldsImpl<Message3Fields<typename TMessage::Field> >,
-        comms::option::MsgType<Message3<TMessage, TExtraOpts...> >,
-        comms::option::HasName
+        comms::option::def::StaticNumIdImpl<MessageType3>,
+        comms::option::def::FieldsImpl<Message3Fields<typename TMessage::Field> >,
+        comms::option::def::MsgType<Message3<TMessage, TExtraOpts...> >,
+        comms::option::def::HasName
     >
 {
     using Base =
         comms::MessageBase<
             TMessage,
             TExtraOpts...,
-            comms::option::StaticNumIdImpl<MessageType3>,
-            comms::option::FieldsImpl<Message3Fields<typename TMessage::Field> >,
-            comms::option::MsgType<Message3<TMessage, TExtraOpts...> >,
-            comms::option::HasName
+            comms::option::def::StaticNumIdImpl<MessageType3>,
+            comms::option::def::FieldsImpl<Message3Fields<typename TMessage::Field> >,
+            comms::option::def::MsgType<Message3<TMessage, TExtraOpts...> >,
+            comms::option::def::HasName
         >;
 public:
     static const bool AreFieldsVersionDependent = Base::areFieldsVersionDependent();
@@ -235,7 +235,7 @@ using Message4Fields =
     std::tuple<
         comms::field::BitmaskValue<
             TField,
-            comms::option::FixedLength<1> >,
+            comms::option::def::FixedLength<1> >,
         comms::field::Optional<
             comms::field::IntValue<
                 TField,
@@ -249,22 +249,22 @@ class Message4 : public
     comms::MessageBase<
         TMessage,
         TExtraOpts...,
-        comms::option::StaticNumIdImpl<MessageType4>,
-        comms::option::FieldsImpl<Message4Fields<typename TMessage::Field> >,
-        comms::option::MsgType<Message4<TMessage, TExtraOpts...> >,
-        comms::option::HasDoRefresh,
-        comms::option::HasName
+        comms::option::def::StaticNumIdImpl<MessageType4>,
+        comms::option::def::FieldsImpl<Message4Fields<typename TMessage::Field> >,
+        comms::option::def::MsgType<Message4<TMessage, TExtraOpts...> >,
+        comms::option::def::HasCustomRefresh,
+        comms::option::def::HasName
     >
 {
     using Base =
         comms::MessageBase<
             TMessage,
             TExtraOpts...,
-            comms::option::StaticNumIdImpl<MessageType4>,
-            comms::option::FieldsImpl<Message4Fields<typename TMessage::Field> >,
-            comms::option::MsgType<Message4<TMessage, TExtraOpts...> >,
-            comms::option::HasDoRefresh,
-            comms::option::HasName
+            comms::option::def::StaticNumIdImpl<MessageType4>,
+            comms::option::def::FieldsImpl<Message4Fields<typename TMessage::Field> >,
+            comms::option::def::MsgType<Message4<TMessage, TExtraOpts...> >,
+            comms::option::def::HasCustomRefresh,
+            comms::option::def::HasName
         >;
 public:
     static const bool AreFieldsVersionDependent = Base::areFieldsVersionDependent();
@@ -342,20 +342,20 @@ class Message5 : public
         comms::MessageBase<
             TMessage,
             TExtraOpts...,
-            comms::option::StaticNumIdImpl<MessageType5>,
-            comms::option::FieldsImpl<FieldsMessage5<comms::Field<comms::option::BigEndian> > >,
-            comms::option::MsgType<Message5<TMessage, TExtraOpts...> >,
-            comms::option::HasName
+            comms::option::def::StaticNumIdImpl<MessageType5>,
+            comms::option::def::FieldsImpl<FieldsMessage5<comms::Field<comms::option::def::BigEndian> > >,
+            comms::option::def::MsgType<Message5<TMessage, TExtraOpts...> >,
+            comms::option::def::HasName
         >
 {
     using Base =
         comms::MessageBase<
             TMessage,
             TExtraOpts...,
-            comms::option::StaticNumIdImpl<MessageType5>,
-            comms::option::FieldsImpl<FieldsMessage5<comms::Field<comms::option::BigEndian> > >,
-            comms::option::MsgType<Message5<TMessage, TExtraOpts...> >,
-            comms::option::HasName
+            comms::option::def::StaticNumIdImpl<MessageType5>,
+            comms::option::def::FieldsImpl<FieldsMessage5<comms::Field<comms::option::def::BigEndian> > >,
+            comms::option::def::MsgType<Message5<TMessage, TExtraOpts...> >,
+            comms::option::def::HasName
         >;
 public:
     static const bool AreFieldsVersionDependent = Base::areFieldsVersionDependent();
@@ -385,28 +385,28 @@ struct Message6Fields
         comms::field::Bundle<
             TField,
             std::tuple<
-                comms::field::BitmaskValue<TField, comms::option::FixedLength<1> >,
+                comms::field::BitmaskValue<TField, comms::option::def::FixedLength<1> >,
                 comms::field::Optional<
                     comms::field::IntValue<TField, std::uint16_t>,
-                    comms::option::MissingByDefault
+                    comms::option::def::MissingByDefault
                 >
             >,
-            comms::option::HasCustomRead,
-            comms::option::HasCustomRefresh
+            comms::option::def::HasCustomRead,
+            comms::option::def::HasCustomRefresh
         >
     {
         using Base =
             comms::field::Bundle<
                 TField,
                 std::tuple<
-                    comms::field::BitmaskValue<TField, comms::option::FixedLength<1> >,
+                    comms::field::BitmaskValue<TField, comms::option::def::FixedLength<1> >,
                     comms::field::Optional<
                         comms::field::IntValue<TField, std::uint16_t>,
-                        comms::option::MissingByDefault
+                        comms::option::def::MissingByDefault
                     >
                 >,
-                comms::option::HasCustomRead,
-                comms::option::HasCustomRefresh
+                comms::option::def::HasCustomRead,
+                comms::option::def::HasCustomRefresh
             >;
 
     public:
@@ -456,20 +456,20 @@ class Message6 : public
         comms::MessageBase<
             TMessage,
             TExtraOpts...,
-            comms::option::StaticNumIdImpl<MessageType6>,
-            comms::option::FieldsImpl<typename Message6Fields<typename TMessage::Field>::All>,
-            comms::option::MsgType<Message6<TMessage, TExtraOpts...> >,
-            comms::option::HasName
+            comms::option::def::StaticNumIdImpl<MessageType6>,
+            comms::option::def::FieldsImpl<typename Message6Fields<typename TMessage::Field>::All>,
+            comms::option::def::MsgType<Message6<TMessage, TExtraOpts...> >,
+            comms::option::def::HasName
         >
 {
     using Base =
         comms::MessageBase<
             TMessage,
             TExtraOpts...,
-            comms::option::StaticNumIdImpl<MessageType6>,
-            comms::option::FieldsImpl<typename Message6Fields<typename TMessage::Field>::All>,
-            comms::option::MsgType<Message6<TMessage, TExtraOpts...> >,
-            comms::option::HasName
+            comms::option::def::StaticNumIdImpl<MessageType6>,
+            comms::option::def::FieldsImpl<typename Message6Fields<typename TMessage::Field>::All>,
+            comms::option::def::MsgType<Message6<TMessage, TExtraOpts...> >,
+            comms::option::def::HasName
         >;
 public:
     static const bool AreFieldsVersionDependent = Base::areFieldsVersionDependent();
@@ -504,8 +504,8 @@ struct Message7Fields
     using field2 =
         comms::field::Optional<
             comms::field::IntValue<TField, std::uint16_t>,
-            comms::option::ExistsByDefault,
-            comms::option::ExistsBetweenVersions<5, 10>
+            comms::option::def::ExistsByDefault,
+            comms::option::def::ExistsBetweenVersions<5, 10>
         >;
 
     static_assert(field2::isVersionDependent(), "field2 must be version dependent");
@@ -522,20 +522,20 @@ class Message7 : public
         comms::MessageBase<
             TMessage,
             TExtraOpts...,
-            comms::option::StaticNumIdImpl<MessageType7>,
-            comms::option::FieldsImpl<typename Message7Fields<typename TMessage::Field>::All>,
-            comms::option::MsgType<Message7<TMessage, TExtraOpts...> >,
-            comms::option::HasName
+            comms::option::def::StaticNumIdImpl<MessageType7>,
+            comms::option::def::FieldsImpl<typename Message7Fields<typename TMessage::Field>::All>,
+            comms::option::def::MsgType<Message7<TMessage, TExtraOpts...> >,
+            comms::option::def::HasName
         >
 {
     using Base =
         comms::MessageBase<
             TMessage,
             TExtraOpts...,
-            comms::option::StaticNumIdImpl<MessageType7>,
-            comms::option::FieldsImpl<typename Message7Fields<typename TMessage::Field>::All>,
-            comms::option::MsgType<Message7<TMessage, TExtraOpts...> >,
-            comms::option::HasName
+            comms::option::def::StaticNumIdImpl<MessageType7>,
+            comms::option::def::FieldsImpl<typename Message7Fields<typename TMessage::Field>::All>,
+            comms::option::def::MsgType<Message7<TMessage, TExtraOpts...> >,
+            comms::option::def::HasName
         >;
 public:
 
@@ -572,7 +572,7 @@ struct Message8Fields
             comms::field::EnumValue<
                 TField,
                 Field1Val,
-                comms::option::VarLength<1, 2>
+                comms::option::def::VarLength<1, 2>
             >;
 
     using All = std::tuple<
@@ -585,20 +585,20 @@ template <typename TMessage, typename... TExtraOpts>
 class Message8 : public
         comms::MessageBase<
             TMessage,
-            comms::option::StaticNumIdImpl<MessageType8>,
-            comms::option::FieldsImpl<typename Message8Fields<typename TMessage::Field>::All>,
-            comms::option::MsgType<Message8<TMessage, TExtraOpts...> >,
-            comms::option::HasName
+            comms::option::def::StaticNumIdImpl<MessageType8>,
+            comms::option::def::FieldsImpl<typename Message8Fields<typename TMessage::Field>::All>,
+            comms::option::def::MsgType<Message8<TMessage, TExtraOpts...> >,
+            comms::option::def::HasName
         >
 {
     using Base =
         comms::MessageBase<
             TMessage,
             TExtraOpts...,
-            comms::option::StaticNumIdImpl<MessageType8>,
-            comms::option::FieldsImpl<typename Message8Fields<typename TMessage::Field>::All>,
-            comms::option::MsgType<Message8<TMessage, TExtraOpts...> >,
-            comms::option::HasName
+            comms::option::def::StaticNumIdImpl<MessageType8>,
+            comms::option::def::FieldsImpl<typename Message8Fields<typename TMessage::Field>::All>,
+            comms::option::def::MsgType<Message8<TMessage, TExtraOpts...> >,
+            comms::option::def::HasName
         >;
 public:
 
@@ -632,7 +632,7 @@ struct Message9Fields
                 comms::field::IntValue<TField, std::uint8_t>,
                 comms::field::String<TField>
             >,
-            comms::option::RemLengthMemberField<0>
+            comms::option::def::RemLengthMemberField<0>
         >
     {
         using Base =
@@ -642,7 +642,7 @@ struct Message9Fields
                     comms::field::IntValue<TField, std::uint8_t>,
                     comms::field::String<TField>
                 >,
-                comms::option::RemLengthMemberField<0>
+                comms::option::def::RemLengthMemberField<0>
             >;
     public:
         COMMS_FIELD_MEMBERS_NAMES(len, str);
@@ -659,20 +659,20 @@ class Message9 : public
         comms::MessageBase<
             TMessage,
             TExtraOpts...,
-            comms::option::StaticNumIdImpl<MessageType9>,
-            comms::option::FieldsImpl<typename Message9Fields<typename TMessage::Field>::All>,
-            comms::option::MsgType<Message9<TMessage, TExtraOpts...> >,
-            comms::option::HasName
+            comms::option::def::StaticNumIdImpl<MessageType9>,
+            comms::option::def::FieldsImpl<typename Message9Fields<typename TMessage::Field>::All>,
+            comms::option::def::MsgType<Message9<TMessage, TExtraOpts...> >,
+            comms::option::def::HasName
         >
 {
     using Base =
         comms::MessageBase<
             TMessage,
             TExtraOpts...,
-            comms::option::StaticNumIdImpl<MessageType9>,
-            comms::option::FieldsImpl<typename Message9Fields<typename TMessage::Field>::All>,
-            comms::option::MsgType<Message9<TMessage, TExtraOpts...> >,
-            comms::option::HasName
+            comms::option::def::StaticNumIdImpl<MessageType9>,
+            comms::option::def::FieldsImpl<typename Message9Fields<typename TMessage::Field>::All>,
+            comms::option::def::MsgType<Message9<TMessage, TExtraOpts...> >,
+            comms::option::def::HasName
         >;
 public:
 
@@ -724,22 +724,22 @@ class Message10 : public
         comms::MessageBase<
             TMessage,
             TExtraOpts...,
-            comms::option::StaticNumIdImpl<MessageType10>,
-            comms::option::FieldsImpl<typename Message10Fields<typename TMessage::Field>::All>,
-            comms::option::MsgType<Message10<TMessage, TExtraOpts...> >,
-            comms::option::HasName,
-            comms::option::FailOnInvalid<>
+            comms::option::def::StaticNumIdImpl<MessageType10>,
+            comms::option::def::FieldsImpl<typename Message10Fields<typename TMessage::Field>::All>,
+            comms::option::def::MsgType<Message10<TMessage, TExtraOpts...> >,
+            comms::option::def::HasName,
+            comms::option::def::FailOnInvalid<>
         >
 {
     using Base =
         comms::MessageBase<
             TMessage,
             TExtraOpts...,
-            comms::option::StaticNumIdImpl<MessageType10>,
-            comms::option::FieldsImpl<typename Message10Fields<typename TMessage::Field>::All>,
-            comms::option::MsgType<Message10<TMessage, TExtraOpts...> >,
-            comms::option::HasName,
-            comms::option::FailOnInvalid<>
+            comms::option::def::StaticNumIdImpl<MessageType10>,
+            comms::option::def::FieldsImpl<typename Message10Fields<typename TMessage::Field>::All>,
+            comms::option::def::MsgType<Message10<TMessage, TExtraOpts...> >,
+            comms::option::def::HasName,
+            comms::option::def::FailOnInvalid<>
         >;
 public:
 
@@ -786,22 +786,22 @@ class Message11 : public
         comms::MessageBase<
             TMessage,
             TExtraOpts...,
-            comms::option::StaticNumIdImpl<MessageType11>,
-            comms::option::FieldsImpl<typename Message11Fields<typename TMessage::Field>::All>,
-            comms::option::MsgType<Message11<TMessage, TExtraOpts...> >,
-            comms::option::HasName,
-            comms::option::FailOnInvalid<>
+            comms::option::def::StaticNumIdImpl<MessageType11>,
+            comms::option::def::FieldsImpl<typename Message11Fields<typename TMessage::Field>::All>,
+            comms::option::def::MsgType<Message11<TMessage, TExtraOpts...> >,
+            comms::option::def::HasName,
+            comms::option::def::FailOnInvalid<>
         >
 {
     using Base =
         comms::MessageBase<
             TMessage,
             TExtraOpts...,
-            comms::option::StaticNumIdImpl<MessageType11>,
-            comms::option::FieldsImpl<typename Message11Fields<typename TMessage::Field>::All>,
-            comms::option::MsgType<Message11<TMessage, TExtraOpts...> >,
-            comms::option::HasName,
-            comms::option::FailOnInvalid<>
+            comms::option::def::StaticNumIdImpl<MessageType11>,
+            comms::option::def::FieldsImpl<typename Message11Fields<typename TMessage::Field>::All>,
+            comms::option::def::MsgType<Message11<TMessage, TExtraOpts...> >,
+            comms::option::def::HasName,
+            comms::option::def::FailOnInvalid<>
         >;
 public:
 
@@ -830,8 +830,8 @@ struct Message90_1Fields
             comms::field::IntValue<
                 TField,
                 std::uint8_t,
-                comms::option::ValidNumValue<0>,
-                comms::option::FailOnInvalid<>
+                comms::option::def::ValidNumValue<0>,
+                comms::option::def::FailOnInvalid<>
             >;
 
     using field1 = comms::field::IntValue<TField, std::uint32_t>;
@@ -848,20 +848,20 @@ class Message90_1 : public
         comms::MessageBase<
             TMessage,
             TExtraOpts...,
-            comms::option::StaticNumIdImpl<MessageType90>,
-            comms::option::FieldsImpl<typename Message90_1Fields<typename TMessage::Field>::All>,
-            comms::option::MsgType<Message90_1<TMessage, TExtraOpts...> >,
-            comms::option::HasName
+            comms::option::def::StaticNumIdImpl<MessageType90>,
+            comms::option::def::FieldsImpl<typename Message90_1Fields<typename TMessage::Field>::All>,
+            comms::option::def::MsgType<Message90_1<TMessage, TExtraOpts...> >,
+            comms::option::def::HasName
         >
 {
     using Base =
         comms::MessageBase<
             TMessage,
             TExtraOpts...,
-            comms::option::StaticNumIdImpl<MessageType90>,
-            comms::option::FieldsImpl<typename Message90_1Fields<typename TMessage::Field>::All>,
-            comms::option::MsgType<Message90_1<TMessage, TExtraOpts...> >,
-            comms::option::HasName
+            comms::option::def::StaticNumIdImpl<MessageType90>,
+            comms::option::def::FieldsImpl<typename Message90_1Fields<typename TMessage::Field>::All>,
+            comms::option::def::MsgType<Message90_1<TMessage, TExtraOpts...> >,
+            comms::option::def::HasName
         >;
 public:
 
@@ -892,9 +892,9 @@ struct Message90_2Fields
             comms::field::IntValue<
                 TField,
                 std::uint8_t,
-                comms::option::DefaultNumValue<1>,
-                comms::option::ValidNumValue<1>,
-                comms::option::FailOnInvalid<>
+                comms::option::def::DefaultNumValue<1>,
+                comms::option::def::ValidNumValue<1>,
+                comms::option::def::FailOnInvalid<>
             >;
 
     using field1 = comms::field::IntValue<TField, std::uint8_t>;
@@ -910,20 +910,20 @@ class Message90_2 : public
         comms::MessageBase<
             TMessage,
             TExtraOpts...,
-            comms::option::StaticNumIdImpl<MessageType90>,
-            comms::option::FieldsImpl<typename Message90_2Fields<typename TMessage::Field>::All>,
-            comms::option::MsgType<Message90_2<TMessage, TExtraOpts...> >,
-            comms::option::HasName
+            comms::option::def::StaticNumIdImpl<MessageType90>,
+            comms::option::def::FieldsImpl<typename Message90_2Fields<typename TMessage::Field>::All>,
+            comms::option::def::MsgType<Message90_2<TMessage, TExtraOpts...> >,
+            comms::option::def::HasName
         >
 {
     using Base =
         comms::MessageBase<
             TMessage,
             TExtraOpts...,
-            comms::option::StaticNumIdImpl<MessageType90>,
-            comms::option::FieldsImpl<typename Message90_2Fields<typename TMessage::Field>::All>,
-            comms::option::MsgType<Message90_2<TMessage, TExtraOpts...> >,
-            comms::option::HasName
+            comms::option::def::StaticNumIdImpl<MessageType90>,
+            comms::option::def::FieldsImpl<typename Message90_2Fields<typename TMessage::Field>::All>,
+            comms::option::def::MsgType<Message90_2<TMessage, TExtraOpts...> >,
+            comms::option::def::HasName
         >;
 public:
 

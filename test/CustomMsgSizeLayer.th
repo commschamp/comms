@@ -28,20 +28,20 @@ public:
 
 private:
 
-    using BigEndianField = comms::Field<comms::option::BigEndian>;
+    using BigEndianField = comms::Field<comms::option::def::BigEndian>;
     using BigEndianMsgId =
         comms::field::EnumValue<
             BigEndianField,
             MessageType,
-            comms::option::FixedLength<1>
+            comms::option::def::FixedLength<1>
         >;
 
     class SizeWithFlagsField : public
          comms::field::Bitfield<
             BigEndianField,
             std::tuple<
-                comms::field::IntValue<BigEndianField, std::uint16_t, comms::option::FixedBitLength<12> >,
-                comms::field::IntValue<BigEndianField, std::uint8_t, comms::option::FixedBitLength<4> >
+                comms::field::IntValue<BigEndianField, std::uint16_t, comms::option::def::FixedBitLength<12> >,
+                comms::field::IntValue<BigEndianField, std::uint8_t, comms::option::def::FixedBitLength<4> >
             >
         >
     {
@@ -49,8 +49,8 @@ private:
             comms::field::Bitfield<
                 BigEndianField,
                 std::tuple<
-                    comms::field::IntValue<BigEndianField, std::uint16_t, comms::option::FixedBitLength<12> >,
-                    comms::field::IntValue<BigEndianField, std::uint8_t, comms::option::FixedBitLength<4> >
+                    comms::field::IntValue<BigEndianField, std::uint16_t, comms::option::def::FixedBitLength<12> >,
+                    comms::field::IntValue<BigEndianField, std::uint8_t, comms::option::def::FixedBitLength<4> >
                 >
             >;
     public:
@@ -64,13 +64,13 @@ private:
 
     using IfOptions =
         std::tuple<
-            comms::option::MsgIdType<MessageType>,
-            comms::option::BigEndian,
-            comms::option::IdInfoInterface,
-            comms::option::ReadIterator<const char*>,
-            comms::option::WriteIterator<char*>,
-            comms::option::LengthInfoInterface,
-            comms::option::ExtraTransportFields<ExtraTransportFields>
+            comms::option::def::MsgIdType<MessageType>,
+            comms::option::def::BigEndian,
+            comms::option::app::IdInfoInterface,
+            comms::option::app::ReadIterator<const char*>,
+            comms::option::app::WriteIterator<char*>,
+            comms::option::app::LengthInfoInterface,
+            comms::option::def::ExtraTransportFields<ExtraTransportFields>
         >;
 
     struct Interface : public
@@ -83,12 +83,12 @@ private:
 
     using IfOptions2 =
         std::tuple<
-            comms::option::MsgIdType<MessageType>,
-            comms::option::BigEndian,
-            comms::option::IdInfoInterface,
-            comms::option::ReadIterator<const char*>,
-            comms::option::WriteIterator<std::back_insert_iterator<std::vector<char> > >,
-            comms::option::ExtraTransportFields<ExtraTransportFields>
+            comms::option::def::MsgIdType<MessageType>,
+            comms::option::def::BigEndian,
+            comms::option::app::IdInfoInterface,
+            comms::option::app::ReadIterator<const char*>,
+            comms::option::app::WriteIterator<std::back_insert_iterator<std::vector<char> > >,
+            comms::option::def::ExtraTransportFields<ExtraTransportFields>
         >;
 
     struct Interface2 : public
@@ -106,7 +106,7 @@ private:
         comms::frame::MsgSizeLayer<
             SizeWithFlagsField,
             TNextLayer,
-            comms::option::ExtendingClass<CustomPostIdMsgSizeLayer<TNextLayer, TOptions...> >,
+            comms::option::def::ExtendingClass<CustomPostIdMsgSizeLayer<TNextLayer, TOptions...> >,
             TOptions...
         >
     {
@@ -114,7 +114,7 @@ private:
             comms::frame::MsgSizeLayer<
                 SizeWithFlagsField,
                 TNextLayer,
-                comms::option::ExtendingClass<CustomPostIdMsgSizeLayer<TNextLayer, TOptions...> >,
+                comms::option::def::ExtendingClass<CustomPostIdMsgSizeLayer<TNextLayer, TOptions...> >,
                 TOptions...
             >;
 
@@ -154,7 +154,7 @@ private:
         comms::frame::MsgSizeLayer<
             SizeWithFlagsField,
             TNextLayer,
-            comms::option::ExtendingClass<CustomPreIdMsgSizeLayer<TNextLayer, TOptions...> >,
+            comms::option::def::ExtendingClass<CustomPreIdMsgSizeLayer<TNextLayer, TOptions...> >,
             TOptions...
         >
     {
@@ -162,7 +162,7 @@ private:
             comms::frame::MsgSizeLayer<
                 SizeWithFlagsField,
                 TNextLayer,
-                comms::option::ExtendingClass<CustomPreIdMsgSizeLayer<TNextLayer, TOptions...> >,
+                comms::option::def::ExtendingClass<CustomPreIdMsgSizeLayer<TNextLayer, TOptions...> >,
                 TOptions...
             >;
 
@@ -226,7 +226,7 @@ private:
                     comms::field::IntValue<BigEndianField, std::uint8_t>,
                     0,
                     comms::frame::MsgDataLayer<>,
-                    comms::option::PseudoValue
+                    comms::option::def::PseudoValue
                 >
             >
         >;

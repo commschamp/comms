@@ -53,7 +53,7 @@ namespace frame
 ///     @ref comms::frame::checksum namespace (`comms/frame/checkum` folder).
 /// @tparam TNextLayer Next transport layer in frame.
 /// @tparam TOptions Extending functionality options. Supported options are:
-///     @li  @ref comms::option::ExtendingClass - Use this option to provide a class
+///     @li  @ref comms::option::def::ExtendingClass - Use this option to provide a class
 ///         name of the extending class, which can be used to extend existing functionality.
 ///         See also @ref page_custom_checksum_layer tutorial page.
 ///     @li @ref comms::option::def::FrameLayerVerifyBeforeRead - By default, the
@@ -98,7 +98,7 @@ public:
     ChecksumPrefixLayer& operator=(ChecksumPrefixLayer&&) = default;
 
     /// @brief Compile time inquiry of whether this class was extended via
-    ///    @ref comms::option::ExtendingClass option.
+    ///    @ref comms::option::def::ExtendingClass option.
     static constexpr bool hasExtendingClass()
     {
         return ParsedOptionsInternal::HasExtendingClass;
@@ -157,7 +157,7 @@ public:
         auto* msgPtr = BaseImpl::toMsgPtr(msg);
         auto& thisObj = BaseImpl::thisLayer();
         auto beforeFieldReadIter = iter;
-        auto checksumEs = thisObj.readField(msgPtr, field, iter, size);
+        auto checksumEs = thisObj.doReadField(msgPtr, field, iter, size);
         if (checksumEs == ErrorStatus::NotEnoughData) {
             BaseImpl::updateMissingSize(field, size, extraValues...);
         }
@@ -295,36 +295,6 @@ public:
     }
 
 protected:
-    /// @brief Read the checksum field.
-    /// @details The default implementation invokes @b read() operation of the
-    ///     passed field object. The function can be overriden by the extending class.
-    /// @param[in] msgPtr Pointer to message object (if available), can be nullptr.
-    /// @param[out] field Field object value of which needs to be populated
-    /// @param[in, out] iter Iterator used for reading, expected to be advanced
-    /// @param[in] len Length of the input buffer
-    /// @note May be static in the extending class
-    /// @deprecated Override @ref comms::frame::ChecksumLayer::doReadField() "doReadField()" instead
-    template <typename TMsg, typename TIter>
-    comms::ErrorStatus readField(const TMsg* msgPtr, Field& field, TIter& iter, std::size_t len)
-    {
-        return BaseImpl::thisLayer().doReadField(msgPtr, field, iter, len);
-    }
-
-    /// @brief Write the checksum field.
-    /// @details The default implementation invokes @b write() operation of the
-    ///     passed field object. The function can be overriden by the extending class.
-    /// @param[in] msgPtr Pointer to message object (if available), can be nullptr.
-    /// @param[out] field Field object value of which needs to be written
-    /// @param[in, out] iter Iterator used for writing, expected to be advanced
-    /// @param[in] len Length of the output buffer
-    /// @note May be static in the extending class, but needs to be const.
-    /// @deprecated Override @ref comms::frame::ChecksumLayer::doWriteField() "doWriteField()" instead
-    template <typename TMsg, typename TIter>
-    comms::ErrorStatus writeField(const TMsg* msgPtr, const Field& field, TIter& iter, std::size_t len) const
-    {
-        return BaseImpl::thisLayer().doWriteField(msgPtr, field, iter, len);
-    }
-
     /// @brief Calculate checksum.
     /// @details The default implementation invokes @b operator() of provided
     ///     calculation algorithm (@b TCalc template parameter).
@@ -510,7 +480,7 @@ private:
         auto& thisObj = BaseImpl::thisLayer();
         auto checksumIter = iter;
         thisObj.prepareFieldForWrite(0U, &msg, field);
-        auto es = thisObj.writeField(&msg, field, iter, size);
+        auto es = thisObj.doWriteField(&msg, field, iter, size);
         if (es != comms::ErrorStatus::Success) {
             return es;
         }
@@ -540,7 +510,7 @@ private:
         }
 
         thisObj.prepareFieldForWrite(checksum, &msg, field);
-        [[maybe_unused]] auto checksumEs = thisObj.writeField(&msg, field, checksumIter, checksumLen);
+        [[maybe_unused]] auto checksumEs = thisObj.doWriteField(&msg, field, checksumIter, checksumLen);
         COMMS_ASSERT(checksumEs == comms::ErrorStatus::Success);
         return es;
     }
@@ -555,7 +525,7 @@ private:
     {
         auto& thisObj = BaseImpl::thisLayer();
         thisObj.prepareFieldForWrite(0U, &msg, field);
-        auto es = thisObj.writeField(&msg, field, iter, size);
+        auto es = thisObj.doWriteField(&msg, field, iter, size);
         if (es != comms::ErrorStatus::Success) {
             return es;
         }

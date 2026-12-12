@@ -83,7 +83,7 @@ namespace comms
 ///     @li @ref comms::option::app::NoDispatchImpl - Inhibit the implementation of dispatchImpl().
 /// @extends Message
 /// @headerfile comms/MessageBase.h
-/// @see @ref toMessageBase()
+/// @see @ref comms::isMessageBase()
 /// @see #COMMS_MSG_FIELDS_NAMES()
 /// @see #COMMS_MSG_FIELDS_ACCESS()
 /// @see #COMMS_MSG_FIELD_ALIAS()
@@ -903,27 +903,25 @@ bool operator!=(const MessageBase<TMessage1, TOptions...>& msg1, const MessageBa
 
 /// @brief Upcast type of the message object to comms::MessageBase in order to have
 ///     access to its internal types.
+/// @related comms::MessageBase
 template <typename TMessage, typename... TOptions>
-inline
-MessageBase<TMessage, TOptions...>& toMessageBase(MessageBase<TMessage, TOptions...>& msg)
+inline auto toMessageBase(MessageBase<TMessage, TOptions...>& msg) -> decltype(msg)
 {
     return msg;
 }
 
 /// @brief Upcast type of the message object to comms::MessageBase in order to have
 ///     access to its internal types.
+/// @related comms::MessageBase
 template <typename TMessage, typename... TOptions>
-inline
-const MessageBase<TMessage, TOptions...>& toMessageBase(
-    const MessageBase<TMessage, TOptions...>& msg)
+inline auto toMessageBase(const MessageBase<TMessage, TOptions...>& msg) -> decltype(msg)
 {
     return msg;
 }
 
 /// @brief Compile time check of of whether the type
 ///     is a message extending @ref comms::MessageBase.
-/// @details Checks existence of @b ImplOptions inner
-///     type.
+/// @details Checks existence of @ref comms::MessageBase::ImplOptions "ImplOptions" inner type.
 template <typename T>
 constexpr bool isMessageBase()
 {
@@ -1088,7 +1086,7 @@ constexpr bool isMessageBase()
 /// @param[in] ... List of fields' names.
 /// @pre Requires (re)definition of the message base class as
 ///     inner @b Base member type.
-/// @see COMMS_MSG_FIELDS_ACCESS()
+/// @see #COMMS_MSG_FIELDS_ACCESS()
 /// @note Defined in "comms/MessageBase.h"
 #define COMMS_MSG_FIELDS_NAMES(...) \
     COMMS_EXPAND(COMMS_MSG_FIELDS_ACCESS(__VA_ARGS__)) \
@@ -1204,7 +1202,7 @@ constexpr bool isMessageBase()
 /// @param[in] ... List of fields' names.
 /// @pre The macro #COMMS_MSG_FIELDS_NAMES() needs to be used before
 ///     #COMMS_MSG_FIELD_ALIAS() to define convenience access functions.
-/// @see COMMS_MSG_FIELD_ALIAS_ACCESS()
+/// @see #COMMS_MSG_FIELD_ALIAS_ACCESS()
 /// @note Defined in "comms/MessageBase.h"
 #define COMMS_MSG_FIELD_ALIAS(f_, ...) \
     COMMS_EXPAND(COMMS_MSG_FIELD_ALIAS_ACCESS(f_, __VA_ARGS__)) \

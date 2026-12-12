@@ -13,6 +13,7 @@
 
 #pragma once
 
+#include "comms/details/MsgDispatcherDetect.h"
 #include "comms/details/MsgDispatcherOptionsParser.h"
 #include "comms/dispatch.h"
 #include "comms/Message.h"
@@ -26,44 +27,19 @@
 namespace comms
 {
 
-namespace details
-{
-
-template <class T, class R = void>
-struct EnableIfHasMsgDispatcherTag { using Type = R; };
-
-template <class T, class Enable = void>
-struct HasMsgDispatcherTag
-{
-    static const bool Value = false;
-};
-
-template <class T>
-struct HasMsgDispatcherTag<T, typename EnableIfHasMsgDispatcherTag<typename T::MsgDispatcherTag>::Type>
-{
-    static const bool Value = true;
-};
-
-template <class T>
-constexpr bool hasMsgDispatcherTag()
-{
-    return HasMsgDispatcherTag<T>::Value;
-}
-
-} // namespace details
-
 /// @brief An auxiliary class to force a particular way of dispatching message to its handler
 /// @details If not options are provided, the dispatching is performed by invocation of
 ///     @ref comms::dispatchMsg() function.
 /// @tparam TOptions Options to force a particular dispatch way. Supported ones are:
-///     @li @ref comms::option::ForceDispatchPolymorphic - Force dispatch using
+///     @li @ref comms::option::app::ForceDispatchPolymorphic - Force dispatch using
 ///         @ref comms::dispatchMsgPolymorphic()
-///     @li @ref comms::option::ForceDispatchStaticBinSearch - Force dispatch using
+///     @li @ref comms::option::app::ForceDispatchStaticBinSearch - Force dispatch using
 ///         @ref comms::dispatchMsgStaticBinSearch()
-///     @li @ref comms::option::ForceDispatchLinearSwitch - Force dispatch using
+///     @li @ref comms::option::app::ForceDispatchLinearSwitch - Force dispatch using
 ///         @ref comms::dispatchMsgLinearSwitch()
+/// @see @ref comms::isMsgDispatcher()
 template <typename... TOptions>
-class MsgDispatcher
+class MsgDispatcher : public comms::details::MsgDispatcherDetectBase
 {
     using NoForcingTag = comms::details::tag::Tag1<>;
 
@@ -78,85 +54,83 @@ class MsgDispatcher
         >;
 
     template <typename TAllMessages, typename TMsgId, typename TMsg, typename THandler>
-    static auto dispatchInternal(TMsgId&& id, std::size_t idx, TMsg& msg, THandler& handler, NoForcingTag) ->
-        decltype(comms::dispatchMsg<TAllMessages>(std::forward<TMsgId>(id), idx, msg, handler))
+    static decltype(auto) dispatchInternal(TMsgId&& id, std::size_t idx, TMsg& msg, THandler& handler, NoForcingTag)
     {
         return comms::dispatchMsg<TAllMessages>(std::forward<TMsgId>(id), idx, msg, handler);
     }
 
     template <typename TAllMessages, typename TMsgId, typename TMsg, typename THandler>
-    static auto dispatchInternal(TMsgId&& id, TMsg& msg, THandler& handler, NoForcingTag) ->
-        decltype(comms::dispatchMsg<TAllMessages>(std::forward<TMsgId>(id), msg, handler))
+    static decltype(auto) dispatchInternal(TMsgId&& id, TMsg& msg, THandler& handler, NoForcingTag)
     {
         return comms::dispatchMsg<TAllMessages>(std::forward<TMsgId>(id), msg, handler);
     }
 
     template <typename TAllMessages, typename TMsg, typename THandler>
-    static auto dispatchInternal(TMsg& msg, THandler& handler, NoForcingTag) ->
-        decltype(comms::dispatchMsg<TAllMessages>(msg, handler))
+    static decltype(auto) dispatchInternal(TMsg& msg, THandler& handler, NoForcingTag)
     {
         return comms::dispatchMsg<TAllMessages>(msg, handler);
     }
 
     template <typename TAllMessages, typename TMsgId, typename TMsg, typename THandler>
-    static auto dispatchInternal(TMsgId&& id, std::size_t idx, TMsg& msg, THandler& handler, comms::traits::dispatch::Polymorphic) ->
-        decltype(comms::dispatchMsgPolymorphic<TAllMessages>(std::forward<TMsgId>(id), idx, msg, handler))
+    static decltype(auto) dispatchInternal(
+        TMsgId&& id,
+        std::size_t idx,
+        TMsg& msg,
+        THandler& handler,
+        comms::traits::dispatch::Polymorphic)
     {
         return comms::dispatchMsgPolymorphic<TAllMessages>(std::forward<TMsgId>(id), idx, msg, handler);
     }
 
     template <typename TAllMessages, typename TMsgId, typename TMsg, typename THandler>
-    static auto dispatchInternal(TMsgId&& id, TMsg& msg, THandler& handler, comms::traits::dispatch::Polymorphic) ->
-        decltype(comms::dispatchMsgPolymorphic<TAllMessages>(std::forward<TMsgId>(id), msg, handler))
+    static decltype(auto) dispatchInternal(TMsgId&& id, TMsg& msg, THandler& handler, comms::traits::dispatch::Polymorphic)
     {
         return comms::dispatchMsgPolymorphic<TAllMessages>(std::forward<TMsgId>(id), msg, handler);
     }
 
     template <typename TAllMessages, typename TMsg, typename THandler>
-    static auto dispatchInternal(TMsg& msg, THandler& handler, comms::traits::dispatch::Polymorphic) ->
-        decltype(comms::dispatchMsgPolymorphic<TAllMessages>(msg, handler))
+    static decltype(auto) dispatchInternal(TMsg& msg, THandler& handler, comms::traits::dispatch::Polymorphic)
     {
         return comms::dispatchMsgPolymorphic<TAllMessages>(msg, handler);
     }
 
     template <typename TAllMessages, typename TMsgId, typename TMsg, typename THandler>
-    static auto dispatchInternal(TMsgId&& id, std::size_t idx, TMsg& msg, THandler& handler, comms::traits::dispatch::StaticBinSearch) ->
-        decltype(comms::dispatchMsgStaticBinSearch<TAllMessages>(std::forward<TMsgId>(id), idx, msg, handler))
+    static decltype(auto) dispatchInternal(TMsgId&& id, std::size_t idx, TMsg& msg, THandler& handler, comms::traits::dispatch::StaticBinSearch)
     {
         return comms::dispatchMsgStaticBinSearch<TAllMessages>(std::forward<TMsgId>(id), idx, msg, handler);
     }
 
     template <typename TAllMessages, typename TMsgId, typename TMsg, typename THandler>
-    static auto dispatchInternal(TMsgId&& id, TMsg& msg, THandler& handler, comms::traits::dispatch::StaticBinSearch) ->
-        decltype(comms::dispatchMsgStaticBinSearch<TAllMessages>(std::forward<TMsgId>(id), msg, handler))
+    static decltype(auto) dispatchInternal(TMsgId&& id, TMsg& msg, THandler& handler, comms::traits::dispatch::StaticBinSearch)
     {
         return comms::dispatchMsgStaticBinSearch<TAllMessages>(std::forward<TMsgId>(id), msg, handler);
     }
 
     template <typename TAllMessages, typename TMsg, typename THandler>
-    static auto dispatchInternal(TMsg& msg, THandler& handler, comms::traits::dispatch::StaticBinSearch) ->
-        decltype(comms::dispatchMsgStaticBinSearch<TAllMessages>(msg, handler))
+    static decltype(auto) dispatchInternal(TMsg& msg, THandler& handler, comms::traits::dispatch::StaticBinSearch)
     {
         return comms::dispatchMsgStaticBinSearch<TAllMessages>(msg, handler);
     }
 
     template <typename TAllMessages, typename TMsgId, typename TMsg, typename THandler>
-    static auto dispatchInternal(TMsgId&& id, std::size_t idx, TMsg& msg, THandler& handler, comms::traits::dispatch::LinearSwitch) ->
-        decltype(comms::dispatchMsgLinearSwitch<TAllMessages>(std::forward<TMsgId>(id), idx, msg, handler))
+    static decltype(auto) dispatchInternal(
+        TMsgId&& id,
+        std::size_t idx,
+        TMsg& msg,
+        THandler& handler,
+        comms::traits::dispatch::LinearSwitch)
     {
         return comms::dispatchMsgLinearSwitch<TAllMessages>(std::forward<TMsgId>(id), idx, msg, handler);
     }
 
     template <typename TAllMessages, typename TMsgId, typename TMsg, typename THandler>
-    static auto dispatchInternal(TMsgId&& id, TMsg& msg, THandler& handler, comms::traits::dispatch::LinearSwitch) ->
-        decltype(comms::dispatchMsgLinearSwitch<TAllMessages>(std::forward<TMsgId>(id), msg, handler))
+    static decltype(auto) dispatchInternal(TMsgId&& id, TMsg& msg, THandler& handler, comms::traits::dispatch::LinearSwitch)
     {
         return comms::dispatchMsgLinearSwitch<TAllMessages>(std::forward<TMsgId>(id), msg, handler);
     }
 
     template <typename TAllMessages, typename TMsg, typename THandler>
-    static auto dispatchInternal(TMsg& msg, THandler& handler, comms::traits::dispatch::LinearSwitch) ->
-        decltype(comms::dispatchMsgLinearSwitch<TAllMessages>(msg, handler))
+    static decltype(auto) dispatchInternal(TMsg& msg, THandler& handler, comms::traits::dispatch::LinearSwitch)
     {
         return comms::dispatchMsgLinearSwitch<TAllMessages>(msg, handler);
     }
@@ -218,8 +192,7 @@ public:
     /// @param[in] handler Reference to handler object
     /// @return What the @b handle() member function(s) of the @b hander return.
     template <typename TAllMessages, typename TMsgId, typename TMsg, typename THandler>
-    static auto dispatch(TMsgId&& id, std::size_t idx, TMsg& msg, THandler& handler) ->
-        decltype(dispatchInternal<TAllMessages>(std::forward<TMsgId>(id), idx, msg, handler, Tag()))
+    static decltype(auto) dispatch(TMsgId&& id, std::size_t idx, TMsg& msg, THandler& handler)
     {
         return dispatchInternal<TAllMessages>(std::forward<TMsgId>(id), idx, msg, handler, Tag());
     }
@@ -233,8 +206,7 @@ public:
     /// @param[in] handler Reference to handler object
     /// @return What the @b handle() member function(s) of the @b hander return.
     template <typename TAllMessages, typename TMsgId, typename TMsg, typename THandler>
-    static auto dispatch(TMsgId&& id, TMsg&& msg, THandler&& handler) ->
-        decltype(dispatchInternal<TAllMessages>(std::forward<TMsgId>(id), msg, handler, Tag()))
+    static decltype(auto) dispatch(TMsgId&& id, TMsg&& msg, THandler&& handler)
     {
         return dispatchInternal<TAllMessages>(std::forward<TMsgId>(id), msg, handler, Tag());
     }
@@ -251,8 +223,7 @@ public:
     /// @param[in] handler Reference to handler objectz
     /// @return What the @b handle() member function(s) of the @b hander return.
     template <typename TAllMessages, typename TMsg, typename THandler>
-    static auto dispatch(TMsg&& msg, THandler&& handler) ->
-        decltype(dispatchInternal<TAllMessages>(msg, handler, Tag()))
+    static decltype(auto) dispatch(TMsg&& msg, THandler&& handler)
     {
         return dispatchInternal<TAllMessages>(msg, handler, Tag());
     }
@@ -291,31 +262,11 @@ public:
     }
 };
 
-namespace details
-{
-
-template <typename T>
-struct IsMsgDispatcher
-{
-    static constexpr bool Value = false;
-};
-
-template <typename... TOptions>
-struct IsMsgDispatcher<MsgDispatcher<TOptions...> >
-{
-    static constexpr bool Value = true;
-};
-
-} // namespace details
-
 /// @brief Compile time check whether the provided class is a variant of @ref comms::MsgDispatcher.
-/// @related MsgDispatcher
 template <typename T>
 constexpr bool isMsgDispatcher()
 {
-    return
-        details::IsMsgDispatcher<T>::Value ||
-        details::hasMsgDispatcherTag<T>();
+    return std::is_base_of<comms::details::MsgDispatcherDetectBase, T>::value || comms::details::hasMsgDispatcherTag<T>();
 }
 
 } // namespace comms

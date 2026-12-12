@@ -65,40 +65,40 @@ private:
         comms::ErrorStatus expectedErrStatus = comms::ErrorStatus::Success);
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::BigEndian,
-        comms::option::ReadIterator<const char*>,
-        comms::option::WriteIterator<char*>,
-        comms::option::LengthInfoInterface
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::def::BigEndian,
+        comms::option::app::ReadIterator<const char*>,
+        comms::option::app::WriteIterator<char*>,
+        comms::option::app::LengthInfoInterface
     > BigEndianTraits;
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::BigEndian,
-        comms::option::ReadIterator<const char*>,
-        comms::option::WriteIterator<std::back_insert_iterator<std::vector<char> > >,
-        comms::option::LengthInfoInterface
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::def::BigEndian,
+        comms::option::app::ReadIterator<const char*>,
+        comms::option::app::WriteIterator<std::back_insert_iterator<std::vector<char> > >,
+        comms::option::app::LengthInfoInterface
     > BackInserterBigEndianTraits;
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::LittleEndian,
-        comms::option::ReadIterator<const char*>,
-        comms::option::WriteIterator<char*>,
-        comms::option::LengthInfoInterface
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::def::LittleEndian,
+        comms::option::app::ReadIterator<const char*>,
+        comms::option::app::WriteIterator<char*>,
+        comms::option::app::LengthInfoInterface
     > LittleEndianTraits;
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::LittleEndian,
-        comms::option::ReadIterator<const char*>,
-        comms::option::WriteIterator<std::back_insert_iterator<std::vector<char> > >,
-        comms::option::LengthInfoInterface
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::def::LittleEndian,
+        comms::option::app::ReadIterator<const char*>,
+        comms::option::app::WriteIterator<std::back_insert_iterator<std::vector<char> > >,
+        comms::option::app::LengthInfoInterface
     > BackInserterLittleEndianTraits;
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::BigEndian
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::def::BigEndian
     > NonPolymorphicBigEndianTraits;
 
     typedef comms::Message<BigEndianTraits> BeMessageBase;

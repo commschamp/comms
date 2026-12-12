@@ -747,7 +747,7 @@ inline auto toFieldBase(const BitmaskValue<TFieldBase, TOptions...>& field) -> d
 ///         @li `void clearBits_<mask_name>()`
 ///
 ///     @code
-///     using MyFieldBase = comms::Field<comms::option::BigEndian>;
+///     using MyFieldBase = comms::Field<comms::option::def::BigEndian>;
 ///     template <typename... TExtraOptions>
 ///     class MyField : public
 ///         comms::field::BitmaskValue<

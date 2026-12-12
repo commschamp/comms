@@ -75,7 +75,7 @@
 ///                 MessageFlags<>
 ///             >
 ///         >,
-///         comms::option::VersionInExtraTransportFields<0> // Make messages version dependent
+///         comms::option::def::VersionInExtraTransportFields<0> // Make messages version dependent
 ///     >
 /// {
 ///     // (Re)definition of the base class as inner Base type.
@@ -234,7 +234,7 @@
 /// @b version + @b flags bitfield into two separate fields, because in order to properly
 /// support protocol versioning the @b COMMS library requires a version to reside in the
 /// separate extra transport field index to which is passed to the interface definition
-/// using @ref comms::option::VersionInExtraTransportFields option. Otherwise automatic
+/// using @ref comms::option::def::VersionInExtraTransportFields option. Otherwise automatic
 /// presence of the version dependent optional fields could not be detected.
 ///
 

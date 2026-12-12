@@ -69,31 +69,31 @@ private:
 
     using CommonOptions =
         std::tuple<
-            comms::option::MsgIdType<MessageType>,
-            comms::option::IdInfoInterface,
-            comms::option::ReadIterator<const char*>,
-            comms::option::WriteIterator<char*>,
-            comms::option::ValidCheckInterface,
-            comms::option::LengthInfoInterface
+            comms::option::def::MsgIdType<MessageType>,
+            comms::option::app::IdInfoInterface,
+            comms::option::app::ReadIterator<const char*>,
+            comms::option::app::WriteIterator<char*>,
+            comms::option::app::ValidCheckInterface,
+            comms::option::app::LengthInfoInterface
         >;
 
     typedef std::tuple<
-        comms::option::BigEndian,
+        comms::option::def::BigEndian,
         CommonOptions
     > BeTraits;
 
     typedef std::tuple<
-        comms::option::LittleEndian,
+        comms::option::def::LittleEndian,
         CommonOptions
     > LeTraits;
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::BigEndian
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::def::BigEndian
     > NonPolymorphicBigEndianTraits;
 
     typedef std::tuple<
-        comms::option::BigEndian,
+        comms::option::def::BigEndian,
         comms::option::app::Handler<EmptyHandler>,
         CommonOptions
     > DispatchBeTraits;
@@ -133,7 +133,7 @@ private:
         comms::field::EnumValue<
             TField,
             MessageType,
-            comms::option::FixedLength<1>
+            comms::option::def::FixedLength<1>
         >;
 
     template <typename TField>
@@ -141,7 +141,7 @@ private:
         comms::field::EnumValue<
             TField,
             MessageType,
-            comms::option::FixedLength<2>
+            comms::option::def::FixedLength<2>
         >;
 
     template <typename TField>
@@ -149,7 +149,7 @@ private:
         comms::field::EnumValue<
             TField,
             MessageType,
-            comms::option::FixedLength<3>
+            comms::option::def::FixedLength<3>
         >;
 
     template <typename TField>
@@ -160,12 +160,12 @@ private:
                 comms::field::EnumValue<
                     TField,
                     MessageType,
-                    comms::option::FixedBitLength<6>
+                    comms::option::def::FixedBitLength<6>
                 >,
                 comms::field::IntValue<
                     TField,
                     std::uint8_t,
-                    comms::option::FixedBitLength<2>
+                    comms::option::def::FixedBitLength<2>
                 >
             >
         >
@@ -177,12 +177,12 @@ private:
                     comms::field::EnumValue<
                         TField,
                         MessageType,
-                        comms::option::FixedBitLength<6>
+                        comms::option::def::FixedBitLength<6>
                     >,
                     comms::field::IntValue<
                         TField,
                         std::uint8_t,
-                        comms::option::FixedBitLength<2>
+                        comms::option::def::FixedBitLength<2>
                     >
                 >
             >;
@@ -237,7 +237,7 @@ private:
             TMessage,
             TAllMessages<TMessage>,
             comms::frame::MsgDataLayer<>,
-            comms::option::InPlaceAllocation
+            comms::option::app::InPlaceAllocation
         >
     {
         using Base =
@@ -246,7 +246,7 @@ private:
                 TMessage,
                 TAllMessages<TMessage>,
                 comms::frame::MsgDataLayer<>,
-                comms::option::InPlaceAllocation
+                comms::option::app::InPlaceAllocation
             >;
     public:
         COMMS_FRAME_LAYERS_NAMES(payload, id);
@@ -279,7 +279,7 @@ private:
             TMessage,
             TAllMessages<TMessage>,
             comms::frame::MsgDataLayer<>,
-            comms::option::SupportGenericMessage<comms::GenericMessage<TMessage> >
+            comms::option::app::SupportGenericMessage<comms::GenericMessage<TMessage> >
         >
     {
         using Base =
@@ -288,7 +288,7 @@ private:
                 TMessage,
                 TAllMessages<TMessage>,
                 comms::frame::MsgDataLayer<>,
-                comms::option::SupportGenericMessage<comms::GenericMessage<TMessage> >
+                comms::option::app::SupportGenericMessage<comms::GenericMessage<TMessage> >
             >;
     public:
         COMMS_FRAME_LAYERS_NAMES_OUTER(id, payload);
@@ -301,8 +301,8 @@ private:
             TMessage,
             TAllMessages<TMessage>,
             comms::frame::MsgDataLayer<>,
-            comms::option::SupportGenericMessage<comms::GenericMessage<TMessage> >,
-            comms::option::InPlaceAllocation
+            comms::option::app::SupportGenericMessage<comms::GenericMessage<TMessage> >,
+            comms::option::app::InPlaceAllocation
         >
     {
         using Base =
@@ -311,8 +311,8 @@ private:
                 TMessage,
                 TAllMessages<TMessage>,
                 comms::frame::MsgDataLayer<>,
-                comms::option::SupportGenericMessage<comms::GenericMessage<TMessage> >,
-                comms::option::InPlaceAllocation
+                comms::option::app::SupportGenericMessage<comms::GenericMessage<TMessage> >,
+                comms::option::app::InPlaceAllocation
             >;
     public:
         COMMS_FRAME_LAYERS_NAMES_OUTER(id, payload);
@@ -325,7 +325,7 @@ private:
             TMessage,
             TAllMessages<TMessage>,
             comms::frame::MsgDataLayer<>,
-            comms::option::ForceDispatchPolymorphic
+            comms::option::app::ForceDispatchPolymorphic
         >
     {
         using Base =
@@ -334,7 +334,7 @@ private:
                 TMessage,
                 TAllMessages<TMessage>,
                 comms::frame::MsgDataLayer<>,
-                comms::option::ForceDispatchPolymorphic
+                comms::option::app::ForceDispatchPolymorphic
             >;
     public:
         COMMS_FRAME_LAYERS_NAMES_OUTER(id, payload);
@@ -347,7 +347,7 @@ private:
             TMessage,
             TAllMessages<TMessage>,
             comms::frame::MsgDataLayer<>,
-            comms::option::ForceDispatchStaticBinSearch
+            comms::option::app::ForceDispatchStaticBinSearch
         >
     {
         using Base =
@@ -356,7 +356,7 @@ private:
                 TMessage,
                 TAllMessages<TMessage>,
                 comms::frame::MsgDataLayer<>,
-                comms::option::ForceDispatchStaticBinSearch
+                comms::option::app::ForceDispatchStaticBinSearch
             >;
     public:
         COMMS_FRAME_LAYERS_NAMES_OUTER(id, payload);
@@ -369,7 +369,7 @@ private:
             TMessage,
             TAllMessages<TMessage>,
             comms::frame::MsgDataLayer<>,
-            comms::option::ForceDispatchLinearSwitch
+            comms::option::app::ForceDispatchLinearSwitch
         >
     {
         using Base =
@@ -378,7 +378,7 @@ private:
                 TMessage,
                 TAllMessages<TMessage>,
                 comms::frame::MsgDataLayer<>,
-                comms::option::ForceDispatchLinearSwitch
+                comms::option::app::ForceDispatchLinearSwitch
             >;
     public:
         COMMS_FRAME_LAYERS_NAMES_OUTER(id, payload);
@@ -1409,7 +1409,7 @@ void MsgIdLayerTestSuite::test29()
     TS_ASSERT_EQUALS(handler.getCustomCount(), 1U);
     TS_ASSERT_EQUALS(handler.getBaseCount(), 0U);
 
-    using Dispatcher = comms::MsgDispatcher<comms::option::ForceDispatchStaticBinSearch>;
+    using Dispatcher = comms::MsgDispatcher<comms::option::app::ForceDispatchStaticBinSearch>;
     comms::processAllWithDispatchViaDispatcher<Dispatcher>(&Buf[0], BufSize, frame, handler);
     TS_ASSERT_EQUALS(handler.getCustomCount(), 2U);
     TS_ASSERT_EQUALS(handler.getBaseCount(), 0U);
@@ -1436,7 +1436,7 @@ void MsgIdLayerTestSuite::test30()
     TS_ASSERT_EQUALS(handler.getCustomCount(), 1U);
     TS_ASSERT_EQUALS(handler.getBaseCount(), 0U);
 
-    using Dispatcher = comms::MsgDispatcher<comms::option::ForceDispatchLinearSwitch>;
+    using Dispatcher = comms::MsgDispatcher<comms::option::app::ForceDispatchLinearSwitch>;
     readIter = &Buf[0];
     comms::processSingleWithDispatchViaDispatcher<Dispatcher>(readIter, BufSize, frame, msg1, handler);
     TS_ASSERT_EQUALS((std::size_t)std::distance(&Buf[0], readIter), BufSize);
@@ -1465,7 +1465,7 @@ void MsgIdLayerTestSuite::test31()
     TS_ASSERT_EQUALS(handler.getCustomCount(), 1U);
     TS_ASSERT_EQUALS(handler.getBaseCount(), 0U);
 
-    using Dispatcher = comms::MsgDispatcher<comms::option::ForceDispatchLinearSwitch>;
+    using Dispatcher = comms::MsgDispatcher<comms::option::app::ForceDispatchLinearSwitch>;
     readIter = &Buf[0];
     comms::processSingleWithDispatchViaDispatcher<Dispatcher>(readIter, BufSize, frame, msg1, handler);
     TS_ASSERT_EQUALS((std::size_t)std::distance(&Buf[0], readIter), BufSize);

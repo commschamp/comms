@@ -26,45 +26,45 @@ public:
 
 private:
 
-    using BigEndianField = comms::Field<comms::option::BigEndian>;
+    using BigEndianField = comms::Field<comms::option::def::BigEndian>;
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::IdInfoInterface,
-        comms::option::BigEndian,
-        comms::option::ReadIterator<const char*>,
-        comms::option::WriteIterator<char*>,
-        comms::option::LengthInfoInterface
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::app::IdInfoInterface,
+        comms::option::def::BigEndian,
+        comms::option::app::ReadIterator<const char*>,
+        comms::option::app::WriteIterator<char*>,
+        comms::option::app::LengthInfoInterface
     > BeOptions;
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::IdInfoInterface,
-        comms::option::BigEndian,
-        comms::option::ReadIterator<const char*>,
-        comms::option::WriteIterator<std::back_insert_iterator<std::vector<char> > >,
-        comms::option::LengthInfoInterface
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::app::IdInfoInterface,
+        comms::option::def::BigEndian,
+        comms::option::app::ReadIterator<const char*>,
+        comms::option::app::WriteIterator<std::back_insert_iterator<std::vector<char> > >,
+        comms::option::app::LengthInfoInterface
     > BeBackInsertOptions;
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::BigEndian
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::def::BigEndian
     > NonPolymorphicBigEndianTraits;
 
-    using FieldBase = comms::Field<comms::option::BigEndian>;
+    using FieldBase = comms::Field<comms::option::def::BigEndian>;
 
     using VersionField =
         comms::field::IntValue<
             FieldBase,
             std::uint8_t,
-            comms::option::DefaultNumValue<5>
+            comms::option::def::DefaultNumValue<5>
         >;
 
     using FlagsField =
         comms::field::IntValue<
             FieldBase,
             std::uint8_t,
-            comms::option::DefaultNumValue<5>
+            comms::option::def::DefaultNumValue<5>
         >;
 
     typedef std::tuple<
@@ -72,19 +72,19 @@ private:
         FlagsField
     > ExtraTransport;
 
-    template <typename TOptions = comms::option::EmptyOption>
+    template <typename TOptions = comms::option::app::EmptyOption>
     struct ExtraTransportMessageBase : public
         comms::Message<
             TOptions,
-            comms::option::ExtraTransportFields<ExtraTransport>,
-            comms::option::VersionInExtraTransportFields<0>
+            comms::option::def::ExtraTransportFields<ExtraTransport>,
+            comms::option::def::VersionInExtraTransportFields<0>
         >
     {
         using Base =
             comms::Message<
                 TOptions,
-                comms::option::ExtraTransportFields<ExtraTransport>,
-                comms::option::VersionInExtraTransportFields<0>
+                comms::option::def::ExtraTransportFields<ExtraTransport>,
+                comms::option::def::VersionInExtraTransportFields<0>
             >;
     public:
         COMMS_MSG_TRANSPORT_FIELDS_NAMES(version, flags);
@@ -104,7 +104,7 @@ private:
         comms::field::EnumValue<
             FieldBase,
             MessageType,
-            comms::option::FixedLength<2>
+            comms::option::def::FixedLength<2>
         >;
 
     using ChcecksumField =
@@ -117,8 +117,8 @@ private:
          comms::field::Bitfield<
             BigEndianField,
             std::tuple<
-                comms::field::IntValue<BigEndianField, std::uint8_t, comms::option::FixedBitLength<4> >,
-                comms::field::IntValue<BigEndianField, std::uint8_t, comms::option::FixedBitLength<4> >
+                comms::field::IntValue<BigEndianField, std::uint8_t, comms::option::def::FixedBitLength<4> >,
+                comms::field::IntValue<BigEndianField, std::uint8_t, comms::option::def::FixedBitLength<4> >
             >
         >
     {
@@ -126,8 +126,8 @@ private:
             comms::field::Bitfield<
                 BigEndianField,
                 std::tuple<
-                    comms::field::IntValue<BigEndianField, std::uint8_t, comms::option::FixedBitLength<4> >,
-                    comms::field::IntValue<BigEndianField, std::uint8_t, comms::option::FixedBitLength<4> >
+                    comms::field::IntValue<BigEndianField, std::uint8_t, comms::option::def::FixedBitLength<4> >,
+                    comms::field::IntValue<BigEndianField, std::uint8_t, comms::option::def::FixedBitLength<4> >
                 >
             >;
     public:
@@ -142,7 +142,7 @@ private:
             VersionWithFlagsField,
             std::tuple_size<ExtraTransport>::value,
             TNextLayer,
-            comms::option::ExtendingClass<CustomTransportValueLayer<TNextLayer, TOptions...> >,
+            comms::option::def::ExtendingClass<CustomTransportValueLayer<TNextLayer, TOptions...> >,
             TOptions...
         >
     {
@@ -151,7 +151,7 @@ private:
                 VersionWithFlagsField,
                 std::tuple_size<ExtraTransport>::value,
                 TNextLayer,
-                comms::option::ExtendingClass<CustomTransportValueLayer<TNextLayer, TOptions...> >,
+                comms::option::def::ExtendingClass<CustomTransportValueLayer<TNextLayer, TOptions...> >,
                 TOptions...
             >;
 
@@ -160,10 +160,15 @@ private:
         using Field = typename Base::Field;
 
         template <typename TMsg>
-        static void reassignFieldValue(TMsg& msg, const Field& field)
+        static bool reassignFieldValueToMsg(const Field& field, TMsg* msg)
         {
-            msg.transportField_version().value() = field.field_version().value();
-            msg.transportField_flags().value() = field.field_flags().value();
+            if (msg == nullptr) {
+                return false;
+            }
+
+            msg->transportField_version().value() = field.field_version().value();
+            msg->transportField_flags().value() = field.field_flags().value();
+            return true;
         }
 
         template <typename TMsg>
@@ -182,7 +187,7 @@ private:
             VersionWithFlagsField,
             std::tuple_size<ExtraTransport>::value,
             TNextLayer,
-            comms::option::ExtendingClass<CustomReassigningTransportValueLayer<TNextLayer, TOptions...> >,
+            comms::option::def::ExtendingClass<CustomReassigningTransportValueLayer<TNextLayer, TOptions...> >,
             TOptions...,
             comms::option::def::FrameLayerSuppressReadUntilDataSplitForcing
         >
@@ -192,7 +197,7 @@ private:
                 VersionWithFlagsField,
                 std::tuple_size<ExtraTransport>::value,
                 TNextLayer,
-                comms::option::ExtendingClass<CustomReassigningTransportValueLayer<TNextLayer, TOptions...> >,
+                comms::option::def::ExtendingClass<CustomReassigningTransportValueLayer<TNextLayer, TOptions...> >,
                 TOptions...,
                 comms::option::def::FrameLayerSuppressReadUntilDataSplitForcing
             >;

@@ -130,8 +130,8 @@ void FieldsTestSuite2::test1()
                 comms::field::IntValue<Test1_FieldBase, std::uint32_t>,
                 comms::field::Optional<
                     comms::field::IntValue<Test1_FieldBase, std::uint8_t>,
-                    comms::option::ExistsSinceVersion<5>,
-                    comms::option::ExistsByDefault
+                    comms::option::def::ExistsSinceVersion<5>,
+                    comms::option::def::ExistsByDefault
                 >
             >
         >;
@@ -209,7 +209,7 @@ void FieldsTestSuite2::test1()
     } while (false);
 }
 
-using Test2_FieldBase = comms::Field<comms::option::BigEndian>;
+using Test2_FieldBase = comms::Field<comms::option::def::BigEndian>;
 
 template <std::uint8_t TVal>
 using Test2_IntKeyField = Test1_IntKeyField<TVal>;
@@ -223,7 +223,7 @@ class Test2_PropField : public
             comms::field::IntValue<Test2_FieldBase, std::uint8_t>,
             TValue
         >,
-        comms::option::RemLengthMemberField<1>
+        comms::option::def::RemLengthMemberField<1>
     >
 {
     using Base =
@@ -234,7 +234,7 @@ class Test2_PropField : public
                 comms::field::IntValue<Test2_FieldBase, std::uint8_t>,
                 TValue
             >,
-            comms::option::RemLengthMemberField<1>
+            comms::option::def::RemLengthMemberField<1>
         >;
 public:
     COMMS_FIELD_MEMBERS_NAMES(key, length, value);
@@ -252,8 +252,8 @@ void FieldsTestSuite2::test2()
                     comms::field::IntValue<Test1_FieldBase, std::uint32_t>,
                     comms::field::Optional<
                         comms::field::IntValue<Test1_FieldBase, std::uint8_t>,
-                        comms::option::ExistsSinceVersion<5>,
-                        comms::option::ExistsByDefault
+                        comms::option::def::ExistsSinceVersion<5>,
+                        comms::option::def::ExistsByDefault
                     >
                 >
             >
@@ -345,11 +345,11 @@ void FieldsTestSuite2::test3()
             comms::field::IntValue<
                 comms::Field<BigEndianOpt>,
                 std::uint16_t,
-                comms::option::VarLength<1, 2>
+                comms::option::def::VarLength<1, 2>
             >,
             comms::field::String<comms::Field<BigEndianOpt> >
         >,
-        comms::option::RemLengthMemberField<0>
+        comms::option::def::RemLengthMemberField<0>
     > Field;
 
     static_assert(!Field::isVersionDependent(),
@@ -415,20 +415,20 @@ void FieldsTestSuite2::test5()
         comms::Field<BigEndianOpt>,
         comms::field::String<
             comms::Field<BigEndianOpt>,
-            comms::option::SequenceSizeFieldPrefix<
+            comms::option::def::SequenceSizeFieldPrefix<
                 comms::field::IntValue<
                     comms::Field<BigEndianOpt>,
                     std::uint16_t
                 >
             >
         >,
-        comms::option::SequenceSizeFieldPrefix<
+        comms::option::def::SequenceSizeFieldPrefix<
             comms::field::IntValue<
                 comms::Field<BigEndianOpt>,
                 std::uint8_t
             >
         >,
-        comms::option::SequenceElemSerLengthFieldPrefix<
+        comms::option::def::SequenceElemSerLengthFieldPrefix<
             comms::field::IntValue<
                 comms::Field<BigEndianOpt>,
                 std::uint8_t
@@ -464,7 +464,7 @@ void FieldsTestSuite2::test6()
             >,
             comms::field::String<comms::Field<BigEndianOpt> >
         >,
-        comms::option::RemLengthMemberField<0>
+        comms::option::def::RemLengthMemberField<0>
     > Field;
 
     static_assert(!Field::isVersionDependent(),
@@ -496,7 +496,7 @@ void FieldsTestSuite2::test7()
         typedef comms::field::IntValue<
             comms::Field<BigEndianOpt>,
             std::uint64_t,
-            comms::option::UnitsBytes
+            comms::option::def::UnitsBytes
         > Field;
 
         Field field;
@@ -544,7 +544,7 @@ void FieldsTestSuite2::test7()
         typedef comms::field::IntValue<
             comms::Field<BigEndianOpt>,
             std::uint64_t,
-            comms::option::UnitsKilobytes
+            comms::option::def::UnitsKilobytes
         > Field;
 
         Field field;
@@ -585,7 +585,7 @@ void FieldsTestSuite2::test7()
         typedef comms::field::IntValue<
             comms::Field<BigEndianOpt>,
             std::uint64_t,
-            comms::option::UnitsMegabytes
+            comms::option::def::UnitsMegabytes
         > Field;
 
         Field field;
@@ -619,7 +619,7 @@ void FieldsTestSuite2::test7()
         typedef comms::field::IntValue<
             comms::Field<BigEndianOpt>,
             std::uint64_t,
-            comms::option::UnitsGigabytes
+            comms::option::def::UnitsGigabytes
         > Field;
 
         Field field;
@@ -646,7 +646,7 @@ void FieldsTestSuite2::test7()
         typedef comms::field::IntValue<
             comms::Field<BigEndianOpt>,
             std::uint64_t,
-            comms::option::UnitsTerabytes
+            comms::option::def::UnitsTerabytes
         > Field;
 
         Field field;
@@ -714,7 +714,7 @@ void FieldsTestSuite2::test8()
         typedef comms::field::FloatValue<
             comms::Field<BigEndianOpt>,
             double,
-            comms::option::UnitsBytes
+            comms::option::def::UnitsBytes
         > Field;
 
         Field field;
@@ -726,7 +726,7 @@ void FieldsTestSuite2::test8()
         typedef comms::field::FloatValue<
             comms::Field<BigEndianOpt>,
             double,
-            comms::option::UnitsKilobytes
+            comms::option::def::UnitsKilobytes
         > Field;
 
         Field field;
@@ -738,7 +738,7 @@ void FieldsTestSuite2::test8()
         typedef comms::field::FloatValue<
             comms::Field<BigEndianOpt>,
             double,
-            comms::option::UnitsMegabytes
+            comms::option::def::UnitsMegabytes
         > Field;
 
         Field field;
@@ -750,7 +750,7 @@ void FieldsTestSuite2::test8()
         typedef comms::field::FloatValue<
             comms::Field<BigEndianOpt>,
             double,
-            comms::option::UnitsGigabytes
+            comms::option::def::UnitsGigabytes
         > Field;
 
         Field field;
@@ -762,7 +762,7 @@ void FieldsTestSuite2::test8()
         typedef comms::field::FloatValue<
             comms::Field<BigEndianOpt>,
             double,
-            comms::option::UnitsTerabytes
+            comms::option::def::UnitsTerabytes
         > Field;
 
         Field field;
@@ -776,7 +776,7 @@ void FieldsTestSuite2::test9()
     typedef comms::field::IntValue<
         comms::Field<BigEndianOpt>,
         std::uint8_t,
-        comms::option::ValidNumValueRange<0, 0>
+        comms::option::def::ValidNumValueRange<0, 0>
     > TrailField;
 
     static_assert(!TrailField::isVersionDependent(),
@@ -784,9 +784,9 @@ void FieldsTestSuite2::test9()
 
     typedef comms::field::String<
         comms::Field<BigEndianOpt>,
-        comms::option::SequenceFixedSize<5>,
-        comms::option::SequenceTrailingFieldSuffix<TrailField>,
-        comms::option::CustomStorageType<comms::util::StringView>
+        comms::option::def::SequenceFixedSize<5>,
+        comms::option::def::SequenceTrailingFieldSuffix<TrailField>,
+        comms::option::app::CustomStorageType<comms::util::StringView>
     > Field;
 
     static_assert(std::is_same<Field::ValueType, comms::util::StringView>::value,
@@ -830,7 +830,7 @@ void FieldsTestSuite2::test9()
     TS_ASSERT_EQUALS(field.value(), "foo");
 }
 
-using Test10_FieldBase = comms::Field<comms::option::BigEndian>;
+using Test10_FieldBase = comms::Field<comms::option::def::BigEndian>;
 
 template <typename...>
 class Test10_Mem1 : public
@@ -1001,7 +1001,7 @@ class Test12_Field : public
             comms::field::IntValue<Test12_FieldBase, std::uint8_t>,
             comms::field::IntValue<Test12_FieldBase, std::uint64_t, comms::option::def::AvailableLengthLimit>
         >,
-        comms::option::RemLengthMemberField<0>
+        comms::option::def::RemLengthMemberField<0>
     >
 {
     using Base =
@@ -1011,7 +1011,7 @@ class Test12_Field : public
                 comms::field::IntValue<Test12_FieldBase, std::uint8_t>,
                 comms::field::IntValue<Test12_FieldBase, std::uint64_t, comms::option::def::AvailableLengthLimit>
             >,
-            comms::option::RemLengthMemberField<0>
+            comms::option::def::RemLengthMemberField<0>
         >;
 
 public:
@@ -1162,7 +1162,7 @@ class Test14_Field : public
                 comms::option::def::FixedLength<3>,
                 comms::option::def::AvailableLengthLimit>
         >,
-        comms::option::RemLengthMemberField<0>
+        comms::option::def::RemLengthMemberField<0>
     >
 {
     using Base =
@@ -1176,7 +1176,7 @@ class Test14_Field : public
                     comms::option::def::FixedLength<3>,
                     comms::option::def::AvailableLengthLimit>
             >,
-            comms::option::RemLengthMemberField<0>
+            comms::option::def::RemLengthMemberField<0>
         >;
 
 public:
@@ -1298,7 +1298,7 @@ void FieldsTestSuite2::test16()
 {
     typedef comms::field::BitmaskValue<
         comms::Field<BigEndianOpt>,
-        comms::option::FixedLength<4>,
+        comms::option::def::FixedLength<4>,
         comms::option::def::AvailableLengthLimit
     > Field;
 
@@ -1427,7 +1427,7 @@ class Test17_BundleField : public
             Test17_LengthField<>,
             comms::field::String<FieldsTestSuite2::BeFieldBase>
         >,
-        comms::option::RemLengthMemberField<0>
+        comms::option::def::RemLengthMemberField<0>
     >
 {
     using Base =
@@ -1437,7 +1437,7 @@ class Test17_BundleField : public
                 Test17_LengthField<>,
                 comms::field::String<FieldsTestSuite2::BeFieldBase>
             >,
-            comms::option::RemLengthMemberField<0>
+            comms::option::def::RemLengthMemberField<0>
         >;
 
 public:
@@ -1496,7 +1496,7 @@ void FieldsTestSuite2::test18()
     using Field =
         comms::field::String<
             BeFieldBase,
-            comms::option::SequenceSizeFieldPrefix<LengthField>
+            comms::option::def::SequenceSizeFieldPrefix<LengthField>
         >;
 
     do {
@@ -1550,7 +1550,7 @@ void FieldsTestSuite2::test19()
     using Field =
         comms::field::String<
             BeFieldBase,
-            comms::option::SequenceSerLengthFieldPrefix<LengthField>
+            comms::option::def::SequenceSerLengthFieldPrefix<LengthField>
         >;
 
     do {
@@ -1605,8 +1605,8 @@ void FieldsTestSuite2::test20()
         comms::field::ArrayList<
             BeFieldBase,
             comms::field::IntValue<BeFieldBase, std::uint16_t>,
-            comms::option::SequenceSizeFieldPrefix<LengthField>,
-            comms::option::SequenceElemFixedSerLengthFieldPrefix<LengthField>
+            comms::option::def::SequenceSizeFieldPrefix<LengthField>,
+            comms::option::def::SequenceElemFixedSerLengthFieldPrefix<LengthField>
         >;
 
     do {
@@ -1678,8 +1678,8 @@ void FieldsTestSuite2::test22()
         comms::field::IntValue<
             BeFieldBase,
             std::uint16_t,
-            comms::option::ValidNumValueRange<0, 0>,
-            comms::option::FailOnInvalid<>
+            comms::option::def::ValidNumValueRange<0, 0>,
+            comms::option::def::FailOnInvalid<>
         >;
 
     using Field =
@@ -1892,8 +1892,8 @@ void FieldsTestSuite2::test28()
         comms::field::ArrayList<
             BeFieldBase,
             comms::field::IntValue<BeFieldBase, std::uint16_t>,
-            comms::option::SequenceSerLengthFieldPrefix<LengthField>,
-            comms::option::SequenceElemFixedSerLengthFieldPrefix<LengthField>
+            comms::option::def::SequenceSerLengthFieldPrefix<LengthField>,
+            comms::option::def::SequenceElemFixedSerLengthFieldPrefix<LengthField>
         >;
 
     do {
@@ -1932,7 +1932,7 @@ void FieldsTestSuite2::test29()
     } while (false);
 }
 
-using Test30_FieldBase = comms::Field<comms::option::BigEndian>;
+using Test30_FieldBase = comms::Field<comms::option::def::BigEndian>;
 
 template <typename...>
 class Test30_Mem1 : public
@@ -2058,7 +2058,7 @@ void FieldsTestSuite2::test31()
             comms::Field<BigEndianOpt>,
             std::uint16_t
         >,
-        comms::option::SequenceSizeFieldPrefix<
+        comms::option::def::SequenceSizeFieldPrefix<
             comms::field::IntValue<
                 comms::Field<BigEndianOpt>,
                 std::uint8_t
@@ -2092,7 +2092,7 @@ void FieldsTestSuite2::test32()
             comms::Field<BigEndianOpt>,
             std::uint16_t
         >,
-        comms::option::SequenceSerLengthFieldPrefix<
+        comms::option::def::SequenceSerLengthFieldPrefix<
             comms::field::IntValue<
                 comms::Field<BigEndianOpt>,
                 std::uint8_t
@@ -2123,7 +2123,7 @@ void FieldsTestSuite2::test33()
     typedef comms::field::ArrayList<
         comms::Field<BigEndianOpt>,
         std::uint8_t,
-        comms::option::SequenceSizeFieldPrefix<
+        comms::option::def::SequenceSizeFieldPrefix<
             comms::field::IntValue<
                 comms::Field<BigEndianOpt>,
                 std::uint8_t
@@ -2152,7 +2152,7 @@ void FieldsTestSuite2::test34()
     typedef comms::field::ArrayList<
         comms::Field<BigEndianOpt>,
         std::uint8_t,
-        comms::option::SequenceSerLengthFieldPrefix<
+        comms::option::def::SequenceSerLengthFieldPrefix<
             comms::field::IntValue<
                 comms::Field<BigEndianOpt>,
                 std::uint8_t
@@ -2180,7 +2180,7 @@ void FieldsTestSuite2::test35()
 {
     typedef comms::field::String<
         comms::Field<BigEndianOpt>,
-        comms::option::SequenceSerLengthFieldPrefix<
+        comms::option::def::SequenceSerLengthFieldPrefix<
             comms::field::IntValue<
                 comms::Field<BigEndianOpt>,
                 std::uint8_t
@@ -2209,7 +2209,7 @@ void FieldsTestSuite2::test36()
 {
     typedef comms::field::String<
         comms::Field<BigEndianOpt>,
-        comms::option::SequenceSizeFieldPrefix<
+        comms::option::def::SequenceSizeFieldPrefix<
             comms::field::IntValue<
                 comms::Field<BigEndianOpt>,
                 std::uint8_t
@@ -2275,8 +2275,8 @@ void FieldsTestSuite2::test39()
     typedef comms::field::IntValue<
         comms::Field<BigEndianOpt>,
         std::int16_t,
-        comms::option::VarLength<1, 4>,
-        comms::option::NumValueSerOffset<-1900>
+        comms::option::def::VarLength<1, 4>,
+        comms::option::def::NumValueSerOffset<-1900>
     > Field;
 
     static_assert(!Field::isVersionDependent(), "Invalid version dependency assumption");

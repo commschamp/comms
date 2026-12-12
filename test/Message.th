@@ -79,25 +79,25 @@ private:
         comms::ErrorStatus expectedErrStatus = comms::ErrorStatus::Success);
 
     using CommonOptions = std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::IdInfoInterface,
-        comms::option::ReadIterator<const std::uint8_t*>,
-        comms::option::WriteIterator<std::uint8_t*>,
-        comms::option::ValidCheckInterface,
-        comms::option::LengthInfoInterface,
-        comms::option::Handler<comms::EmptyHandler>,
-        comms::option::NameInterface
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::app::IdInfoInterface,
+        comms::option::app::ReadIterator<const std::uint8_t*>,
+        comms::option::app::WriteIterator<std::uint8_t*>,
+        comms::option::app::ValidCheckInterface,
+        comms::option::app::LengthInfoInterface,
+        comms::option::app::Handler<comms::EmptyHandler>,
+        comms::option::app::NameInterface
     >;
 
     using BeMessageBase =
         comms::Message<
-            comms::option::BigEndian,
+            comms::option::def::BigEndian,
             CommonOptions
         >;
 
     using LeMessageBase =
         comms::Message<
-            comms::option::LittleEndian,
+            comms::option::def::LittleEndian,
             CommonOptions
         >;
 
@@ -121,12 +121,12 @@ private:
 
     using BasicCommonOptions =
         std::tuple<
-            comms::option::MsgIdType<MessageType>
+            comms::option::def::MsgIdType<MessageType>
         >;
 
     using BeBasicMessageBase =
         comms::Message<
-            comms::option::BigEndian,
+            comms::option::def::BigEndian,
             BasicCommonOptions
         >;
 
@@ -147,13 +147,13 @@ private:
 
     using ReadOnlyCommonOptions =
         std::tuple<
-            comms::option::MsgIdType<MessageType>,
-            comms::option::ReadIterator<const std::uint8_t*>
+            comms::option::def::MsgIdType<MessageType>,
+            comms::option::app::ReadIterator<const std::uint8_t*>
         >;
 
     using BeReadOnlyMessageBase =
         comms::Message<
-            comms::option::BigEndian,
+            comms::option::def::BigEndian,
             ReadOnlyCommonOptions
         >;
 
@@ -162,13 +162,13 @@ private:
 
     using WriteOnlyCommonOptions =
         std::tuple<
-            comms::option::MsgIdType<MessageType>,
-            comms::option::WriteIterator<std::back_insert_iterator<std::vector<std::uint8_t> > >
+            comms::option::def::MsgIdType<MessageType>,
+            comms::option::app::WriteIterator<std::back_insert_iterator<std::vector<std::uint8_t> > >
         >;
 
     using BeWriteOnlyMessageBase =
         comms::Message<
-            comms::option::BigEndian,
+            comms::option::def::BigEndian,
             WriteOnlyCommonOptions
         >;
 
@@ -189,13 +189,13 @@ private:
 
     using LengthOnlyCommonOptions =
         std::tuple<
-            comms::option::MsgIdType<MessageType>,
-            comms::option::LengthInfoInterface
+            comms::option::def::MsgIdType<MessageType>,
+            comms::option::app::LengthInfoInterface
         >;
 
     using BeLengthOnlyMessageBase =
         comms::Message<
-            comms::option::BigEndian,
+            comms::option::def::BigEndian,
             LengthOnlyCommonOptions
         >;
 
@@ -242,8 +242,8 @@ private:
     using BeRefreshableMessageBase =
         comms::Message<
             CommonOptions,
-            comms::option::BigEndian,
-            comms::option::RefreshInterface
+            comms::option::def::BigEndian,
+            comms::option::app::RefreshInterface
         >;
 
     static_assert(BeRefreshableMessageBase::hasMsgIdType(), "Wrong interface");
@@ -266,9 +266,9 @@ private:
 
     using NoIdMsgBase =
         comms::Message<
-            comms::option::BigEndian,
-            comms::option::ReadIterator<const std::uint8_t*>,
-            comms::option::WriteIterator<std::uint8_t*>
+            comms::option::def::BigEndian,
+            comms::option::app::ReadIterator<const std::uint8_t*>,
+            comms::option::app::WriteIterator<std::uint8_t*>
         >;
 
     static_assert(!NoIdMsgBase::hasMsgIdType(), "Wrong interface");
@@ -290,8 +290,8 @@ private:
 
     using NoEndianMsgBase =
         comms::Message<
-            comms::option::ReadIterator<const std::uint8_t*>,
-            comms::option::WriteIterator<std::uint8_t*>
+            comms::option::app::ReadIterator<const std::uint8_t*>,
+            comms::option::app::WriteIterator<std::uint8_t*>
         >;
 
     static_assert(!NoEndianMsgBase::hasMsgIdType(), "Wrong interface");
@@ -312,10 +312,10 @@ private:
 
     using BoolHandlerMsgBase =
         comms::Message<
-            comms::option::MsgIdType<MessageType>,
-            comms::option::Handler<BoolHandler>,
-            comms::option::IdInfoInterface,
-            comms::option::BigEndian
+            comms::option::def::MsgIdType<MessageType>,
+            comms::option::app::Handler<BoolHandler>,
+            comms::option::app::IdInfoInterface,
+            comms::option::def::BigEndian
         >;
 
     using BoolHandlerMsg1 = Message1<BoolHandlerMsgBase>;
@@ -363,19 +363,19 @@ private:
 
     class SomeDummyBitfield : public
         comms::field::Bitfield<
-            comms::Field<comms::option::BigEndian>,
+            comms::Field<comms::option::def::BigEndian>,
             std::tuple<
-                comms::field::IntValue<comms::Field<comms::option::BigEndian>, uint8_t, comms::option::FixedBitLength<4> >,
-                comms::field::IntValue<comms::Field<comms::option::BigEndian>, uint8_t, comms::option::FixedBitLength<4> >
+                comms::field::IntValue<comms::Field<comms::option::def::BigEndian>, uint8_t, comms::option::def::FixedBitLength<4> >,
+                comms::field::IntValue<comms::Field<comms::option::def::BigEndian>, uint8_t, comms::option::def::FixedBitLength<4> >
             >
         >
     {
         using Base =
             comms::field::Bitfield<
-                comms::Field<comms::option::BigEndian>,
+                comms::Field<comms::option::def::BigEndian>,
                 std::tuple<
-                    comms::field::IntValue<comms::Field<comms::option::BigEndian>, uint8_t, comms::option::FixedBitLength<4> >,
-                    comms::field::IntValue<comms::Field<comms::option::BigEndian>, uint8_t, comms::option::FixedBitLength<4> >
+                    comms::field::IntValue<comms::Field<comms::option::def::BigEndian>, uint8_t, comms::option::def::FixedBitLength<4> >,
+                    comms::field::IntValue<comms::Field<comms::option::def::BigEndian>, uint8_t, comms::option::def::FixedBitLength<4> >
                 >
             >;
 
@@ -386,29 +386,29 @@ private:
     using ExtraVersionTransport =
         std::tuple<
             comms::field::IntValue<
-                comms::Field<comms::option::BigEndian>,
+                comms::Field<comms::option::def::BigEndian>,
                 std::uint16_t,
-                comms::option::DefaultNumValue<5>
+                comms::option::def::DefaultNumValue<5>
             >,
             SomeDummyBitfield
         >;
 
     struct ExtraTransportMessageBase : public
         comms::Message<
-            comms::option::BigEndian,
+            comms::option::def::BigEndian,
             CommonOptions,
-            comms::option::ExtraTransportFields<ExtraVersionTransport>,
-            comms::option::VersionInExtraTransportFields<0>,
-            comms::option::RefreshInterface
+            comms::option::def::ExtraTransportFields<ExtraVersionTransport>,
+            comms::option::def::VersionInExtraTransportFields<0>,
+            comms::option::app::RefreshInterface
         >
     {
         using Base =
             comms::Message<
-                comms::option::BigEndian,
+                comms::option::def::BigEndian,
                 CommonOptions,
-                comms::option::ExtraTransportFields<ExtraVersionTransport>,
-                comms::option::VersionInExtraTransportFields<0>,
-                comms::option::RefreshInterface
+                comms::option::def::ExtraTransportFields<ExtraVersionTransport>,
+                comms::option::def::VersionInExtraTransportFields<0>,
+                comms::option::app::RefreshInterface
             >;
     public:
         COMMS_MSG_TRANSPORT_FIELDS_NAMES(version, dummy);
@@ -677,122 +677,122 @@ void MessageTestSuite::test11()
 {
     using Msg1 =
         comms::Message<
-            comms::option::BigEndian,
-            comms::option::MsgIdType<MessageType>
+            comms::option::def::BigEndian,
+            comms::option::def::MsgIdType<MessageType>
         >;
 
     static_assert(!std::has_virtual_destructor<Msg1>::value, "Error");
 
     using Msg2 =
         comms::Message<
-            comms::option::BigEndian,
-            comms::option::MsgIdType<MessageType>,
-            comms::option::ReadIterator<const char*>
+            comms::option::def::BigEndian,
+            comms::option::def::MsgIdType<MessageType>,
+            comms::option::app::ReadIterator<const char*>
         >;
 
     static_assert(std::has_virtual_destructor<Msg2>::value, "Error");
 
     using Msg3 =
         comms::Message<
-            comms::option::BigEndian,
-            comms::option::MsgIdType<MessageType>,
-            comms::option::ReadIterator<const char*>,
-            comms::option::NoVirtualDestructor
+            comms::option::def::BigEndian,
+            comms::option::def::MsgIdType<MessageType>,
+            comms::option::app::ReadIterator<const char*>,
+            comms::option::app::NoVirtualDestructor
         >;
 
     static_assert(!std::has_virtual_destructor<Msg3>::value, "Error");
 
     using Msg4 =
         comms::Message<
-            comms::option::BigEndian,
-            comms::option::MsgIdType<MessageType>,
-            comms::option::WriteIterator<char*>
+            comms::option::def::BigEndian,
+            comms::option::def::MsgIdType<MessageType>,
+            comms::option::app::WriteIterator<char*>
         >;
 
     static_assert(std::has_virtual_destructor<Msg4>::value, "Error");
 
     using Msg5 =
         comms::Message<
-            comms::option::BigEndian,
-            comms::option::MsgIdType<MessageType>,
-            comms::option::WriteIterator<char*>,
-            comms::option::NoVirtualDestructor
+            comms::option::def::BigEndian,
+            comms::option::def::MsgIdType<MessageType>,
+            comms::option::app::WriteIterator<char*>,
+            comms::option::app::NoVirtualDestructor
         >;
 
     static_assert(!std::has_virtual_destructor<Msg5>::value, "Error");
 
     using Msg6 =
         comms::Message<
-            comms::option::BigEndian,
-            comms::option::MsgIdType<MessageType>,
-            comms::option::IdInfoInterface
+            comms::option::def::BigEndian,
+            comms::option::def::MsgIdType<MessageType>,
+            comms::option::app::IdInfoInterface
         >;
 
     static_assert(std::has_virtual_destructor<Msg6>::value, "Error");
 
     using Msg7 =
         comms::Message<
-            comms::option::BigEndian,
-            comms::option::MsgIdType<MessageType>,
-            comms::option::IdInfoInterface,
-            comms::option::NoVirtualDestructor
+            comms::option::def::BigEndian,
+            comms::option::def::MsgIdType<MessageType>,
+            comms::option::app::IdInfoInterface,
+            comms::option::app::NoVirtualDestructor
         >;
 
     static_assert(!std::has_virtual_destructor<Msg7>::value, "Error");
 
     using Msg8 =
         comms::Message<
-            comms::option::BigEndian,
-            comms::option::MsgIdType<MessageType>,
-            comms::option::ValidCheckInterface
+            comms::option::def::BigEndian,
+            comms::option::def::MsgIdType<MessageType>,
+            comms::option::app::ValidCheckInterface
         >;
 
     static_assert(std::has_virtual_destructor<Msg8>::value, "Error");
 
     using Msg9 =
         comms::Message<
-            comms::option::BigEndian,
-            comms::option::MsgIdType<MessageType>,
-            comms::option::ValidCheckInterface,
-            comms::option::NoVirtualDestructor
+            comms::option::def::BigEndian,
+            comms::option::def::MsgIdType<MessageType>,
+            comms::option::app::ValidCheckInterface,
+            comms::option::app::NoVirtualDestructor
         >;
 
     static_assert(!std::has_virtual_destructor<Msg9>::value, "Error");
 
     using Msg10 =
         comms::Message<
-            comms::option::BigEndian,
-            comms::option::MsgIdType<MessageType>,
-            comms::option::LengthInfoInterface
+            comms::option::def::BigEndian,
+            comms::option::def::MsgIdType<MessageType>,
+            comms::option::app::LengthInfoInterface
         >;
 
     static_assert(std::has_virtual_destructor<Msg10>::value, "Error");
 
     using Msg11 =
         comms::Message<
-            comms::option::BigEndian,
-            comms::option::MsgIdType<MessageType>,
-            comms::option::LengthInfoInterface,
-            comms::option::NoVirtualDestructor
+            comms::option::def::BigEndian,
+            comms::option::def::MsgIdType<MessageType>,
+            comms::option::app::LengthInfoInterface,
+            comms::option::app::NoVirtualDestructor
         >;
 
     static_assert(!std::has_virtual_destructor<Msg11>::value, "Error");
 
     using Msg12 =
         comms::Message<
-            comms::option::BigEndian,
-            comms::option::MsgIdType<MessageType>,
-            comms::option::RefreshInterface
+            comms::option::def::BigEndian,
+            comms::option::def::MsgIdType<MessageType>,
+            comms::option::app::RefreshInterface
         >;
 
     static_assert(std::has_virtual_destructor<Msg12>::value, "Error");
 
     using Msg13 =
         comms::Message<
-            comms::option::BigEndian,
-            comms::option::MsgIdType<MessageType>,
-            comms::option::RefreshInterface,
-            comms::option::NoVirtualDestructor
+            comms::option::def::BigEndian,
+            comms::option::def::MsgIdType<MessageType>,
+            comms::option::app::RefreshInterface,
+            comms::option::app::NoVirtualDestructor
         >;
 
     static_assert(!std::has_virtual_destructor<Msg13>::value, "Error");
@@ -1940,21 +1940,21 @@ void MessageTestSuite::test39()
     TS_ASSERT_EQUALS(handler.getCustomCount(), 1U);
     TS_ASSERT_EQUALS(handler.getBaseCount(), 0U);
 
-    using Dispatcher2 = comms::MsgDispatcher<comms::option::ForceDispatchPolymorphic>;
+    using Dispatcher2 = comms::MsgDispatcher<comms::option::app::ForceDispatchPolymorphic>;
     static_assert(Dispatcher2::isDispatchPolymorphic<AllMessages>(), "Invalid dispatch");
     interface = static_cast<BeBasicMessageBase*>(&msg2);
     Dispatcher2::dispatch<AllMessages>(msg2.doGetId(), *interface, handler);
     TS_ASSERT_EQUALS(handler.getCustomCount(), 2U);
     TS_ASSERT_EQUALS(handler.getBaseCount(), 0U);
 
-    using Dispatcher3 = comms::MsgDispatcher<comms::option::ForceDispatchStaticBinSearch>;
+    using Dispatcher3 = comms::MsgDispatcher<comms::option::app::ForceDispatchStaticBinSearch>;
     static_assert(Dispatcher3::isDispatchStaticBinSearch<AllMessages>(), "Invalid dispatch");
     interface = static_cast<BeBasicMessageBase*>(&msg3);
     Dispatcher3::dispatch<AllMessages>(msg3.doGetId(), *interface, handler);
     TS_ASSERT_EQUALS(handler.getCustomCount(), 3U);
     TS_ASSERT_EQUALS(handler.getBaseCount(), 0U);
 
-    using Dispatcher4 = comms::MsgDispatcher<comms::option::ForceDispatchLinearSwitch>;
+    using Dispatcher4 = comms::MsgDispatcher<comms::option::app::ForceDispatchLinearSwitch>;
     static_assert(Dispatcher4::isDispatchLinearSwitch<AllMessages>(), "Invalid dispatch");
     interface = static_cast<BeBasicMessageBase*>(&msg90);
     Dispatcher4::dispatch<AllMessages>(msg90.doGetId(), *interface, handler);

@@ -29,14 +29,14 @@ public:
 
 private:
 
-    using BigEndianField = comms::Field<comms::option::BigEndian>;
+    using BigEndianField = comms::Field<comms::option::def::BigEndian>;
 
     class IdWithFlagsField : public
          comms::field::Bitfield<
             BigEndianField,
             std::tuple<
-                comms::field::IntValue<BigEndianField, std::uint8_t, comms::option::FixedBitLength<4> >,
-                comms::field::EnumValue<BigEndianField, MessageType, comms::option::FixedBitLength<4> >
+                comms::field::IntValue<BigEndianField, std::uint8_t, comms::option::def::FixedBitLength<4> >,
+                comms::field::EnumValue<BigEndianField, MessageType, comms::option::def::FixedBitLength<4> >
             >
         >
     {
@@ -44,8 +44,8 @@ private:
             comms::field::Bitfield<
                 BigEndianField,
                 std::tuple<
-                    comms::field::IntValue<BigEndianField, std::uint8_t, comms::option::FixedBitLength<4> >,
-                    comms::field::EnumValue<BigEndianField, MessageType, comms::option::FixedBitLength<4> >
+                    comms::field::IntValue<BigEndianField, std::uint8_t, comms::option::def::FixedBitLength<4> >,
+                    comms::field::EnumValue<BigEndianField, MessageType, comms::option::def::FixedBitLength<4> >
                 >
             >;
     public:
@@ -59,13 +59,13 @@ private:
 
     using IfOptions =
         std::tuple<
-            comms::option::MsgIdType<MessageType>,
-            comms::option::BigEndian,
-            comms::option::IdInfoInterface,
-            comms::option::ReadIterator<const char*>,
-            comms::option::WriteIterator<char*>,
-            comms::option::LengthInfoInterface,
-            comms::option::ExtraTransportFields<ExtraTransportFields>
+            comms::option::def::MsgIdType<MessageType>,
+            comms::option::def::BigEndian,
+            comms::option::app::IdInfoInterface,
+            comms::option::app::ReadIterator<const char*>,
+            comms::option::app::WriteIterator<char*>,
+            comms::option::app::LengthInfoInterface,
+            comms::option::def::ExtraTransportFields<ExtraTransportFields>
         >;
 
     struct Interface : public
@@ -78,9 +78,9 @@ private:
 
     using BasicInterfaceOptions =
         std::tuple<
-            comms::option::MsgIdType<MessageType>,
-            comms::option::BigEndian,
-            comms::option::ExtraTransportFields<ExtraTransportFields>
+            comms::option::def::MsgIdType<MessageType>,
+            comms::option::def::BigEndian,
+            comms::option::def::ExtraTransportFields<ExtraTransportFields>
         >;
 
     struct NonPolymorphicInterface : public
@@ -106,7 +106,7 @@ private:
             TInterface,
             TAllMessages,
             TNextLayer,
-            comms::option::ExtendingClass<CustomMsgIdLayer<TInterface, TAllMessages, TNextLayer, TOptions...> >,
+            comms::option::def::ExtendingClass<CustomMsgIdLayer<TInterface, TAllMessages, TNextLayer, TOptions...> >,
             TOptions...
         >
     {
@@ -116,9 +116,10 @@ private:
                 TInterface,
                 TAllMessages,
                 TNextLayer,
-                comms::option::ExtendingClass<CustomMsgIdLayer<TInterface, TAllMessages, TNextLayer, TOptions...> >,
+                comms::option::def::ExtendingClass<CustomMsgIdLayer<TInterface, TAllMessages, TNextLayer, TOptions...> >,
                 TOptions...
             >;
+
     public:
         using Field = typename Base::Field;
         using MsgIdType = typename Base::MsgIdType;
@@ -175,7 +176,7 @@ private:
             TInterface,
             AllMessages1<TInterface>,
             comms::frame::MsgDataLayer<>,
-            comms::option::SupportGenericMessage<comms::GenericMessage<TInterface> >
+            comms::option::app::SupportGenericMessage<comms::GenericMessage<TInterface> >
         >
     {
         using Base =
@@ -183,7 +184,7 @@ private:
                 TInterface,
                 AllMessages1<TInterface>,
                 comms::frame::MsgDataLayer<>,
-                comms::option::SupportGenericMessage<comms::GenericMessage<TInterface> >
+                comms::option::app::SupportGenericMessage<comms::GenericMessage<TInterface> >
             >;
     public:
         COMMS_FRAME_LAYERS_NAMES_OUTER(id, payload);
@@ -195,8 +196,8 @@ private:
             TInterface,
             AllMessages1<TInterface>,
             comms::frame::MsgDataLayer<>,
-            comms::option::SupportGenericMessage<comms::GenericMessage<TInterface> >,
-            comms::option::InPlaceAllocation
+            comms::option::app::SupportGenericMessage<comms::GenericMessage<TInterface> >,
+            comms::option::app::InPlaceAllocation
         >
     {
         using Base =
@@ -204,8 +205,8 @@ private:
                 TInterface,
                 AllMessages1<TInterface>,
                 comms::frame::MsgDataLayer<>,
-                comms::option::SupportGenericMessage<comms::GenericMessage<TInterface> >,
-                comms::option::InPlaceAllocation
+                comms::option::app::SupportGenericMessage<comms::GenericMessage<TInterface> >,
+                comms::option::app::InPlaceAllocation
             >;
     public:
         COMMS_FRAME_LAYERS_NAMES_OUTER(id, payload);
