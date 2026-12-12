@@ -73,8 +73,9 @@ namespace comms
 ///     @li @ref comms::option::app::NoVirtualDestructor - Force the destructor to be
 ///         non-virtual, even if there are virtual functions in use.
 /// @headerfile comms/Message.h
-/// @see COMMS_MSG_TRANSPORT_FIELDS_NAMES()
-/// @see COMMS_MSG_TRANSPORT_FIELDS_ACCESS()
+/// @see @ref comms::isMessage()
+/// @see #COMMS_MSG_TRANSPORT_FIELDS_NAMES()
+/// @see #COMMS_MSG_TRANSPORT_FIELDS_ACCESS()
 template <typename... TOptions>
 class Message : public details::MessageInterfaceBuilderT<TOptions...>
 {
@@ -517,28 +518,27 @@ protected:
 #endif // #ifdef FOR_DOXYGEN_DOC_ONLY
 };
 
-/// @brief Upcast type of the message object to comms::Message in order to have
+/// @brief Upcast type of the message object to @ref comms::Message in order to have
 ///     access to its internal types.
+/// @related comms::Message
 template <typename... TOptions>
-inline
-Message<TOptions...>& toMessage(Message<TOptions...>& msg)
+inline auto toMessage(Message<TOptions...>& msg) -> decltype(msg)
 {
     return msg;
 }
 
-/// @brief Upcast type of the message object to comms::Message in order to have
+/// @brief Upcast type of the message object to @ref comms::Message in order to have
 ///     access to its internal types.
+/// @related comms::Message
 template <typename... TOptions>
-inline
-const Message<TOptions...>& toMessage(const Message<TOptions...>& msg)
+inline auto toMessage(const Message<TOptions...>& msg) -> decltype(msg)
 {
     return msg;
 }
 
 /// @brief Compile time check of of whether the type
 ///     is a message.
-/// @details Checks existence of @b InterfaceOptions inner
-///     type.
+/// @details Checks existence of @ref comms::Message::InterfaceOptions "InterfaceOptions" inner type.
 template <typename T>
 constexpr bool isMessage()
 {

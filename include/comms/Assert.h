@@ -141,11 +141,6 @@ private:
 #ifndef COMMS_ASSERT
 #ifndef NDEBUG
 
-// NOSTDLIB definition is treated as COMMS_NOSTDLIB for backward compatiblity
-#if defined(NOSTDLIB) && !defined(COMMS_NOSTDLIB)
-#define COMMS_NOSTDLIB
-#endif
-
 /// @cond DOCUCMENT_AM_ASSERT_FUNCTION
 #ifndef __ASSERT_FUNCTION
 #define COMMS_ASSERT_FUNCTION_STR __FUNCTION__
@@ -181,11 +176,5 @@ private:
 
 #endif // #ifndef NDEBUG
 #endif // #ifndef COMMS_ASSERT
-
-#ifndef GASSERT
-/// @brief Same as #COMMS_ASSERT
-/// @details Kept for backward compatibility of already written protocols.
-#define GASSERT(expr) COMMS_ASSERT(expr)
-#endif // #ifndef GASSERT
 
 }  // namespace comms

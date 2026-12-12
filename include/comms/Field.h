@@ -27,9 +27,11 @@ namespace comms
 /// @brief Base class to all the field classes.
 /// @details Every custom "field" class should inherit from this one.
 /// @tparam TOptions Zero or more options. The supported options are:
-///     @li comms::option::def::BigEndian or comms::option::def::LittleEndian - Option to
+///     @li @ref comms::option::def::BigEndian, @ref comms::option::def::LittleEndian,
+///         or @ref comms::option::def::SystemEndian - Option to
 ///         specify serialisation endian. If none is provided "Big" endian is
 ///         assumed.
+///     @li @ref comms::option::def::VersionType - Option to specify type used to store protocol version
 /// @headerfile comms/Field.h
 template <typename... TOptions>
 class Field : public details::FieldBase<TOptions...>

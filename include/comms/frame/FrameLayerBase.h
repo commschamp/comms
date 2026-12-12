@@ -1507,13 +1507,8 @@ private:
 /// @brief Upcast protocol layer in order to have
 ///     access to its internal types.
 /// @related comms::frame::FrameLayerBase
-template <
-    typename TField,
-    typename TNextLayer,
-    typename TDerived,
-    typename...  TOptions>
-FrameLayerBase<TField, TNextLayer, TDerived, TOptions...>&
-toFrameLayerBase(FrameLayerBase<TField, TNextLayer, TDerived, TOptions...>& layer)
+template <typename TField, typename TNextLayer, typename TDerived, typename...  TOptions>
+auto toFrameLayerBase(FrameLayerBase<TField, TNextLayer, TDerived, TOptions...>& layer) -> decltype(layer)
 {
     return layer;
 }
@@ -1521,14 +1516,8 @@ toFrameLayerBase(FrameLayerBase<TField, TNextLayer, TDerived, TOptions...>& laye
 /// @brief Upcast protocol layer in order to have
 ///     access to its internal types.
 /// @related comms::frame::FrameLayerBase
-template <
-    typename TField,
-    typename TNextLayer,
-    typename TDerived,
-    typename...  TOptions>
-constexpr
-const FrameLayerBase<TField, TNextLayer, TDerived, TOptions...>&
-toFrameLayerBase(const FrameLayerBase<TField, TNextLayer, TDerived, TOptions...>& layer)
+template <typename TField, typename TNextLayer, typename TDerived, typename...  TOptions>
+auto toFrameLayerBase(const FrameLayerBase<TField, TNextLayer, TDerived, TOptions...>& layer) -> decltype(layer)
 {
     return layer;
 }

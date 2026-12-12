@@ -36,14 +36,8 @@ namespace comms
 ///     @ref page_dispatch tutorial page
 /// @return What the called @b handle() member function of handler object returns.
 /// @note Defined in comms/dispatch.h
-template <
-    typename TAllMessages,
-    typename TId,
-    typename TMsg,
-    typename THandler>
-auto dispatchMsgPolymorphic(TId&& id, TMsg& msg, THandler& handler) ->
-    details::MessageInterfaceDispatchRetType<
-        typename std::decay<decltype(handler)>::type>
+template <typename TAllMessages, typename TId, typename TMsg, typename THandler>
+decltype(auto) dispatchMsgPolymorphic(TId&& id, TMsg& msg, THandler& handler)
 {
     using MsgType = typename std::decay<decltype(msg)>::type;
     static_assert(comms::isMessage<MsgType>(), "msg param must be a valid message");
@@ -64,14 +58,8 @@ auto dispatchMsgPolymorphic(TId&& id, TMsg& msg, THandler& handler) ->
 ///     @ref page_dispatch tutorial page
 /// @return What the called @b handle() member function of handler object returns.
 /// @note Defined in comms/dispatch.h
-template <
-    typename TAllMessages,
-    typename TId,
-    typename TMsg,
-    typename THandler>
-auto dispatchMsgPolymorphic(TId&& id, std::size_t index, TMsg& msg, THandler& handler) ->
-    details::MessageInterfaceDispatchRetType<
-        typename std::decay<decltype(handler)>::type>
+template <typename TAllMessages, typename TId, typename TMsg, typename THandler>
+decltype(auto) dispatchMsgPolymorphic(TId&& id, std::size_t index, TMsg& msg, THandler& handler)
 {
     using MsgType = typename std::decay<decltype(msg)>::type;
     static_assert(comms::isMessage<MsgType>(), "msg param must be a valid message");
@@ -90,13 +78,8 @@ auto dispatchMsgPolymorphic(TId&& id, std::size_t index, TMsg& msg, THandler& ha
 ///     @ref page_dispatch tutorial page.
 /// @return What the called @b handle() member function of handler object returns.
 /// @note Defined in comms/dispatch.h
-template <
-    typename TAllMessages,
-    typename TMsg,
-    typename THandler>
-auto dispatchMsgPolymorphic(TMsg& msg, THandler& handler) ->
-    details::MessageInterfaceDispatchRetType<
-        typename std::decay<decltype(handler)>::type>
+template <typename TAllMessages, typename TMsg, typename THandler>
+decltype(auto) dispatchMsgPolymorphic(TMsg& msg, THandler& handler)
 {
     using MsgType = typename std::decay<decltype(msg)>::type;
     static_assert(comms::isMessage<MsgType>(), "msg param must be a valid message");
@@ -116,10 +99,7 @@ auto dispatchMsgPolymorphic(TMsg& msg, THandler& handler) ->
 /// @return @b true in case the appropriate @b handle() member function of the
 ///     handler object has been called, @b false otherwise.
 /// @note Defined in comms/dispatch.h
-template <
-    typename TAllMessages,
-    typename TId,
-    typename THandler>
+template <typename TAllMessages, typename TId, typename THandler>
 bool dispatchMsgTypePolymorphic(TId&& id, THandler& handler)
 {
     return
@@ -139,10 +119,7 @@ bool dispatchMsgTypePolymorphic(TId&& id, THandler& handler)
 /// @return @b true in case the appropriate @b handle() member function of the
 ///     handler object has been called, @b false otherwise.
 /// @note Defined in comms/dispatch.h
-template <
-    typename TAllMessages,
-    typename TId,
-    typename THandler>
+template <typename TAllMessages, typename TId, typename THandler>
 bool dispatchMsgTypePolymorphic(TId&& id, std::size_t index, THandler& handler)
 {
     return
@@ -162,14 +139,8 @@ bool dispatchMsgTypePolymorphic(TId&& id, std::size_t index, THandler& handler)
 ///     @ref page_dispatch tutorial page
 /// @return What the called @b handle() member function of handler object returns.
 /// @note Defined in comms/dispatch.h
-template <
-    typename TAllMessages,
-    typename TId,
-    typename TMsg,
-    typename THandler>
-auto dispatchMsgStaticBinSearch(TId&& id, std::size_t index, TMsg& msg, THandler& handler) ->
-    details::MessageInterfaceDispatchRetType<
-        typename std::decay<decltype(handler)>::type>
+template <typename TAllMessages, typename TId, typename TMsg, typename THandler>
+decltype(auto) dispatchMsgStaticBinSearch(TId&& id, std::size_t index, TMsg& msg, THandler& handler)
 {
     static_assert(details::allMessagesHaveStaticNumId<TAllMessages>(),
         "All messages in the provided tuple must statically define their numeric ID");
@@ -193,14 +164,8 @@ auto dispatchMsgStaticBinSearch(TId&& id, std::size_t index, TMsg& msg, THandler
 ///     @ref page_dispatch tutorial page.
 /// @return What the called @b handle() member function of handler object returns.
 /// @note Defined in comms/dispatch.h
-template <
-    typename TAllMessages,
-    typename TId,
-    typename TMsg,
-    typename THandler>
-auto dispatchMsgStaticBinSearch(TId&& id, TMsg& msg, THandler& handler) ->
-    details::MessageInterfaceDispatchRetType<
-        typename std::decay<decltype(handler)>::type>
+template <typename TAllMessages, typename TId, typename TMsg, typename THandler>
+decltype(auto) dispatchMsgStaticBinSearch(TId&& id, TMsg& msg, THandler& handler)
 {
     static_assert(details::allMessagesHaveStaticNumId<TAllMessages>(),
         "All messages in the provided tuple must statically define their numeric ID");
@@ -222,13 +187,8 @@ auto dispatchMsgStaticBinSearch(TId&& id, TMsg& msg, THandler& handler) ->
 ///     @ref page_dispatch tutorial page.
 /// @return What the called @b handle() member function of handler object returns.
 /// @note Defined in comms/dispatch.h
-template <
-    typename TAllMessages,
-    typename TMsg,
-    typename THandler>
-auto dispatchMsgStaticBinSearch(TMsg& msg, THandler& handler) ->
-    details::MessageInterfaceDispatchRetType<
-        typename std::decay<decltype(handler)>::type>
+template <typename TAllMessages, typename TMsg, typename THandler>
+decltype(auto) dispatchMsgStaticBinSearch(TMsg& msg, THandler& handler)
 {
     static_assert(details::allMessagesHaveStaticNumId<TAllMessages>(),
         "All messages in the provided tuple must statically define their numeric ID");
@@ -253,10 +213,7 @@ auto dispatchMsgStaticBinSearch(TMsg& msg, THandler& handler) ->
 /// @return @b true in case the appropriate @b handle() member function of the
 ///     handler object has been called, @b false otherwise.
 /// @note Defined in comms/dispatch.h
-template <
-    typename TAllMessages,
-    typename TId,
-    typename THandler>
+template <typename TAllMessages, typename TId, typename THandler>
 bool dispatchMsgTypeStaticBinSearch(TId&& id, THandler& handler)
 {
     static_assert(details::allMessagesHaveStaticNumId<TAllMessages>(),
@@ -279,10 +236,7 @@ bool dispatchMsgTypeStaticBinSearch(TId&& id, THandler& handler)
 /// @return @b true in case the appropriate @b handle() member function of the
 ///     handler object has been called, @b false otherwise.
 /// @note Defined in comms/dispatch.h
-template <
-    typename TAllMessages,
-    typename TId,
-    typename THandler>
+template <typename TAllMessages, typename TId, typename THandler>
 bool dispatchMsgTypeStaticBinSearch(TId&& id, std::size_t index, THandler& handler)
 {
     static_assert(details::allMessagesHaveStaticNumId<TAllMessages>(),
@@ -321,14 +275,8 @@ std::size_t dispatchMsgTypeCountStaticBinSearch(TId&& id)
 ///     @ref page_dispatch tutorial page.
 /// @return What the called @b handle() member function of handler object returns.
 /// @note Defined in comms/dispatch.h
-template <
-    typename TAllMessages,
-    typename TId,
-    typename TMsg,
-    typename THandler>
-auto dispatchMsgLinearSwitch(TId&& id, TMsg& msg, THandler& handler) ->
-    details::MessageInterfaceDispatchRetType<
-        typename std::decay<decltype(handler)>::type>
+template <typename TAllMessages, typename TId, typename TMsg, typename THandler>
+decltype(auto) dispatchMsgLinearSwitch(TId&& id, TMsg& msg, THandler& handler)
 {
     static_assert(details::allMessagesHaveStaticNumId<TAllMessages>(),
         "All messages in the provided tuple must statically define their numeric ID");
@@ -352,14 +300,8 @@ auto dispatchMsgLinearSwitch(TId&& id, TMsg& msg, THandler& handler) ->
 ///     @ref page_dispatch tutorial page.
 /// @return What the called @b handle() member function of handler object returns.
 /// @note Defined in comms/dispatch.h
-template <
-    typename TAllMessages,
-    typename TId,
-    typename TMsg,
-    typename THandler>
-auto dispatchMsgLinearSwitch(TId&& id, std::size_t index, TMsg& msg, THandler& handler) ->
-    details::MessageInterfaceDispatchRetType<
-        typename std::decay<decltype(handler)>::type>
+template <typename TAllMessages, typename TId, typename TMsg, typename THandler>
+decltype(auto) dispatchMsgLinearSwitch(TId&& id, std::size_t index, TMsg& msg, THandler& handler)
 {
     static_assert(details::allMessagesHaveStaticNumId<TAllMessages>(),
         "All messages in the provided tuple must statically define their numeric ID");
@@ -382,13 +324,8 @@ auto dispatchMsgLinearSwitch(TId&& id, std::size_t index, TMsg& msg, THandler& h
 ///     @ref page_dispatch tutorial page.
 /// @return What the called @b handle() member function of handler object returns.
 /// @note Defined in comms/dispatch.h
-template <
-    typename TAllMessages,
-    typename TMsg,
-    typename THandler>
-auto dispatchMsgLinearSwitch(TMsg& msg, THandler& handler) ->
-    details::MessageInterfaceDispatchRetType<
-        typename std::decay<decltype(handler)>::type>
+template <typename TAllMessages, typename TMsg, typename THandler>
+decltype(auto) dispatchMsgLinearSwitch(TMsg& msg, THandler& handler)
 {
     static_assert(details::allMessagesHaveStaticNumId<TAllMessages>(),
         "All messages in the provided tuple must statically define their numeric ID");
@@ -413,10 +350,7 @@ auto dispatchMsgLinearSwitch(TMsg& msg, THandler& handler) ->
 /// @return @b true in case the appropriate @b handle() member function of the
 ///     handler object has been called, @b false otherwise.
 /// @note Defined in comms/dispatch.h
-template <
-    typename TAllMessages,
-    typename TId,
-    typename THandler>
+template <typename TAllMessages, typename TId, typename THandler>
 bool dispatchMsgTypeLinearSwitch(TId&& id, THandler& handler)
 {
     static_assert(details::allMessagesHaveStaticNumId<TAllMessages>(),
@@ -439,10 +373,7 @@ bool dispatchMsgTypeLinearSwitch(TId&& id, THandler& handler)
 /// @return @b true in case the appropriate @b handle() member function of the
 ///     handler object has been called, @b false otherwise.
 /// @note Defined in comms/dispatch.h
-template <
-    typename TAllMessages,
-    typename TId,
-    typename THandler>
+template <typename TAllMessages, typename TId, typename THandler>
 bool dispatchMsgTypeLinearSwitch(TId&& id, std::size_t index, THandler& handler)
 {
     static_assert(details::allMessagesHaveStaticNumId<TAllMessages>(),
@@ -480,30 +411,25 @@ constexpr bool dispatchMsgIsDirect(TMsg&& msg, THandler&& handler)
 
 namespace details
 {
+
 template <typename TAllMessages>
 class DispatchMsgHelper
 {
 public:
     template <typename TMsg, typename THandler>
-    static auto dispatchMsg(TMsg& msg, THandler& handler) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchMsg(TMsg& msg, THandler& handler)
     {
         return dispatchMsgInternal(msg, handler, HandlerAdjustedTag<TMsg, THandler>());
     }
 
     template <typename TId, typename TMsg, typename THandler>
-    static auto dispatchMsg(TId&& id, TMsg& msg, THandler& handler) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchMsg(TId&& id, TMsg& msg, THandler& handler)
     {
         return dispatchMsgInternal(std::forward<TId>(id), msg, handler, HandlerAdjustedTag<TMsg, THandler>());
     }
 
     template <typename TId, typename TMsg, typename THandler>
-    static auto dispatchMsg(TId&& id, std::size_t index, TMsg& msg, THandler& handler) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchMsg(TId&& id, std::size_t index, TMsg& msg, THandler& handler)
     {
         return dispatchMsgInternal(std::forward<TId>(id), index, msg, handler, HandlerAdjustedTag<TMsg, THandler>());
     }
@@ -568,49 +494,37 @@ private:
         >;
 
     template <typename TMsg, typename THandler, typename... TParams>
-    static auto dispatchMsgInternal(TMsg& msg, THandler& handler, PolymorphicTag<TParams...>) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchMsgInternal(TMsg& msg, THandler& handler, PolymorphicTag<TParams...>)
     {
         return comms::dispatchMsgPolymorphic<TAllMessages>(msg, handler);
     }
 
     template <typename TMsg, typename THandler, typename... TParams>
-    static auto dispatchMsgInternal(TMsg& msg, THandler& handler, StaticBinSearchTag<TParams...>) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchMsgInternal(TMsg& msg, THandler& handler, StaticBinSearchTag<TParams...>)
     {
         return comms::dispatchMsgStaticBinSearch<TAllMessages>(msg, handler);
     }
 
     template <typename TId, typename TMsg, typename THandler, typename... TParams>
-    static auto dispatchMsgInternal(TId&& id, TMsg& msg, THandler& handler, PolymorphicTag<TParams...>) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchMsgInternal(TId&& id, TMsg& msg, THandler& handler, PolymorphicTag<TParams...>)
     {
         return comms::dispatchMsgPolymorphic<TAllMessages>(std::forward<TId>(id), msg, handler);
     }
 
     template <typename TId, typename TMsg, typename THandler, typename... TParams>
-    static auto dispatchMsgInternal(TId&& id, TMsg& msg, THandler& handler, StaticBinSearchTag<TParams...>) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchMsgInternal(TId&& id, TMsg& msg, THandler& handler, StaticBinSearchTag<TParams...>)
     {
         return comms::dispatchMsgStaticBinSearch<TAllMessages>(std::forward<TId>(id), msg, handler);
     }
 
     template <typename TId, typename TMsg, typename THandler, typename... TParams>
-    static auto dispatchMsgInternal(TId&& id, std::size_t index, TMsg& msg, THandler& handler, PolymorphicTag<TParams...>) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchMsgInternal(TId&& id, std::size_t index, TMsg& msg, THandler& handler, PolymorphicTag<TParams...>)
     {
         return comms::dispatchMsgPolymorphic<TAllMessages>(std::forward<TId>(id), index, msg, handler);
     }
 
     template <typename TId, typename TMsg, typename THandler, typename... TParams>
-    static auto dispatchMsgInternal(TId&& id, std::size_t index, TMsg& msg, THandler& handler, StaticBinSearchTag<TParams...>) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchMsgInternal(TId&& id, std::size_t index, TMsg& msg, THandler& handler, StaticBinSearchTag<TParams...>)
     {
         return comms::dispatchMsgStaticBinSearch<TAllMessages>(std::forward<TId>(id), index, msg, handler);
     }
@@ -659,14 +573,8 @@ private:
 /// @see @ref dispatchMsgIsPolymorphic()
 /// @see @ref dispatchMsgIsStaticBinSearch()
 /// @see @ref dispatchMsgIsDirect();
-template <
-    typename TAllMessages,
-    typename TId,
-    typename TMsg,
-    typename THandler>
-auto dispatchMsg(TId&& id, TMsg& msg, THandler& handler) ->
-    details::MessageInterfaceDispatchRetType<
-        typename std::decay<decltype(handler)>::type>
+template <typename TAllMessages, typename TId, typename TMsg, typename THandler>
+decltype(auto) dispatchMsg(TId&& id, TMsg& msg, THandler& handler)
 {
     return details::DispatchMsgHelper<TAllMessages>::dispatchMsg(std::forward<TId>(id), msg, handler);
 }
@@ -689,14 +597,8 @@ auto dispatchMsg(TId&& id, TMsg& msg, THandler& handler) ->
 /// @see @ref dispatchMsgIsPolymorphic()
 /// @see @ref dispatchMsgIsStaticBinSearch()
 /// @see @ref dispatchMsgIsDirect();
-template <
-    typename TAllMessages,
-    typename TId,
-    typename TMsg,
-    typename THandler>
-auto dispatchMsg(TId&& id, std::size_t index, TMsg& msg, THandler& handler) ->
-    details::MessageInterfaceDispatchRetType<
-        typename std::decay<decltype(handler)>::type>
+template <typename TAllMessages, typename TId, typename TMsg, typename THandler>
+decltype(auto) dispatchMsg(TId&& id, std::size_t index, TMsg& msg, THandler& handler)
 {
     return details::DispatchMsgHelper<TAllMessages>::dispatchMsg(std::forward<TId>(id), index, msg, handler);
 }
@@ -717,13 +619,8 @@ auto dispatchMsg(TId&& id, std::size_t index, TMsg& msg, THandler& handler) ->
 /// @see @ref dispatchMsgIsPolymorphic()
 /// @see @ref dispatchMsgIsStaticBinSearch()
 /// @see @ref dispatchMsgIsDirect();
-template <
-    typename TAllMessages,
-    typename TMsg,
-    typename THandler>
-auto dispatchMsg(TMsg& msg, THandler& handler) ->
-    details::MessageInterfaceDispatchRetType<
-        typename std::decay<decltype(handler)>::type>
+template <typename TAllMessages, typename TMsg, typename THandler>
+decltype(auto) dispatchMsg(TMsg& msg, THandler& handler)
 {
     return details::DispatchMsgHelper<TAllMessages>::dispatchMsg(msg, handler);
 }

@@ -67,7 +67,6 @@
 #define COMMS_IS_CLANG true
 #endif // #if defined(__clang__)
 
-#define COMMS_IS_GCC_47_OR_BELOW (COMMS_IS_GCC && (__GNUC__ == 4) && (__GNUC_MINOR__ < 8))
 #define COMMS_IS_GCC_9 (COMMS_IS_GCC && (__GNUC__ == 9))
 #define COMMS_IS_GCC_9_OR_BELOW (COMMS_IS_GCC_9 && (__GNUC__ <= 9))
 #define COMMS_IS_GCC_9_OR_ABOVE (COMMS_IS_GCC_9 && (__GNUC__ >= 9))
@@ -101,7 +100,6 @@
 #define COMMS_IS_MSVC_2017_OR_BELOW (COMMS_IS_MSVC && (_MSC_VER < 1920))
 #define COMMS_IS_MSVC_2015_OR_BELOW (COMMS_IS_MSVC && (_MSC_VER < 1910))
 
-#define COMMS_IS_CPP14 (__cplusplus >= 201402L)
 #define COMMS_IS_CPP17 (__cplusplus >= 201703L)
 #define COMMS_IS_CPP20 (__cplusplus >= 202002L)
 #define COMMS_IS_CPP23 (__cplusplus >= 202302L)
@@ -130,6 +128,8 @@
 #undef COMMS_IS_CPP20
 #define COMMS_IS_CPP20 (__cplusplus >= 201707L)
 #endif
+
+static_assert(COMMS_IS_CPP17, "Minimal C++17 is required");
 
 #define COMMS_CLANG_HAS_STRING_VIEW false
 #define COMMS_CLANG_HAS_VERSION_HEADER false
