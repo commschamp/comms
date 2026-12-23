@@ -63,7 +63,7 @@ jobs:
       fail-fast: false
       matrix:
         type: [Debug, Release, MinSizeRel]
-        cc_ver: [13, 14, 15]
+        cc_ver: [13, 14, 15, 16]
         cpp: [17, 20, 23]
         sanitize: [ON, OFF]
         exclude:
