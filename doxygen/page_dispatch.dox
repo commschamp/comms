@@ -54,7 +54,7 @@
 /// @endcode
 ///
 /// The message types that need to be supported are bundled in
-/// @b std::tuple and named @b AllMessages
+/// `std::tuple` and named @b AllMessages
 /// @code
 /// using AllMessages =
 ///     std::tuple<
@@ -131,7 +131,7 @@
 ///
 /// In case the IDs of the message types in the provided tuple are too sparse,
 /// The registry array will be packed (no holes inside) and binary search
-/// using @b std::lower_bound algorithm is going to be performed. In this case
+/// using `std::lower_bound` algorithm is going to be performed. In this case
 /// the @b DispatchMethod class will also report an ID of the message it is
 /// responsible to handle via virtual function.
 /// @code
@@ -459,7 +459,7 @@
 /// @endcode
 ///
 /// The message types that need to be supported are bundled in
-/// @b std::tuple and named @b AllMessages
+/// `std::tuple` and named @b AllMessages
 /// @code
 /// using AllMessages =
 ///     std::tuple<

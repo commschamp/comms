@@ -877,7 +877,6 @@ protected:
     ///         options ware used for this class.
     ///         This function downcasts @b this pointer to actual message type and
     ///         invokes @b doName() member function.
-    /// @return @b true in case fields were updated, @b false if nothing has changed.
     virtual const char* nameImpl() const override;
 
 #endif // #ifdef FOR_DOXYGEN_DOC_ONLY

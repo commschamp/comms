@@ -9,7 +9,7 @@
 /// @ref page_frame_tutorial page explains how to define new (custom)
 /// protocol layer.
 ///
-/// However, since @b v3.2 COMMS library provides an ability to extend the existing
+/// The COMMS library provides an ability to extend the existing
 /// definition of @ref comms::frame::ChecksumLayer as well as
 /// @ref comms::frame::ChecksumPrefixLayer and customize some bits
 /// and pieces. Let's implement the mentioned above example of supporting
@@ -105,10 +105,10 @@
 ///     comms::frame::ChecksumLayer<
 ///         ChecksumField,
 ///         comms::frame::checksum::Crc_32, // Not really important for this example,
-///                                            // but template parameter type needs to be populated
-///         TNextLayer,          // Next layer in the frame
+///                                         // but template parameter type needs to be populated
+///         TNextLayer,                     // Next layer in the frame
 ///         comms::option::def::ExtendingClass<MyChecksumLayer<TNextLayer> >
-///                              // Make the comms::frame::ChecksumLayer aware of it being extended
+///                                         // Make the comms::frame::ChecksumLayer aware of it being extended
 ///     >
 /// {
 ///     // Repeat definition of the base class
@@ -281,14 +281,14 @@
 ///
 /// template <typename TMessage, typename TAllMessages>
 /// struct Frame1 : public
-///     MyChecksumLayer<                                     // CHECKSUM
+///     MyChecksumLayer<                                  // CHECKSUM
 ///         comms::frame::MsgSizeLayer<                   // SIZE
 ///             common::field::IntValue<FieldBase, std::uint16_t>,
 ///             comms::frame::MsgIdLayer<                 // ID
 ///                 comms::feild::EnumValue<FieldBase, MsgId>,
 ///                 TMessage,
 ///                 TAllMessages,
-///                 comms::field::TransportValueLayer<       // CHECKSUM_TYPE
+///                 comms::field::TransportValueLayer<    // CHECKSUM_TYPE
 ///                     ChecksumType,
 ///                     Message::TransportFieldIdx_checksumType,
 ///                     comms::frame::MsgDataLayer<>      // PAYLOAD

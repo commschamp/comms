@@ -22,6 +22,10 @@
 ///     ValueType& value() { return m_value; }
 ///     const ValueType& value() const { return m_value; }
 ///
+///     // Wrappers around value access
+///     const ValueType& getValue() { return value(); }
+///     template <typename U> void setValue(U&& val) { value() = static_cast<ValueType>(val); }
+///
 ///     // Read
 ///     template <typename TIter>
 ///     comms::ErrorStatus read(TIter& iter, std::size_t len) {...}
@@ -58,7 +62,7 @@
 ///     option to specify the serialisation endian.
 /// @li exhibits some default behaviour which can be modified by
 ///     passing various options from @ref comms::option namespace as additional template
-///     parameters. All the available options are described below in this tutorial.
+///     parameters. Some of the available options are described below in this tutorial.
 /// @li defines @b ValueType inner value storage
 ///     type and provides @b value() member functions to access the stored value.
 /// @li provides @b read() and @b write() member functions to read and write the
@@ -105,7 +109,7 @@
 /// using MyFieldBase = comms::Field<comms::option::def::BigEndian>;
 /// using MyIntField = comms::field::IntValue<MyFieldBase, std::int16_t>;
 /// @endcode
-/// The example above defines a field that uses @b std::int16_t type to store
+/// The example above defines a field that uses `std::int16_t` type to store
 /// its value. The value can be accessed using @b value() member function:
 /// @code
 /// MyIntField intField;
@@ -121,15 +125,15 @@
 /// @subsection sec_field_tutorial_int_value_fixed_length Modifying Serialisation Length
 /// Sometimes protocol specification tries to reduce amount of data transferred over
 /// I/O link. It may define serialisation length of the field that differs
-/// from standard length of basic integral types, such as @b std::int8_t, @b std::uint8_t,
-/// @b std::int16_t, @b std::uint16_t, @b std::int32_t, @b std::uint32_t, ...
+/// from standard length of basic integral types, such as `std::int8_t`, `std::uint8_t`,
+/// `std::int16_t`, `std::uint16_t` `std::int32_t`, `std::uint32_t`, ...
 /// For example, some field may only have values between 0 and 10,0000,000, which
 /// may be encoded using only 3 bytes, and that's what the protocol specifies.
-/// The storage type for such value is going to be @b std::uint32_t, but there is
+/// The storage type for such value is going to be `std::uint32_t`, but there is
 /// a need to limit serialisation length for it. The COMMS library provides
 /// comms::option::def::FixedLength option, that can be used for this purpose.
 /// @code
-/// using MyIntField = comms::field::IntValue<MyFieldBase, std::uint32_t, comms::option::def::FixedLength<3> >;
+/// using MyIntField = comms::field::IntValue<MyFieldBase, std::uint32_t, comms::option::def::FixedLength<3>>;
 /// @endcode
 ///
 /// @subsection sec_field_tutorial_int_value_var_length Variable Serialisation Length
@@ -144,7 +148,7 @@
 /// behaviour:
 /// @code
 /// // Variable length encoding, encoding takes at least 1 byte and at most 4 bytes.
-/// using MyIntField = comms::field::IntValue<MyFieldBase, std::uint32_t, comms::option::def::VarLength<1, 4> >;
+/// using MyIntField = comms::field::IntValue<MyFieldBase, std::uint32_t, comms::option::def::VarLength<1, 4>>;
 /// @endcode
 /// The field's base class (@b MyFieldBase) contains endian information which is
 /// used to determine which part of the value is serialised first.
@@ -153,7 +157,7 @@
 /// There are cases when there is a need to add/subtract some predefined offset
 /// to/from the value of the field when serialisation takes place.
 /// Good example of such case would be serialising a "current year" value.
-/// Most protocols now specify it as an offset from year 2000 or later and
+/// Many protocols specify it as an offset from year 2000 or later and
 /// serialised as a single byte, i.e. to specify year 2015 is to write value 15.
 /// However it may be inconvenient to manually adjust serialised/deserialised
 /// value by predefined offset 2000. To help with such case option
@@ -253,7 +257,8 @@
 /// std::cout << "New distance in tens of mm: " << dist.value() << std::endl; // Prints 50
 /// @endcode
 ///
-/// Methods comms::field::IntValue::getScaled and comms::field::IntValue::setScaled
+/// Methods @ref comms::field::IntValue::getScaled() "getScaled()" and
+/// @ref comms::field::IntValue::setScaled "setScaled()"
 /// take into account scaling ratio provided (with @ref comms::option::def::ScalingRatio option)
 /// to the comms::field::IntValue field. If such option wasn't used
 /// @b comms::option::def::ScalingRatio<1, 1> is assumed.
@@ -373,13 +378,13 @@
 ///     - @ref comms::option::def::UnitsVolts
 ///     - @ref comms::option::def::UnitsKilovolts
 ///
-/// All the units conversion functions reside in comms::units namespace. @b NOTE,
+/// All the units conversion functions reside in comms::units namespace. @b NOTE
 /// that conversion can be applied only between the units of the same type. The
 /// units compitability check is performed at compile time and the compilation
 /// will fail on attempt to set/get incompatible value, such as
 /// setting/getting "seconds" to/from the field specified as containing millimeters.
 ///
-/// The whole units conversion functionality can be useful in a client code,
+/// The whole units conversion functionality can be useful in a client code
 /// that requires usage of particular unit types in its internal calculations. It
 /// can use conversion functions without any need to know scaling ratio and/or
 /// actual units of the field, the @b COMMS library will do all the necessary math
@@ -456,15 +461,15 @@
 /// using BitmaskField = comms::field::BitmaskValue<MyFieldBase>;
 /// @endcode
 /// By default the underlying storage type of the comms::field::BitmaskValue is
-/// @b unsigned, which makes the default serialisation length to be
-/// @b sizeof(unsigned). The modification of the underlying storage type as
+/// `std::uintmax_t`, which makes the default serialisation length to be
+/// `sizeof(std::uintmax_t)`. The modification of the underlying storage type as
 /// well as serialisation length can be done using comms::option::def::FixedLength
 /// option (see @ref sec_field_tutorial_int_value_fixed_length). The underlying
 /// type will always be some unsigned integral type. If the serialisation length
-/// is specified to be 1 byte, the underlying storage type is @b std::uint8_t,
-/// if the serialisation length is 2 bytes, the underlying storage type is @b std::uint16_t,
+/// is specified to be 1 byte, the underlying storage type is `std::uint8_t`,
+/// if the serialisation length is 2 bytes, the underlying storage type is `std::uint16_t`,
 /// if the serialisation length is 3 or 4 bytes, the underlying storage type is
-/// @b std::uin32_t, etc...
+/// `std::uin32_t`, etc...
 /// @code
 /// using BitmaskField_1byte = comms::field::BitmaskValue<MyFieldBase, comms::option::def::FixedLength<1> >;
 /// static_assert(std::is_same_v<BitmaskField_1byte::ValueType, std::uint8_t>, "std::uint8_t type is expected");
@@ -491,7 +496,7 @@
 /// usage of @ref comms::option::def::BitmaskReservedBits alias option. The template
 /// parameters of the option specify mask for reserved bits as well as their
 /// expected values. The check for the reserved bits values is performed inside
-/// @b comms::field::BitmaskValue::valid() member function.
+/// @ref comms::field::BitmaskValue::valid() "valid()" member function.
 /// @code
 /// using MyBitmask =
 ///     comms::field::BitmaskValue<
@@ -540,12 +545,12 @@
 ///     }
 /// }
 /// @endcode
-/// @b NOTE, that provided names have found their way to @b BitIdx enum type, and
-/// got prefixed with @b BitIdx_. This indices may be used with
-/// comms::field::BitmaskValue::getBitValue() and comms::field::BitmaskValue::setBitValue()
+/// @b NOTE that provided names have found their way to @b BitIdx enum type, and
+/// got prefixed with @b BitIdx_. These indices may be used with
+/// @ref comms::field::BitmaskValue::getBitValue() "getBitValue()" and @ref comms::field::BitmaskValue::setBitValue() "setBitValue()"
 /// member functions.
 ///
-/// Also note, that there is automatically generated @b BitIdx_numOfValues
+/// Also note that there is automatically generated @b BitIdx_numOfValues
 /// value to indicate end of the names list.
 ///
 /// Due to the fact that the provided bit names may have @b =val suffixes, it
@@ -683,15 +688,15 @@
 /// @li The summary of all the "bit" lengths of all the members must be divisible
 ///     by 8, i.e. to be packed in any number of bytes without leaving a single
 ///     bit undefined.
-/// @li The member of the bitfield may be any numeric field (comms::field::IntValue,
-///     comms::field::EnumValue, and comms::field::BitmaskValue), that support
+/// @li The member of the bitfield may be any numeric field (@ref comms::field::IntValue,
+///     @ref comms::field::EnumValue, and @ref comms::field::BitmaskValue), that support
 ///     @ref comms::option::def::FixedBitLength option.
 ///
 /// Every member of the bitfield may use all the supported options. The
-/// comms::field::Bitfield itself may receive only options listed in its class
+/// @ref comms::field::Bitfield itself may receive only options listed in its class
 /// description.
 ///
-/// To get an access to the member fields use @b value() member function:
+/// To get an access to the member fields use @ref comms::field::Bitfield::value() "value()" member function:
 /// @code
 /// SerialConfigField serialConfigField;
 /// ...
@@ -715,7 +720,7 @@
 /// It would be convenient to access the member fields by name, rather than
 /// by index with <a href="http://en.cppreference.com/w/cpp/utility/tuple/get">std::get</a>.
 /// It can be achieved by using
-/// COMMS_FIELD_MEMBERS_NAMES() macro inside field definition class.
+/// #COMMS_FIELD_MEMBERS_NAMES() macro inside field definition class.
 /// @code
 /// class SerialConfigField : public comms::field::Bitfield<...>
 /// {
@@ -740,37 +745,37 @@
 ///     };
 ///
 ///     // Accessor to "baud" field
-///     auto field_baud() -> decltype(std::get<FieldIdx_baud>(value()))
+///     decltype(auto) field_baud()
 ///     {
 ///         return std::get<FieldIdx_baud>(value());
 ///     }
 ///
 ///     // Accessor to const "baud" field
-///     auto field_baud() const -> decltype(std::get<FieldIdx_baud>(value()))
+///     decltype(auto) field_baud() const
 ///     {
 ///         return std::get<FieldIdx_baud>(value());
 ///     }
 ///
 ///     // Accessor to "parity" field
-///     auto field_parity() -> decltype(std::get<FieldIdx_parity>(value()))
+///     decltype(auto) field_parity()
 ///     {
 ///         return std::get<FieldIdx_parity>(value());
 ///     }
 ///
 ///     // Accessor to const "parity" field
-///     auto field_parity() const -> decltype(std::get<FieldIdx_parity>(value()))
+///     decltype(auto) field_parity() const
 ///     {
 ///         return std::get<FieldIdx_parity>(value());
 ///     }
 ///
 ///     // Accessor to "flags" field
-///     auto field_flags() -> decltype(std::get<FieldIdx_flags>(value()))
+///     decltype(auto) field_flags()
 ///     {
 ///         return std::get<FieldIdx_flags>(value());
 ///     }
 ///
 ///     // Accessor to const "flags" field
-///     auto field_flags() const -> decltype(std::get<FieldIdx_flags>(value()))
+///     decltype(auto) field_flags() const
 ///     {
 ///         return std::get<FieldIdx_flags>(value());
 ///     }
@@ -781,7 +786,7 @@
 ///     using Field_flags = ...;
 /// };
 /// @endcode
-/// @b NOTE, that provided names @b baud, @b parity, and @b flags, have
+/// @b NOTE that provided names @b baud, @b parity, and @b flags, have
 /// found their way to the following definitions:
 /// @li @b FieldIdx enum. The names are prefixed with @b FieldIdx_. The
 ///     @b FieldIdx_nameOfValues value is automatically added at the end.
@@ -836,7 +841,7 @@
 ///         std::tuple<
 ///             comms::field::IntValue<MyFieldBase, std::int16_t> // 2 bytes int value
 ///             comms::field::EnumValue<MyFieldBase, SomeEnum>, // 1 byte enum value
-///             comms::field::BitmaskValue<MyFieldBase, comms::option::def::FixedLength<1> > // 1 byte bitmask
+///             comms::field::BitmaskValue<MyFieldBase, comms::option::def::FixedLength<1>> // 1 byte bitmask
 ///         >
 ///     >;
 ///
@@ -857,7 +862,7 @@
 /// assert(es == comms::ErrorStatus::Success); // No error is expected
 /// assert(outData.size() == 4); // Expected 2 bytes for IntValue, 1 byte for EnumValue and 1 byte for BitmaskValue
 /// @endcode
-/// The default behaviour of comms::field::Bundle may be extended with options.
+/// The default behaviour of @ref comms::field::Bundle may be extended with options.
 /// Please refer to the class documentation for the list of supported options.
 ///
 /// Just like with the @ref sec_field_tutorial_bitfield, the names to the
@@ -904,7 +909,7 @@
 /// @section sec_field_tutorial_array_list Array List Fields
 /// Some communication protocols may define messages that transmit sequence
 /// of similar fields and/or raw data buffers. To make it easier to handle, the
-/// COMMS library provides comms::field::ArrayList field which provide a required
+/// COMMS library provides @ref comms::field::ArrayList field which provide a required
 /// interface to properly handle such sequences of data. It supports a
 /// sequence of raw bytes
 /// @code
@@ -932,13 +937,13 @@
 /// @subsection sec_field_tutorial_array_list_size_prefix Prefixing with Size Information
 /// Very often variable size sequences of raw bytes or other fields get
 /// prefixed with size information. The default behaviour of the
-/// comms::field::ArrayList is to read until the end of the buffer. Having
+/// @ref comms::field::ArrayList is to read until the end of the buffer. Having
 /// sequence prefixed with number of elements to follow, allows earlier
 /// termination of the read operation, and allows having other independent
-/// fields to be appended after the sequence. The comms::field::ArrayList
+/// fields to be appended after the sequence. The @ref comms::field::ArrayList
 /// class supports @ref comms::option::def::SequenceSizeFieldPrefix option that allows
-/// to specify type of the size field (usually a variant of comms::field::IntValue)
-/// to be serialised before the contents of comms::field::ArrayList being
+/// to specify type of the size field (usually a variant of @ref comms::field::IntValue)
+/// to be serialised before the contents of @ref comms::field::ArrayList being
 /// serialised. For example, the serialised raw bytes sequence is prefixed with
 /// 2 bytes of size information:
 /// @code
@@ -1055,7 +1060,7 @@
 /// is successfully read, its value must be forced upon the sequence somehow
 /// before the read operation of the sequence takes place. To help with such
 /// forcing, @ref comms::option::def::SequenceSizeForcingEnabled option was introduced.
-/// When this option used, the comms::field::ArrayList::forceReadElemCount member
+/// When this option used, the @ref comms::field::ArrayList::forceReadElemCount() "forceReadElemCount()" member
 /// function of the field may be used to force number of elements that follow.
 /// @code
 /// using MyFieldBase = comms::Field<comms::option::def::BigEndian>;
@@ -1108,8 +1113,8 @@
 /// such information becomes available. It is similar to
 /// @ref sec_field_tutorial_array_list_detached_size_prefix. The option
 /// @ref comms::option::def::SequenceElemLengthForcingEnabled needs to be used when
-/// defining the field type, and @ref comms::field::ArrayList::forceReadElemLength()
-/// and @ref comms::field::ArrayList::clearReadElemLengthForcing() functions to
+/// defining the field type, and @ref comms::field::ArrayList::forceReadElemLength() "forceReadElemLength()"
+/// and @ref comms::field::ArrayList::clearReadElemLengthForcing() "clearReadElemLengthForcing()" functions to
 /// set/clear the forcing information.
 /// @code
 /// // Common base class for all the fields
@@ -1221,7 +1226,7 @@
 /// assert((myList.value())[4] == 0x4); // Fourth element
 /// assert(std::distance(&InputBuffer[0], readIter) == 8); // Consumed only 4 element (2 bytes each)
 /// @endcode
-/// @b NOTE, that comms::option::def::SequenceFixedSize option insures existence of
+/// @b NOTE that comms::option::def::SequenceFixedSize option insures existence of
 /// the right number of elements "on the wire", but doesn't influence number
 /// of elements in the newly created list field:
 /// @code
@@ -1375,7 +1380,7 @@
 /// ...
 /// assert(outputBuf[31] == 0U);
 /// @endcode
-/// @b NOTE, that the example above uses @ref comms::option::def::SequenceTrailingFieldSuffix
+/// @b NOTE that the example above uses @ref comms::option::def::SequenceTrailingFieldSuffix
 /// option, rather than @ref comms::option::def::SequenceTerminationFieldSuffix.
 /// The options slightly differ. The "termination" one
 /// (@ref comms::option::def::SequenceTerminationFieldSuffix) forces the field to
@@ -1385,7 +1390,7 @@
 /// in the example above). When the read is complete, it just consumes the
 /// termination character. Both options, however, force the termination
 /// character to be appended at the end during write operation. @n
-/// <b>Also note</b>, that size limit is specified (using @ref comms::option::def::SequenceFixedSize)
+/// <b>Also note</b> that size limit is specified (using @ref comms::option::def::SequenceFixedSize)
 /// to be 31. One more byte is added by the "trailing" suffix to complete to 32
 /// bytes.
 ///
@@ -1412,12 +1417,15 @@
 /// definition, only in application customization.
 ///
 /// @section sec_field_tutorial_fp_value Floating Point Value Fields
-/// Floating point value fields (comms::field::FloatValue) are very similar to
+/// Floating point value fields (@ref comms::field::FloatValue) are very similar to
 /// @ref sec_field_tutorial_int_value, but use @b float or @b double as its
 /// internal storage type. They abstract the IEEE 754 floating point
 /// values, which are serialised "as is" with either big or little endian
 /// encoding. The floating point value fields also support
 /// @ref sec_field_tutorial_int_value_units conversions.
+/// @code
+/// using MyFloat = comms::field::FloatValue<MyFieldBase, float>;
+/// @endcode
 ///
 /// @section sec_field_tutorial_optional Optional Fields
 /// Some protocols may define optional fields, which may exist or be missing
@@ -1425,7 +1433,7 @@
 /// "flags" bitmask field which specifies whether the following field exists or
 /// missing. The optional field may also be tentative, i.e. if there is enough
 /// data in the input buffer it exists, and missing otherwise. The COMMS
-/// library provides comms::field::Optional which is a mere wrapper around
+/// library provides @ref comms::field::Optional which is a mere wrapper around
 /// other fields and provides an ability to set the optional state of the field.
 /// Let's do the example of the int32 field existence based on bit 0 in processing bitmask:
 /// @code
@@ -1656,57 +1664,57 @@
 ///
 ///     // Initialize internal storage as "prop1"
 ///     template <typename... TArgs>
-///     auto initField_prop1(TArgs&&... args) -> decltype(initField<FieldIdx_prop1>(std::forward<TArgs>(args)...))
+///     decltype(auto) initField_prop1(TArgs&&... args)
 ///     {
 ///         return initField<FieldIdx_prop1>(std::forward<TArgs>(args)...)
 ///     }
 ///
 ///     // Access internal storage already initialized as "prop1"
-///     auto accessField_prop1() -> decltype(accessField<FieldIdx_prop1>())
+///     decltype(auto) accessField_prop1()
 ///     {
 ///         return accessField<FieldIdx_prop1>();
 ///     }
 ///
 ///     // Access internal storage already initialized as "prop1" (const variant)
-///     auto accessField_prop1() const -> decltype(accessField<FieldIdx_prop1>())
+///     decltype(auto) accessField_prop1() const
 ///     {
 ///         return accessField<FieldIdx_prop1>();
 ///     }
 ///
 ///     // Initialize internal storage as "prop2"
 ///     template <typename... TArgs>
-///     auto initField_prop2(TArgs&&... args) -> decltype(initField<FieldIdx_prop2>(std::forward<TArgs>(args)...))
+///     decltype(auto) initField_prop2(TArgs&&... args)
 ///     {
 ///         return initField<FieldIdx_prop2>(std::forward<TArgs>(args)...)
 ///     }
 ///
 ///     // Access internal storage already initialized as "prop2"
-///     auto accessField_prop2() -> decltype(accessField<FieldIdx_prop2>())
+///     decltype(auto) accessField_prop2()
 ///     {
 ///         return accessField<FieldIdx_prop2>();
 ///     }
 ///
 ///     // Access internal storage already initialized as "prop2" (const variant)
-///     auto accessField_prop2() const -> decltype(accessField<FieldIdx_prop2>())
+///     decltype(auto) accessField_prop2() const
 ///     {
 ///         return accessField<FieldIdx_prop2>();
 ///     }
 ///
 ///     // Initialize internal storage as "prop3"
 ///     template <typename... TArgs>
-///     auto initField_prop3(TArgs&&... args) -> decltype(initField<FieldIdx_prop3>(std::forward<TArgs>(args)...))
+///     decltype(auto) initField_prop3(TArgs&&... args)
 ///     {
 ///         return initField<FieldIdx_prop3>(std::forward<TArgs>(args)...)
 ///     }
 ///
 ///     // Access internal storage already initialized as "prop3"
-///     auto accessField_prop3() -> decltype(accessField<FieldIdx_prop3>())
+///     decltype(auto) accessField_prop3()
 ///     {
 ///         return accessField<FieldIdx_prop3>();
 ///     }
 ///
 ///     // Access internal storage already initialized as "prop3" (const variant)
-///     auto accessField_prop3() const -> decltype(accessField<FieldIdx_prop3>())
+///     decltype(auto) accessField_prop3() const
 ///     {
 ///         return accessField<FieldIdx_prop3>();
 ///     }
@@ -1717,7 +1725,7 @@
 ///     using Field_prop3 = ...;
 /// };
 /// @endcode
-/// @b NOTE, that the provided names have propagated into definition of @b FieldIdx
+/// @b NOTE that the provided names have propagated into definition of @b FieldIdx
 /// enum, all @b initField_* and @b accessField_* functions, as well as
 /// inner @b Field_* types definitions.
 ///
@@ -1826,7 +1834,7 @@
 ///     ...
 /// };
 /// @endcode
-/// The default constructed comms::field::Variant object from the examples above
+/// The default constructed @ref comms::field::Variant object from the examples above
 /// has an "invalid" state, i.e. hasn't been initialized and doesn't contain any
 /// valid field. It can be changed by providing @ref comms::option::def::DefaultVariantIndex
 /// option.
@@ -1965,9 +1973,9 @@
 ///     template <typename TIter>
 ///     comms::ErrorStatus read(TIter& iter, std::size_t len)
 ///     {
-///         using Base = std::decay_t<decltype(comms::field::toFieldBase(*this))>;
+///         using BaseInternal = std::decay_t<decltype(comms::field::toFieldBase(*this))>;
 ///
-///         auto es = Base::template readUntilAndUpdateLen<FieldIdx_value>(iter, len);
+///         auto es = BaseInternal::template readUntilAndUpdateLen<FieldIdx_value>(iter, len);
 ///         if (es != comms::ErrorStatus::Success) {
 ///             return es;
 ///         }
@@ -1989,20 +1997,20 @@
 /// (instead of default one). Other classes may contain some inner logic to
 /// perform various optimisations if there is no custom @b read.
 /// Failure to specify this option may result in incorrect behaviour.
-/// @li If @b Base type is not specified manually, then it can be obtained using
+/// @li If @b Base type is not available, then it can be obtained using
 /// @ref comms::field::toFieldBase(). function.
 /// @li The @ref comms::field::Bundle class has set of member functions for partial
 /// reads. Thise operations can be either non-modifying input length parameter
-/// (@ref comms::field::Bundle::readFrom(), @ref comms::field::Bundle::readUntil(),
-/// and @ref comms::field::Bundle::readFromUntil()) or modifying
-/// (@ref comms::field::Bundle::readFromAndUpdateLen(), @ref comms::field::Bundle::readUntilAndUpdateLen(),
-/// and @ref comms::field::Bundle::readFromUntilAndUpdateLen()). The latter
+/// (@ref comms::field::Bundle::readFrom() "readFrom()", @ref comms::field::Bundle::readUntil() "readUntil()",
+/// and @ref comms::field::Bundle::readFromUntil() "readFromUntil()") or modifying
+/// (@ref comms::field::Bundle::readFromAndUpdateLen() "readFromAndUpdateLen()", @ref comms::field::Bundle::readUntilAndUpdateLen() "readUntilAndUpdateLen()",
+/// and @ref comms::field::Bundle::readFromUntilAndUpdateLen() "readFromUntilAndUpdateLen()"). The latter
 /// can be used to automatically reduce remaining length value.
 ///
 /// @subsection sec_field_tutorial_common_options_validation Custom Value Validation Logic
 /// Every field provides @b valid() member function to validate the internal value.
 /// By default, every internal value of the field is considered to be valid, i.e.
-/// the @b valid() function will always return true.
+/// the @ref comms::Field::valid() "valid()" function will always return true.
 ///
 /// One of the ways to provide custom validation logic is to extend the field
 /// definition and implement @b valid() member function:
@@ -2062,10 +2070,6 @@
 ///         comms::option::def::ValidNumValue<0>
 ///     >;
 /// @endcode
-/// @b WARNING: Some older compilers (@b gcc-4.7) fail to compile valid C++11 code
-/// that allows usage of multiple @ref comms::option::def::ValidNumValueRange options. If this is
-/// the case, please don't pass more than one @ref comms::option::def::ValidNumValueRange option.
-///
 /// There is a also a convenience reserved bits checked option
 /// for use with bitmasks (comms::field::BitmaskValue). Many bitmask fields
 /// may have one or several reserved bits with predefined values they must contain.
@@ -2164,7 +2168,7 @@
 /// };
 /// @endcode
 /// @b NOTE usage of @ref comms::option::def::HasCustomWrite option. It is
-/// required to let prevent field holding @ref comms::MessageBase
+/// required to prevent field holding @ref comms::MessageBase
 /// class from attempting to optimize write operation due to possible incorrect
 /// behavior.
 ///
@@ -2174,24 +2178,24 @@
 /// info may influence whether some fields exist, as well as modify other
 /// aspects of the fields, such as validity ranges.
 ///
-/// Every field provides @b setVersion() member function used to notify it about
-/// the version change and @b isVersionDependent() one to inquire at compile time
+/// Every field provides @ref comms::Field::setVersion() "setVersion()" member function used to notify it about
+/// the version change and @ref comms::Field::isVersionDependent() "isVersionDependent()" one to inquire at compile time
 /// whether the field contents may change after such notification.
-/// For most fields @b setVersion() function does nothing and
+/// For most fields @ref comms::Field::setVersion() "setVersion()" function does nothing and
 /// returns @b false, meaning the field has @b NOT been updated (similar to
 /// @ref sec_field_tutorial_common_options_refresh). For complex fields, such
-/// as comms::field::Bitfield or comms::field::Bundle, the default behaviour is
-/// to invoke @b setVersion() member function of each member field and return @b true
+/// as @ref comms::field::Bitfield or @ref comms::field::Bundle, the default behaviour is
+/// to invoke @ref comms::Field::setVersion() "setVersion()" member function of each member field and return @b true
 /// if @b any of the calls returned @b true. For @ref comms::field::ArrayList
 /// fields, the version information may be stored inside (only if the element's
-/// @b isVersionDependent() member function returns @b true) and used to notify
+/// @ref comms::Field::isVersionDependent() "isVersionDependent()" member function returns @b true) and used to notify
 /// every new field that is being read during @b read operation.
 ///
 /// Usually, the default version handling provided by the @b COMMS library is
 /// good enough. However, there may be cases when custom operation needs to
 /// be performed during version update. For example, there is integral value
 /// field with valid values range [0, 5]. There is a need to report field as
-/// being invalid for any other numbers for all version up to @b 5. However, since
+/// being invalid for any other numbers for all versions up to @b 5. However, since
 /// version @b 6 the range is extended to [0, 10]. It can be defined as following:
 /// @code
 /// class MyInt : public
@@ -2229,11 +2233,11 @@
 ///     VersionType m_version = 0;
 /// };
 /// @endcode
-/// @b NOTE, the usage of @ref comms::option::def::HasCustomVersionUpdate option. It
-/// marks the defined field as "version dependent" and as the result its @b
-/// isVersionDependent() member function will return @b true.
+/// @b NOTE the usage of @ref comms::option::def::HasCustomVersionUpdate option. It
+/// marks the defined field as "version dependent" and as the result its
+/// @ref comms::Field::isVersionDependent() "isVersionDependent()" member function will return @b true.
 ///
-/// Also @b NOTE, that by default the @b VersionType inner type is defined to
+/// Also @b NOTE that by default the @b VersionType inner type is defined to
 /// be @b unsigned. If there is a need to change that, the @ref
 /// comms::option::def::VersionType needs to be passed to the definition of the
 /// common base class of all the fields:
@@ -2250,7 +2254,7 @@
 /// invalid values, such as the message must be dropped when some field has
 /// an invalid value. It is easy to implement by forcing @b read() operation on
 /// such field to fail when reading an invalid value is recognised. The COMMS
-/// library provides comms::option::def::FailOnInvalid option to help with such task.
+/// library provides @ref comms::option::def::FailOnInvalid option to help with such task.
 /// For example:
 /// @code
 /// using MyFieldBase = comms::Field<comms::option::def::BigEndian>;
@@ -2317,8 +2321,8 @@
 /// @subsection sec_field_tutorial_common_options_empty_ser Empty Serialisation
 /// Some protocols may define some constants which are NOT being sent over I/O
 /// link. Sometimes it may be useful to still treat these values as message fields.
-/// Usage of @ref comms::option::def::EmptySerialization (or @ref
-/// comms::option::def::EmptySerialisation for those who prefer British spelling) can
+/// Usage of @ref comms::option::def::EmptySerialization (or
+/// @ref comms::option::def::EmptySerialisation for those who prefer British spelling) can
 /// be used to achieve such effect.
 /// @code
 /// using MyField = comms::field::IntValue<
@@ -2358,7 +2362,7 @@
 ///         comms::option::def::DefaultNumValue<5>,
 ///         comms::option::def::ValidNumValueRange<5, 1000>
 /// @endcode
-/// Please @b note, that current implementation gives preference to the options
+/// Please @b note that current implementation gives preference to the options
 /// defined @b earlier. That's why @b TExtraOpts... should be listed before any
 /// other options. It will allow setting other default value needed by the application,
 /// and/or override the valid values ranges (using @ref comms::option::def::ValidRangesClear).
@@ -2410,7 +2414,7 @@
 /// @endcode
 /// The comms::Field class provides @b readData() and @b writeData() protected
 /// member functions that serialise data using endian provided as an option
-/// to the class. It makes sense to inherit from comms::Field with right
+/// to the class. It makes sense to inherit from @ref comms::Field with right
 /// option and reuse these functions inside:
 /// @code
 /// class MyField : public comms::Field<comms::option::def::BigEndian>

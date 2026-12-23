@@ -9,14 +9,14 @@
 /// @ref page_frame_tutorial page explains how to define new (custom)
 /// protocol layer.
 ///
-/// @b NOTE, that @ref comms::frame::MsgIdLayer class
+/// @b NOTE that @ref comms::frame::MsgIdLayer class
 /// contains significant amount of compile time logic of choosing the best
 /// code based on provided options as well as available polymorphic interface
 /// messages being read and/or written. It is very impractical to try to
 /// implement something similar from scratch or copy-paste the existing
 /// definition and introduce required changes.
 ///
-/// Since @b v1.2 COMMS library provides an ability to extend the existing
+/// The COMMS library provides an ability to extend the existing
 /// definition of @ref comms::frame::MsgIdLayer and customize some bits
 /// and pieces. Let's implement the mentioned example of sharing the same byte
 /// for numeric ID and some flags.

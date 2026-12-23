@@ -9,7 +9,7 @@
 /// @ref page_frame_tutorial page explains how to define new (custom)
 /// protocol layer.
 ///
-/// However, since @b v3.2 COMMS library provides an ability to extend the existing
+/// The COMMS library provides an ability to extend the existing
 /// definition of @ref comms::frame::TransportValueLayer and customize some bits
 /// and pieces. Let's implement the mentioned example of sharing the same byte
 /// for message version and some flags.
@@ -134,15 +134,15 @@
 /// template <typename TNextLayer>
 /// class VersionAndFlagsLayer : public
 ///     comms::frame::TransportValueLayer<
-///         VersionAndFlagsField,   // Used field that contains version and flags
+///         VersionAndFlagsField, // Used field that contains version and flags
 ///         std::numeric_limit<std::size_t>::max(),
-///                              // Index inside the field inside message's transportFields(),
-///                              // irrelevant for this situation, because the interface splits
-///                              // the information into two separate fields.
+///                               // Index inside the field inside message's transportFields(),
+///                               // irrelevant for this situation, because the interface splits
+///                               // the information into two separate fields.
 ///
-///         TNextLayer,          // Next layer in the frame
+///         TNextLayer,           // Next layer in the frame
 ///         comms::option::def::ExtendingClass<VersionAndFlagsLayer<TNextLayer> >
-///                              // Make the comms::frame::TransportValueLayer aware of it being extended
+///                               // Make the comms::frame::TransportValueLayer aware of it being extended
 ///     >
 /// {
 ///     // Repeat definition of the base class
@@ -230,7 +230,7 @@
 ///
 /// } // namespace my_prot
 /// @endcode
-/// @b NOTE, that the common @ref page_define_prot_interface had to split the
+/// @b NOTE that the common @ref page_define_prot_interface had to split the
 /// @b version + @b flags bitfield into two separate fields, because in order to properly
 /// support protocol versioning the @b COMMS library requires a version to reside in the
 /// separate extra transport field index to which is passed to the interface definition

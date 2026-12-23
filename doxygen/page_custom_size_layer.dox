@@ -8,7 +8,7 @@
 /// @ref page_frame_tutorial page explains how to define new (custom)
 /// protocol layer.
 ///
-/// However, since @b v1.2 COMMS library provides an ability to extend the existing
+/// The COMMS library provides an ability to extend the existing
 /// definition of @ref comms::frame::MsgSizeLayer and customize some bits
 /// and pieces. Let's implement the mentioned example of sharing the same byte
 /// for message length and some flags.
@@ -17,7 +17,7 @@
 /// @code
 /// ID | SIZE | PAYLOAD
 /// @endcode
-/// @b Note, that @b ID layer, which is responsible to create proper message
+/// @b Note that @b ID layer, which is responsible to create proper message
 /// object, precedes the @b SIZE one.
 ///
 /// First of all let's define the @ref page_define_prot_interface, which
@@ -190,7 +190,7 @@
 /// Member function that is invoked to prepare
 /// the field value before its write (serialization). After the function returns,
 /// the @ref comms::frame::MsgSizeLayer will invoke @b write member function
-/// of the passed field in order to serialize it. Note, that the message object is
+/// of the passed field in order to serialize it. Note that the message object is
 /// passed by the pointer. There may be cases when @b doUpdate() member
 /// function is going to be called without having actual message object being
 /// present. In this case the @b msg parameter will be @b nullptr.
@@ -306,7 +306,7 @@
 ///
 /// template <typename TMessage, typename TAllMessages>
 /// struct Frame2 : public
-///     MsgSizeAndFlagsLayer<                                        // SIZE + FLAGS
+///     MsgSizeAndFlagsLayer<                                     // SIZE + FLAGS
 ///         comms::frame::MsgIdLayer<                             // ID
 ///             comms::feild::EnumValue<FieldBase, MsgId>
 ///             TMessage,
@@ -315,7 +315,7 @@
 ///                 comms::field::IntValue<FieldBase, std::uint8_t>,
 ///                 0U,
 ///                 comms::frame::MsgDataLayer<>,                 // PAYLOAD
-///                 comms::option::def::PseudoValue                  // Make flags "pseudo"
+///                 comms::option::def::PseudoValue               // Make flags "pseudo"
 ///             >
 ///         >
 ///     >
