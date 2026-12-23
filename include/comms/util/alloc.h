@@ -13,8 +13,8 @@
 
 #pragma once
 
-#include "comms/CompileControl.h"
 #include "comms/Assert.h"
+#include "comms/CompileControl.h"
 #include "comms/dispatch.h"
 #include "comms/util/Tuple.h"
 #include "comms/util/type_traits.h"

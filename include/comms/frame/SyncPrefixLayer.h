@@ -12,6 +12,7 @@
 
 #pragma once
 
+#include "comms/Assert.h"
 #include "comms/CompileControl.h"
 #include "comms/frame/details/SyncPrefixLayerBase.h"
 #include "comms/frame/details/SyncPrefixLayerOptionsParser.h"

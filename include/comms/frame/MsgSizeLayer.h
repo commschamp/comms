@@ -12,6 +12,7 @@
 
 #pragma once
 
+#include "comms/Assert.h"
 #include "comms/CompileControl.h"
 #include "comms/details/tag.h"
 #include "comms/field/IntValue.h"
