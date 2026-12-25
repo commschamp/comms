@@ -17,6 +17,13 @@ CC_ENABLE_WARNINGS()
 #include <cstdint>
 #include <iterator>
 
+#if COMMS_IS_GCC_16 && defined(NDEBUG) && (COMMS_IS_CPP20 || COMMS_IS_CPP23)
+// gcc-16 in release mode seems to erroneously think that "msg1Destructed" variables
+// are deallocated by the destruction of the message.
+COMMS_GNU_WARNING_PUSH
+COMMS_GNU_WARNING_DISABLE("-Wfree-nonheap-object")
+#endif // #if COMMS_IS_GCC_16 && defined(NDEBUG) && (COMMS_IS_CPP20 || COMMS_IS_CPP23)
+
 class MsgIdLayerTestSuite : public CxxTest::TestSuite
 {
 public:
@@ -1584,3 +1591,7 @@ void MsgIdLayerTestSuite::test35()
     TS_ASSERT_EQUALS(es, comms::ErrorStatus::Success);
     TS_ASSERT_EQUALS((std::size_t)std::distance(&Buf[0], readIter), BufSize);
 }
+
+#if COMMS_IS_GCC_16 && defined(NDEBUG) && (COMMS_IS_CPP20 || COMMS_IS_CPP23)
+COMMS_GNU_WARNING_POP
+#endif // #if COMMS_IS_GCC_16 && defined(NDEBUG) && (COMMS_IS_CPP20 || COMMS_IS_CPP23)

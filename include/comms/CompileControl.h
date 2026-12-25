@@ -82,6 +82,7 @@
 #define COMMS_IS_GCC_13_OR_BELOW (COMMS_IS_GCC && (__GNUC__ <= 13))
 #define COMMS_IS_GCC_14 (COMMS_IS_GCC && (__GNUC__ == 14))
 #define COMMS_IS_GCC_14_OR_BELOW (COMMS_IS_GCC && (__GNUC__ <= 14))
+#define COMMS_IS_GCC_16 (COMMS_IS_GCC && (__GNUC__ == 16))
 #define COMMS_IS_CLANG_7_OR_ABOVE (COMMS_IS_CLANG && (__clang_major__ >= 7))
 #define COMMS_IS_CLANG_8 (COMMS_IS_CLANG && (__clang_major__ == 8))
 #define COMMS_IS_CLANG_8_OR_BELOW (COMMS_IS_CLANG && (__clang_major__ <= 8))
