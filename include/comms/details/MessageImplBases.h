@@ -795,7 +795,7 @@ class MessageImplDispatchBase : public TBase
     using BaseImpl = TBase;
 protected:
     ~MessageImplDispatchBase() noexcept = default;
-    virtual typename TBase::DispatchRetType dispatchImpl(typename TBase::Handler& handler) override
+    virtual auto dispatchImpl(typename TBase::Handler& handler) -> decltype(std::declval<BaseImpl>().dispatch(handler)) override
     {
         static_assert(std::is_base_of_v<TBase, TActual>,
             "TActual is not derived class");

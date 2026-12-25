@@ -248,30 +248,12 @@ protected:
 
 // ------------------------------------------------------
 
-template <class T, class R = void>
-struct MessageInterfaceIfHasRetType { using Type = R; };
-
-template <class T, class Enable = void>
-struct MessageInterfaceDispatchRetTypeHelper
-{
-    using Type = void;
-};
-
-template <class T>
-struct MessageInterfaceDispatchRetTypeHelper<T, typename MessageInterfaceIfHasRetType<typename T::RetType>::Type>
-{
-    using Type = typename T::RetType;
-};
-
-template <class T>
-using MessageInterfaceDispatchRetType = typename MessageInterfaceDispatchRetTypeHelper<T>::Type;
-
-template <typename TBase, typename THandler>
+template <typename TBase, typename THandler, typename TRet>
 class MessageInterfaceHandlerBase : public TBase
 {
 public:
     using Handler = THandler;
-    using DispatchRetType = MessageInterfaceDispatchRetType<Handler>;
+    using DispatchRetType = TRet;
 
     DispatchRetType dispatch(Handler& handler)
     {

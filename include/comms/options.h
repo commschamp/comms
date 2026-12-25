@@ -1276,8 +1276,9 @@ struct NameInterface {};
 
 /// @brief Option used to specify type of the message handler.
 /// @tparam T Type of the handler.
+/// @tparam TRet Return type of the `handle()` member functions inside the handler.
 /// @headerfile comms/options.h
-template <typename T>
+template <typename T, typename TRet = void>
 struct Handler {};
 
 /// @brief Option used to inhibit default implementation of @b dispatchImpl()

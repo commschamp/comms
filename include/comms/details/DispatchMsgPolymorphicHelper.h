@@ -39,7 +39,7 @@ public:
     PolymorphicDirectDispatchMethod(const PolymorphicDirectDispatchMethod&) = delete;
     PolymorphicDirectDispatchMethod& operator=(const PolymorphicDirectDispatchMethod&) = delete;
 
-    virtual MessageInterfaceDispatchRetType<THandler> dispatch(TMsgBase& msg, THandler& handler) const
+    virtual auto dispatch(TMsgBase& msg, THandler& handler) const -> decltype(handler.handle(msg))
     {
         return dispatchImpl(msg, handler);
     }
@@ -48,7 +48,7 @@ protected:
     PolymorphicDirectDispatchMethod() = default;
     ~PolymorphicDirectDispatchMethod() = default;
 
-    virtual MessageInterfaceDispatchRetType<THandler> dispatchImpl(TMsgBase& msg, THandler& handler) const = 0;
+    virtual auto dispatchImpl(TMsgBase& msg, THandler& handler) const -> decltype(handler.handle(msg)) = 0;
 };
 
 template <typename TMsgBase, typename THandler, typename TMessage>
@@ -61,7 +61,7 @@ public:
     PolymorphicDirectDispatchMethodImpl& operator=(const PolymorphicDirectDispatchMethodImpl&) = delete;
 
 protected:
-    virtual MessageInterfaceDispatchRetType<THandler> dispatchImpl(TMsgBase& msg, THandler& handler) const override final
+    virtual auto dispatchImpl(TMsgBase& msg, THandler& handler) const -> decltype(handler.handle(msg)) override final
     {
         static_assert(std::is_base_of_v<TMsgBase, TMessage>, "TMessage must extend TMsgBase");
         auto& castedMsg = static_cast<TMessage&>(msg);
@@ -85,7 +85,7 @@ public:
         return getIdImpl();
     }
 
-    virtual MessageInterfaceDispatchRetType<THandler> dispatch(TMsgBase& msg, THandler& handler) const
+    virtual auto dispatch(TMsgBase& msg, THandler& handler) const -> decltype(handler.handle(msg))
     {
         return dispatchImpl(msg, handler);
     }
@@ -95,7 +95,7 @@ protected:
     ~PolymorphicBinSearchDispatchMethod() = default;
 
     virtual MsgIdParamType getIdImpl() const = 0;
-    virtual MessageInterfaceDispatchRetType<THandler> dispatchImpl(TMsgBase& msg, THandler& handler) const = 0;
+    virtual auto dispatchImpl(TMsgBase& msg, THandler& handler) const -> decltype(handler.handle(msg)) = 0;
 };
 
 template <typename TMsgBase, typename THandler, typename TMessage>
@@ -124,7 +124,7 @@ protected:
         return doGetId();
     }
 
-    virtual MessageInterfaceDispatchRetType<THandler> dispatchImpl(TMsgBase& msg, THandler& handler) const override final
+    virtual auto dispatchImpl(TMsgBase& msg, THandler& handler) const -> decltype(handler.handle(msg)) override final
     {
         static_assert(std::is_base_of_v<TMsgBase, TMessage>, "TMessage must extend TMsgBase");
         auto& castedMsg = static_cast<TMessage&>(msg);
@@ -257,17 +257,13 @@ public:
         // Access initializer object to ensure it hasn't been erased by the optimizer
         static_cast<void>(s_initializer);
 
-        using RetType =
-            MessageInterfaceDispatchRetType<
-                std::decay_t<decltype(handler)>>;
-
         auto regIdx = static_cast<std::size_t>(id);
         if ((s_registry.size() <= regIdx) ||
             (s_registry[regIdx] == nullptr)) {
-            return static_cast<RetType>(handler.handle(msg));
+            return handler.handle(msg);
         }
 
-        return static_cast<RetType>(s_registry[regIdx]->dispatch(msg, handler));
+        return s_registry[regIdx]->dispatch(msg, handler);
     }
 
 private:
@@ -322,10 +318,6 @@ public:
         // Access initializer object to ensure it hasn't been erased by the optimizer
         static_cast<void>(Base::s_initializer);
 
-        using RetType =
-            MessageInterfaceDispatchRetType<
-                std::decay_t<decltype(handler)>>;
-
         auto iter =
             std::lower_bound(
                 Base::s_registry.begin(), Base::s_registry.end(), id,
@@ -336,10 +328,10 @@ public:
                 });
 
         if ((iter == Base::s_registry.end()) || ((*iter)->getId() != id)) {
-            return static_cast<RetType>(handler.handle(msg));
+            return handler.handle(msg);
         }
 
-        return static_cast<RetType>((*iter)->dispatch(msg, handler));
+        return (*iter)->dispatch(msg, handler);
     }
 };
 
@@ -356,10 +348,6 @@ public:
         // Access initializer object to ensure it hasn't been erased by the optimizer
         static_cast<void>(Base::s_initializer);
 
-        using RetType =
-            MessageInterfaceDispatchRetType<
-                std::decay_t<decltype(handler)>>;
-
         using IdType = std::decay_t<decltype(id)>;
 
         auto lowerIter =
@@ -373,7 +361,7 @@ public:
 
         if ((lowerIter == Base::s_registry.end()) ||
             (static_cast<IdType>((*lowerIter)->getId()) != id)) {
-            return static_cast<RetType>(handler.handle(msg));
+            return handler.handle(msg);
         }
 
         auto upperIter =
@@ -389,11 +377,11 @@ public:
 
         auto dist = static_cast<std::size_t>(upperIter - lowerIter);
         if (dist <= offset) {
-            return static_cast<RetType>(handler.handle(msg));
+            return handler.handle(msg);
         }
 
         auto actualIter = lowerIter + offset;
-        return static_cast<RetType>((*actualIter)->dispatch(msg, handler));
+        return (*actualIter)->dispatch(msg, handler);
     }
 };
 
@@ -644,8 +632,7 @@ private:
         static_assert(std::is_base_of_v<typename TMsgBase::Handler, THandler>,
             "Incompatible handlers");
 
-        using RetType = MessageInterfaceDispatchRetType<THandler>;
-        return static_cast<RetType>(msg.dispatch(handler));
+        return msg.dispatch(handler);
     }
 
     template <typename TAllMessages, typename TId, typename TMsgBase, typename THandler, typename... TParams>
@@ -701,8 +688,7 @@ private:
         static_assert(std::is_base_of_v<typename TMsgBase::Handler, THandler>,
             "Incompatible handlers");
 
-        using RetType = MessageInterfaceDispatchRetType<THandler>;
-        return static_cast<RetType>(msg.dispatch(handler));
+        return msg.dispatch(handler);
     }
 
     template <typename TAllMessages, typename TId, typename TMsgBase, typename THandler, typename... TParams>
@@ -720,8 +706,7 @@ private:
     static decltype(auto) dispatchInternal(TId&& id, std::size_t offset, TMsgBase& msg, THandler& handler, DirectTag<TParams...>)
     {
         if (offset != 0U) {
-            using RetType = MessageInterfaceDispatchRetType<THandler>;
-            return static_cast<RetType>(handler.handle(msg));
+            return handler.handle(msg);
         }
 
         return dispatchInternal<TAllMessages>(std::forward<TId>(id), msg, handler, DirectTag<>());
@@ -735,8 +720,7 @@ private:
         StrongBinSearchTag<TParams...>)
     {
         if (offset != 0U) {
-            using RetType = MessageInterfaceDispatchRetType<THandler>;
-            return static_cast<RetType>(handler.handle(msg));
+            return handler.handle(msg);
         }
 
         return dispatchInternal<TAllMessages>(std::forward<TId>(id), msg, handler, StrongBinSearchTag<>());

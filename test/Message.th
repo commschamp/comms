@@ -313,7 +313,7 @@ private:
     using BoolHandlerMsgBase =
         comms::Message<
             comms::option::def::MsgIdType<MessageType>,
-            comms::option::app::Handler<BoolHandler>,
+            comms::option::app::Handler<BoolHandler, bool>,
             comms::option::app::IdInfoInterface,
             comms::option::def::BigEndian
         >;

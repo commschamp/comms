@@ -147,9 +147,9 @@ public:
     using BuildWriteBase = MessageInterfaceWriteBase<TBase, WriteIterator>;
 };
 
-template <typename T, typename... TOptions>
+template <typename T, typename TRet, typename... TOptions>
 class MessageInterfaceOptionsParser<
-    comms::option::app::Handler<T>,
+    comms::option::app::Handler<T, TRet>,
     TOptions...> : public MessageInterfaceOptionsParser<TOptions...>
 {
 public:
@@ -157,7 +157,7 @@ public:
     using Handler = T;
 
     template <typename TBase>
-    using BuildHandler = MessageInterfaceHandlerBase<TBase, Handler>;
+    using BuildHandler = MessageInterfaceHandlerBase<TBase, Handler, TRet>;
 };
 
 template <typename... TOptions>
