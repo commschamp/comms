@@ -552,7 +552,7 @@
 /// Every protocol layer provides an ability to access the next one using
 /// @ref comms::frame::FrameLayerBase::nextLayer() "nextLayer()" member function.
 /// It is strongly recommended to generate convenience access functions using
-/// #COMMS_FRAME_LAYERS_ACCESS() macro.
+/// #COMMS_FRAME_LAYERS_NAMES() macro.
 /// @code
 /// template <
 ///     typename TMessage, // common interface class defined by the application
@@ -562,7 +562,7 @@
 /// struct Frame : public
 ///     MySyncPrefix<TMessage, TInputMessages, TAllocationOptions>
 /// {
-///     COMMS_FRAME_LAYERS_ACCESS(payload, id, size, checksum, sync);
+///     COMMS_FRAME_LAYERS_NAMES(payload, id, size, checksum, sync);
 /// };
 /// @endcode
 /// It is equivalent to having the following member function being defined:
@@ -604,86 +604,21 @@
 ///
 ///     // Const access to SYNC layer
 ///     decltype(auto) layer_sync() const;
+///
+///     // Alias types
+///     using Layer_payload = ...;
+///     using Layer_id = ...;
+///     using Layer_size = ...;
+///     using Layer_checksum = ...;
+///     using Layer_sync = ...;
 /// };
 /// @endcode
 /// Please note the following:
 /// @li Every provided name is prefixed with @b layer_.
-/// @li The names inside the #COMMS_FRAME_LAYERS_ACCESS() macro specify
+/// @li The names inside the #COMMS_FRAME_LAYERS_NAMES() macro specify
 /// innermost layer first and outermost one last. There is a convenience
-/// wrapper macro #COMMS_FRAME_LAYERS_ACCESS_OUTER() which allows
+/// wrapper macro #COMMS_FRAME_LAYERS_NAMES() which allows
 /// listing in the opposite order (outermost first and innermost last).
-///
-/// <b style="color:red">WARNING:</b> Some compilers, such as @b clang or earlier
-/// versions of @b gcc (v4.9 and earlier) may have problems compiling the
-/// #COMMS_FRAME_LAYERS_ACCESS() macro
-/// even though it contains valid C++11 code. If the compilation failure
-/// happens there is a need to define inner @b Base type which specifies exact type
-/// of the frame base class.
-/// @code
-/// template <
-///     typename TMessage, // common interface class defined by the application
-///     typename TInputMessages = AllMessages<TMessage>, // Input messages that need to be recognised
-///     typename TAllocationOptions = comms::option::app::EmptyOption // Extra options for MsgIdLayer
-/// >
-/// class Frame : public
-///     MySyncPrefix<TMessage, TInputMessages, TAllocationOptions>
-/// {
-///     using Base = MySyncPrefix<TMessage, TInputMessages, TAllocationOptions>;
-/// public:
-///     COMMS_FRAME_LAYERS_ACCESS(payload, id, size, checksum, sync);
-/// };
-/// @endcode
-/// Since **v5.2** the COMMS library defines #COMMS_FRAME_LAYERS_NAMES() and
-/// #COMMS_FRAME_LAYERS_NAMES_OUTER() macros they are similar to
-/// the #COMMS_FRAME_LAYERS_NAMES() and #COMMS_FRAME_LAYERS_NAMES_OUTER()
-/// respectively, but also provide aliases to the layer types. However usage of these
-/// macros requires inner **Base** type definition of the base class:
-/// @code
-/// template <
-///     typename TMessage, // common interface class defined by the application
-///     typename TInputMessages = AllMessages<TMessage>, // Input messages that need to be recognised
-///     typename TAllocationOptions = comms::option::app::EmptyOption // Extra options for MsgIdLayer
-/// >
-/// class Frame : public
-///     MySyncPrefix<TMessage, TInputMessages, TAllocationOptions>
-/// {
-///     // Base type definition is a requirement
-///     using Base = MySyncPrefix<TMessage, TInputMessages, TAllocationOptions>
-/// public:
-///     COMMS_FRAME_LAYERS_NAMES(payload, id, size, checksum, sync);
-/// };
-/// @endcode
-/// It is equivalent to having the following types and member function being defined:
-/// @code
-/// template <
-///     typename TMessage, // common interface class defined by the application
-///     typename TInputMessages = AllMessages<TMessage>, // Input messages that need to be recognised
-///     typename TAllocationOptions = comms::option::app::EmptyOption // Extra options for MsgIdLayer
-/// >
-/// struct Frame : public
-///     MySyncPrefix<TMessage, TInputMessages, TAllocationOptions>
-/// {
-///     using Layer_payload = ...;
-///     decltype(auto) layer_payload();
-///     decltype(auto) layer_payload() const;
-///
-///     using Layer_id = ...;
-///     decltype(auto) layer_id();
-///     decltype(auto) layer_id() const;
-///
-///     using Layer_size = ...;
-///     decltype(auto) layer_size();
-///     decltype(auto) layer_size() const;
-///
-///     using Layer_checksum = ...;
-///     decltype(auto) layer_checksum();
-///     decltype(auto) layer_checksum() const;
-///
-///     using Layer_sync = ...;
-///     decltype(auto) layer_sync();
-///     decltype(auto) layer_sync() const;
-/// };
-/// @endcode
 ///
 /// @section page_frame_tutorial_new_layers Implementing New Layers
 /// Every protocol is unique, and there is a chance that COMMS library doesn't

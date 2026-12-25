@@ -950,9 +950,6 @@ using DefaultBigUnsignedNumValue =
 /// @tparam TMinValue Minimal valid numeric value
 /// @tparam TMaxValue Maximal valid numeric value
 /// @note The intersection of the provided multiple ranges is @b NOT checked.
-/// @warning Some older compilers (@b gcc-4.7) fail to compile valid C++11 code
-///     that allows usage of multiple @ref ValidNumValueRange options. If this is
-///     the case, please don't pass more than one @ref ValidNumValueRange option.
 /// @see @ref ValidNumValue
 /// @see @ref ValidBigUnsignedNumValueRange
 /// @headerfile comms/options.h
@@ -976,10 +973,6 @@ using ValidNumValue = ValidNumValueRange<TValue, TValue>;
 /// @tparam TMinValue Minimal valid numeric value
 /// @tparam TMaxValue Maximal valid numeric value
 /// @note The intersection of the provided multiple ranges is @b NOT checked.
-/// @warning Some older compilers (@b gcc-4.7) fail to compile valid C++11 code
-///     that allows usage of multiple @ref ValidNumValueRange options. If this is
-///     the case, please don't pass more than one
-///     @ref ValidNumValueRange or @ref ValidBigUnsignedNumValueRange option.
 /// @see @ref ValidNumValueRange
 /// @see @ref ValidBigUnsignedNumValue
 /// @headerfile comms/options.h

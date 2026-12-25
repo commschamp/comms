@@ -145,9 +145,6 @@ ScopeGuard<TFunctor> makeScopeGuard(TFunctor&& func)
 ///          Note that all the bound parameters are passed by value, if there
 ///          is any need to bind function with reference to some object,
 ///          use "std::ref()" or "std::cref()" for const reference.
-///          Also note that this function uses variadic template arguments which
-///          were introduced in C++11. Please make sure that you compiler
-///          supports it.
 /// @tparam TFunc Pointer to function type.
 /// @tparam TParams Types of other arguments.
 /// @param[in] func Functor

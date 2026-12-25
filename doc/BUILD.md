@@ -7,16 +7,6 @@ generate required build files native to the platform.
 Please open major [CMakeLists.txt](../CMakeLists.txt) for the complete list
 of available options and other input parameters.
 
-## Choosing C++ Standard
-
-Since CMake **v3.1** it became possible to set version of C++ standard by setting
-**CMAKE_CXX_STANDARD** variable. If no value of this variable is set in command
-line arguments, default value **11** will be assigned to it. In order to use
-c++14 standard in compilation, set the variable value to **14**.
-
-Please **NOTE**, that _clang_ compiler may have problems compiling valid c++11
-constructs used in this project. Usage of C++14 may fix the problem.
-
 ## Build and Install Examples
 
 The examples below are Linux/Unix system oriented, i.e. they use **make** utility
