@@ -33,16 +33,6 @@ public:
         Initialiser()(*this);
     }
 
-    explicit DefaultValueInitialiserAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    explicit DefaultValueInitialiserAdapter(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
     DefaultValueInitialiserAdapter(const DefaultValueInitialiserAdapter&) = default;
     DefaultValueInitialiserAdapter(DefaultValueInitialiserAdapter&&) = default;
     DefaultValueInitialiserAdapter& operator=(const DefaultValueInitialiserAdapter&) = default;

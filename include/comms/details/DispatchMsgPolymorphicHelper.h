@@ -39,8 +39,7 @@ public:
     PolymorphicDirectDispatchMethod(const PolymorphicDirectDispatchMethod&) = delete;
     PolymorphicDirectDispatchMethod& operator=(const PolymorphicDirectDispatchMethod&) = delete;
 
-    virtual auto dispatch(TMsgBase& msg, THandler& handler) const ->
-        MessageInterfaceDispatchRetType<THandler>
+    virtual auto dispatch(TMsgBase& msg, THandler& handler) const -> decltype(handler.handle(msg))
     {
         return dispatchImpl(msg, handler);
     }
@@ -49,8 +48,7 @@ protected:
     PolymorphicDirectDispatchMethod() = default;
     ~PolymorphicDirectDispatchMethod() = default;
 
-    virtual auto dispatchImpl(TMsgBase& msg, THandler& handler) const ->
-        MessageInterfaceDispatchRetType<THandler> = 0;
+    virtual auto dispatchImpl(TMsgBase& msg, THandler& handler) const -> decltype(handler.handle(msg)) = 0;
 };
 
 template <typename TMsgBase, typename THandler, typename TMessage>
@@ -63,13 +61,9 @@ public:
     PolymorphicDirectDispatchMethodImpl& operator=(const PolymorphicDirectDispatchMethodImpl&) = delete;
 
 protected:
-    virtual auto dispatchImpl(TMsgBase& msg, THandler& handler) const ->
-        MessageInterfaceDispatchRetType<THandler>
-#ifndef COMMS_COMPILER_GCC47
-            override final
-#endif
+    virtual auto dispatchImpl(TMsgBase& msg, THandler& handler) const -> decltype(handler.handle(msg)) override final
     {
-        static_assert(std::is_base_of<TMsgBase, TMessage>::value, "TMessage must extend TMsgBase");
+        static_assert(std::is_base_of_v<TMsgBase, TMessage>, "TMessage must extend TMsgBase");
         auto& castedMsg = static_cast<TMessage&>(msg);
         return handler.handle(castedMsg);
     }
@@ -91,8 +85,7 @@ public:
         return getIdImpl();
     }
 
-    virtual auto dispatch(TMsgBase& msg, THandler& handler) const ->
-        MessageInterfaceDispatchRetType<THandler>
+    virtual auto dispatch(TMsgBase& msg, THandler& handler) const -> decltype(handler.handle(msg))
     {
         return dispatchImpl(msg, handler);
     }
@@ -102,8 +95,7 @@ protected:
     ~PolymorphicBinSearchDispatchMethod() = default;
 
     virtual MsgIdParamType getIdImpl() const = 0;
-    virtual auto dispatchImpl(TMsgBase& msg, THandler& handler) const ->
-        MessageInterfaceDispatchRetType<THandler> = 0;
+    virtual auto dispatchImpl(TMsgBase& msg, THandler& handler) const -> decltype(handler.handle(msg)) = 0;
 };
 
 template <typename TMsgBase, typename THandler, typename TMessage>
@@ -127,21 +119,14 @@ public:
 
 protected:
 
-    virtual MsgIdParamType getIdImpl() const
-#ifndef COMMS_COMPILER_GCC47
-        override final
-#endif
+    virtual MsgIdParamType getIdImpl() const override final
     {
         return doGetId();
     }
 
-    virtual auto dispatchImpl(TMsgBase& msg, THandler& handler) const ->
-        MessageInterfaceDispatchRetType<THandler>
-#ifndef COMMS_COMPILER_GCC47
-            override final
-#endif
+    virtual auto dispatchImpl(TMsgBase& msg, THandler& handler) const -> decltype(handler.handle(msg)) override final
     {
-        static_assert(std::is_base_of<TMsgBase, TMessage>::value, "TMessage must extend TMsgBase");
+        static_assert(std::is_base_of_v<TMsgBase, TMessage>, "TMessage must extend TMsgBase");
         auto& castedMsg = static_cast<TMessage&>(msg);
         return handler.handle(castedMsg);
     }
@@ -267,24 +252,18 @@ class DispatchMsgDirectPolymorphicHelper
 public:
     static_assert(TMsgBase::hasMsgIdType(), "Message interface class must define its id type");
     using MsgIdParamType = typename TMsgBase::MsgIdParamType;
-    static auto dispatch(MsgIdParamType id, TMsgBase& msg, THandler& handler) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatch(MsgIdParamType id, TMsgBase& msg, THandler& handler)
     {
         // Access initializer object to ensure it hasn't been erased by the optimizer
         static_cast<void>(s_initializer);
 
-        using RetType =
-            MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
-
         auto regIdx = static_cast<std::size_t>(id);
         if ((s_registry.size() <= regIdx) ||
             (s_registry[regIdx] == nullptr)) {
-            return static_cast<RetType>(handler.handle(msg));
+            return handler.handle(msg);
         }
 
-        return static_cast<RetType>(s_registry[regIdx]->dispatch(msg, handler));
+        return s_registry[regIdx]->dispatch(msg, handler);
     }
 
 private:
@@ -334,16 +313,10 @@ class DispatchMsgBinSearchStrongPolymorphicHelper : public
 public:
     static_assert(TMsgBase::hasMsgIdType(), "Message interface class must define its id type");
     using MsgIdParamType = typename TMsgBase::MsgIdParamType;
-    static auto dispatch(MsgIdParamType id, TMsgBase& msg, THandler& handler) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatch(MsgIdParamType id, TMsgBase& msg, THandler& handler)
     {
         // Access initializer object to ensure it hasn't been erased by the optimizer
         static_cast<void>(Base::s_initializer);
-
-        using RetType =
-            MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
 
         auto iter =
             std::lower_bound(
@@ -355,10 +328,10 @@ public:
                 });
 
         if ((iter == Base::s_registry.end()) || ((*iter)->getId() != id)) {
-            return static_cast<RetType>(handler.handle(msg));
+            return handler.handle(msg);
         }
 
-        return static_cast<RetType>((*iter)->dispatch(msg, handler));
+        return (*iter)->dispatch(msg, handler);
     }
 };
 
@@ -370,18 +343,12 @@ class DispatchMsgBinSearchWeakPolymorphicHelper : public
     using Registry = typename Base::Registry;
 public:
     template <typename TId>
-    static auto dispatch(TId&& id, std::size_t offset, TMsgBase& msg, THandler& handler) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatch(TId&& id, std::size_t offset, TMsgBase& msg, THandler& handler)
     {
         // Access initializer object to ensure it hasn't been erased by the optimizer
         static_cast<void>(Base::s_initializer);
 
-        using RetType =
-            MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
-
-        using IdType = typename std::decay<decltype(id)>::type;
+        using IdType = std::decay_t<decltype(id)>;
 
         auto lowerIter =
             std::lower_bound(
@@ -394,7 +361,7 @@ public:
 
         if ((lowerIter == Base::s_registry.end()) ||
             (static_cast<IdType>((*lowerIter)->getId()) != id)) {
-            return static_cast<RetType>(handler.handle(msg));
+            return handler.handle(msg);
         }
 
         auto upperIter =
@@ -410,11 +377,11 @@ public:
 
         auto dist = static_cast<std::size_t>(upperIter - lowerIter);
         if (dist <= offset) {
-            return static_cast<RetType>(handler.handle(msg));
+            return handler.handle(msg);
         }
 
         auto actualIter = lowerIter + offset;
-        return static_cast<RetType>((*actualIter)->dispatch(msg, handler));
+        return (*actualIter)->dispatch(msg, handler);
     }
 };
 
@@ -576,9 +543,7 @@ class DispatchMsgPolymorphicHelper
 
 public:
     template <typename TAllMessages, typename TMsgBase, typename THandler>
-    static auto dispatch(TMsgBase& msg, THandler& handler) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatch(TMsgBase& msg, THandler& handler)
     {
 
         static_assert(allMessagesAreWeakSorted<TAllMessages>() || (!allMessagesHaveStaticNumId<TAllMessages>()),
@@ -589,8 +554,8 @@ public:
 
         static_assert(TMsgBase::hasMsgIdType(), "Message interface class must define its id type");
 
-        using MsgType = typename std::decay<decltype(msg)>::type;
-        using HandlerType = typename std::decay<decltype(handler)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
+        using HandlerType = std::decay_t<decltype(handler)>;
         using IdRetrieveTag =
             typename comms::util::LazyShallowConditional<
                 comms::isMessageBase<MsgType>()
@@ -604,9 +569,7 @@ public:
     }
 
     template <typename TAllMessages, typename TId, typename TMsgBase, typename THandler>
-    static auto dispatch(TId&& id, TMsgBase& msg, THandler& handler) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatch(TId&& id, TMsgBase& msg, THandler& handler)
     {
         static_assert(allMessagesAreWeakSorted<TAllMessages>() || (!allMessagesHaveStaticNumId<TAllMessages>()),
             "Message types must be sorted by their ID");
@@ -616,8 +579,8 @@ public:
 
         static_assert(TMsgBase::hasMsgIdType(), "Message interface class must define its id type");
 
-        using MsgType = typename std::decay<decltype(msg)>::type;
-        using HandlerType = typename std::decay<decltype(handler)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
+        using HandlerType = std::decay_t<decltype(handler)>;
         return
             dispatchInternal<TAllMessages>(
                 static_cast<typename MsgType::MsgIdParamType>(id),
@@ -627,9 +590,7 @@ public:
     }
 
     template <typename TAllMessages, typename TId, typename TMsgBase, typename THandler>
-    static auto dispatch(TId&& id, std::size_t offset, TMsgBase& msg, THandler& handler) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatch(TId&& id, std::size_t offset, TMsgBase& msg, THandler& handler)
     {
         static_assert(allMessagesAreWeakSorted<TAllMessages>() || (!allMessagesHaveStaticNumId<TAllMessages>()),
             "Message types must be sorted by their ID");
@@ -639,8 +600,8 @@ public:
 
         static_assert(TMsgBase::hasMsgIdType(), "Message interface class must define its id type");
 
-        using MsgType = typename std::decay<decltype(msg)>::type;
-        using HandlerType = typename std::decay<decltype(handler)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
+        using HandlerType = std::decay_t<decltype(handler)>;
         return
             dispatchInternal<TAllMessages>(
                 static_cast<typename MsgType::MsgIdParamType>(id),
@@ -652,139 +613,129 @@ public:
 
 private:
     template <typename TAllMessages, typename TMsgBase, typename THandler, typename... TParams>
-    static auto dispatchInternal(TMsgBase& msg, THandler& handler, EmptyTag<TParams...>) ->
-        decltype(handler.handle(msg))
+    static decltype(auto) dispatchInternal(TMsgBase& msg, THandler& handler, EmptyTag<TParams...>)
     {
         return handler.handle(msg);
     }
 
     template <typename TAllMessages, typename TMsgBase, typename THandler, typename... TParams>
-    static auto dispatchInternal(TMsgBase& msg, THandler& handler, IdInterfaceTag<TParams...>) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchInternal(TMsgBase& msg, THandler& handler, IdInterfaceTag<TParams...>)
     {
         typename TMsgBase::MsgIdParamType id = msg.getId();
         return dispatch<TAllMessages>(id, msg, handler);
     }
 
     template <typename TAllMessages, typename TMsgBase, typename THandler, typename... TParams>
-    static auto dispatchInternal(TMsgBase& msg, THandler& handler, NoIdInterfaceTag<TParams...>) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchInternal(TMsgBase& msg, THandler& handler, NoIdInterfaceTag<TParams...>)
     {
         static_assert(TMsgBase::hasDispatch(), "The message must provide polymorphic dispatch");
-        static_assert(std::is_base_of<typename TMsgBase::Handler, THandler>::value,
+        static_assert(std::is_base_of_v<typename TMsgBase::Handler, THandler>,
             "Incompatible handlers");
 
-        using RetType = MessageInterfaceDispatchRetType<THandler>;
-        return static_cast<RetType>(msg.dispatch(handler));
+        return msg.dispatch(handler);
     }
 
     template <typename TAllMessages, typename TId, typename TMsgBase, typename THandler, typename... TParams>
-    static auto dispatchInternal(TId&& id, TMsgBase& msg, THandler& handler, EmptyTag<TParams...>) ->
-        decltype(handler.handle(msg))
+    static decltype(auto) dispatchInternal([[maybe_unused]] TId&& id, TMsgBase& msg, THandler& handler, EmptyTag<TParams...>)
     {
-        static_cast<void>(id);
         return handler.handle(msg);
     }
 
     template <typename TAllMessages, typename TId, typename TMsgBase, typename THandler, typename... TParams>
-    static auto dispatchInternal(TId&& id, TMsgBase& msg, THandler& handler, DispatchInterfaceTag<TParams...>) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchInternal(
+        [[maybe_unused]] TId&& id,
+        TMsgBase& msg,
+        THandler& handler,
+        DispatchInterfaceTag<TParams...>)
     {
-        static_cast<void>(id);
         return dispatchInternal<TAllMessages>(msg, handler, NoIdInterfaceTag<>());
     }
 
     template <typename TAllMessages, typename TId, typename TMsgBase, typename THandler, typename... TParams>
-    static auto dispatchInternal(TId&& id, TMsgBase& msg, THandler& handler, DirectTag<TParams...>) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchInternal(TId&& id, TMsgBase& msg, THandler& handler, DirectTag<TParams...>)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
-        using HandlerType = typename std::decay<decltype(handler)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
+        using HandlerType = std::decay_t<decltype(handler)>;
 
         return DispatchMsgDirectPolymorphicHelper<TAllMessages, MsgType, HandlerType>::
             dispatch(std::forward<TId>(id), msg, handler);
     }
 
     template <typename TAllMessages, typename TId, typename TMsgBase, typename THandler, typename... TParams>
-    static auto dispatchInternal(TId&& id, TMsgBase& msg, THandler& handler, StrongBinSearchTag<TParams...>) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchInternal(TId&& id, TMsgBase& msg, THandler& handler, StrongBinSearchTag<TParams...>)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
-        using HandlerType = typename std::decay<decltype(handler)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
+        using HandlerType = std::decay_t<decltype(handler)>;
 
         return DispatchMsgBinSearchStrongPolymorphicHelper<TAllMessages, MsgType, HandlerType>::
             dispatch(std::forward<TId>(id), msg, handler);
     }
 
     template <typename TAllMessages, typename TId, typename TMsgBase, typename THandler, typename... TParams>
-    static auto dispatchInternal(TId&& id, TMsgBase& msg, THandler& handler, WeakBinSearchTag<TParams...>) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchInternal(TId&& id, TMsgBase& msg, THandler& handler, WeakBinSearchTag<TParams...>)
     {
         return dispatchInternal<TAllMessages>(std::forward<TId>(id), 0U, msg, handler, WeakBinSearchTag<>());
     }
 
     template <typename TAllMessages, typename TId, typename TMsgBase, typename THandler, typename... TParams>
-    static auto dispatchInternal(TId&& id, std::size_t offset, TMsgBase& msg, THandler& handler, DispatchInterfaceTag<TParams...>) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchInternal(
+        [[maybe_unused]] TId&& id,
+        [[maybe_unused]] std::size_t offset,
+        TMsgBase& msg,
+        THandler& handler,
+        DispatchInterfaceTag<TParams...>)
     {
-        static_cast<void>(id);
-        static_cast<void>(offset);
-        static_assert(std::is_base_of<typename TMsgBase::Handler, THandler>::value,
+        static_assert(std::is_base_of_v<typename TMsgBase::Handler, THandler>,
             "Incompatible handlers");
 
-        using RetType = MessageInterfaceDispatchRetType<THandler>;
-        return static_cast<RetType>(msg.dispatch(handler));
+        return msg.dispatch(handler);
     }
 
     template <typename TAllMessages, typename TId, typename TMsgBase, typename THandler, typename... TParams>
-    static auto dispatchInternal(TId&& id, std::size_t offset, TMsgBase& msg, THandler& handler, EmptyTag<TParams...>) ->
-        decltype(handler.handle(msg))
+    static decltype(auto) dispatchInternal(
+        [[maybe_unused]] TId&& id,
+        [[maybe_unused]] std::size_t offset,
+        TMsgBase& msg,
+        THandler& handler,
+        EmptyTag<TParams...>)
     {
-        static_cast<void>(id);
-        static_cast<void>(offset);
         return handler.handle(msg);
     }
 
     template <typename TAllMessages, typename TId, typename TMsgBase, typename THandler, typename... TParams>
-    static auto dispatchInternal(TId&& id, std::size_t offset, TMsgBase& msg, THandler& handler, DirectTag<TParams...>) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchInternal(TId&& id, std::size_t offset, TMsgBase& msg, THandler& handler, DirectTag<TParams...>)
     {
         if (offset != 0U) {
-            using RetType = MessageInterfaceDispatchRetType<THandler>;
-            return static_cast<RetType>(handler.handle(msg));
+            return handler.handle(msg);
         }
 
         return dispatchInternal<TAllMessages>(std::forward<TId>(id), msg, handler, DirectTag<>());
     }
 
     template <typename TAllMessages, typename TId, typename TMsgBase, typename THandler, typename... TParams>
-    static auto dispatchInternal(TId&& id, std::size_t offset, TMsgBase& msg, THandler& handler, StrongBinSearchTag<TParams...>) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchInternal(
+        TId&& id,
+        std::size_t offset,
+        TMsgBase& msg, THandler& handler,
+        StrongBinSearchTag<TParams...>)
     {
         if (offset != 0U) {
-            using RetType = MessageInterfaceDispatchRetType<THandler>;
-            return static_cast<RetType>(handler.handle(msg));
+            return handler.handle(msg);
         }
 
         return dispatchInternal<TAllMessages>(std::forward<TId>(id), msg, handler, StrongBinSearchTag<>());
     }
 
     template <typename TAllMessages, typename TId, typename TMsgBase, typename THandler, typename... TParams>
-    static auto dispatchInternal(TId&& id, std::size_t offset, TMsgBase& msg, THandler& handler, WeakBinSearchTag<TParams...>) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchInternal(
+        TId&& id,
+        std::size_t offset,
+        TMsgBase& msg,
+        THandler& handler,
+        WeakBinSearchTag<TParams...>)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
-        using HandlerType = typename std::decay<decltype(handler)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
+        using HandlerType = std::decay_t<decltype(handler)>;
 
         return DispatchMsgBinSearchWeakPolymorphicHelper<TAllMessages, MsgType, HandlerType>::
             dispatch(std::forward<TId>(id), offset, msg, handler);
@@ -822,10 +773,7 @@ public:
     PolymorphicTypeDirectDispatchMethodImpl& operator=(const PolymorphicTypeDirectDispatchMethodImpl&) = delete;
 
 protected:
-    virtual void dispatchImpl(THandler& handler) const
-#ifndef COMMS_COMPILER_GCC47
-        override final
-#endif
+    virtual void dispatchImpl(THandler& handler) const override final
     {
         return handler.template handle<TMessage>();
     }
@@ -872,18 +820,12 @@ public:
     }
 
 protected:
-    virtual TMsgIdType getIdImpl() const
-#ifndef COMMS_COMPILER_GCC47
-        override final
-#endif
+    virtual TMsgIdType getIdImpl() const override final
     {
         return doGetId();
     }
 
-    virtual void dispatchImpl(THandler& handler) const
-#ifndef COMMS_COMPILER_GCC47
-        override final
-#endif
+    virtual void dispatchImpl(THandler& handler) const override final
     {
         return handler.template handle<TMessage>();
     }
@@ -1095,7 +1037,7 @@ public:
         // Access initializer object to ensure it hasn't been erased by the optimizer
         static_cast<void>(Base::s_initializer);
 
-        using IdType = typename std::decay<decltype(id)>::type;
+        using IdType = std::decay_t<decltype(id)>;
         auto lowerIter =
             std::lower_bound(
                 Base::s_registry.begin(), Base::s_registry.end(), id,
@@ -1198,19 +1140,21 @@ public:
 private:
 
     template <typename TAllMessages, typename TId, typename THandler, typename... TParams>
-    static bool dispatchInternal(TId&& id, THandler& handler, EmptyTag<TParams...>)
+    static bool dispatchInternal(
+        [[maybe_unused]] TId&& id,
+        [[maybe_unused]] THandler& handler,
+        EmptyTag<TParams...>)
     {
-        static_cast<void>(id);
-        static_cast<void>(handler);
         return false;
     }
 
     template <typename TAllMessages, typename TId, typename THandler, typename... TParams>
-    static bool dispatchInternal(TId&& id, std::size_t offset, THandler& handler, EmptyTag<TParams...>)
+    static bool dispatchInternal(
+        [[maybe_unused]] TId&& id,
+        [[maybe_unused]] std::size_t offset,
+        [[maybe_unused]] THandler& handler,
+        EmptyTag<TParams...>)
     {
-        static_cast<void>(id);
-        static_cast<void>(handler);
-        static_cast<void>(offset);
         return false;
     }
 
@@ -1222,7 +1166,7 @@ private:
             "The type in the tuple are expected to be proper messages");
         static_assert(FirstMsgType::hasMsgIdType(), "The messages must define their ID type");
         using MsgIdParamType = typename FirstMsgType::MsgIdParamType;
-        using HandlerType = typename std::decay<decltype(handler)>::type;
+        using HandlerType = std::decay_t<decltype(handler)>;
         return DispatchMsgTypeDirectPolymorphicHelper<TAllMessages, HandlerType>::
             dispatch(static_cast<MsgIdParamType>(id), handler);
     }
@@ -1245,7 +1189,7 @@ private:
             "The type in the tuple are expected to be proper messages");
         static_assert(FirstMsgType::hasMsgIdType(), "The messages must define their ID type");
         using MsgIdParamType = typename FirstMsgType::MsgIdParamType;
-        using HandlerType = typename std::decay<decltype(handler)>::type;
+        using HandlerType = std::decay_t<decltype(handler)>;
         return DispatchMsgTypeBinSearchStrongPolymorphicHelper<TAllMessages, HandlerType>::
             dispatch(static_cast<MsgIdParamType>(id), handler);
     }
@@ -1274,7 +1218,7 @@ private:
             "The type in the tuple are expected to be proper messages");
         static_assert(FirstMsgType::hasMsgIdType(), "The messages must define their ID type");
         using MsgIdParamType = typename FirstMsgType::MsgIdParamType;
-        using HandlerType = typename std::decay<decltype(handler)>::type;
+        using HandlerType = std::decay_t<decltype(handler)>;
         return DispatchMsgTypeBinSearchWeakPolymorphicHelper<TAllMessages, HandlerType>::
             dispatch(static_cast<MsgIdParamType>(id), offset, handler);
     }

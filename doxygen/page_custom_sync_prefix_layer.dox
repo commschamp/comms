@@ -9,7 +9,7 @@
 /// @ref page_frame_tutorial page explains how to define new (custom)
 /// protocol layer.
 ///
-/// However, since @b v3.2 COMMS library provides an ability to extend the existing
+/// However, the COMMS library provides an ability to extend the existing
 /// definition of @ref comms::frame::SyncPrefixLayer and customize some bits
 /// and pieces. Let's implement the mentioned example of alternating synchronization prefix.
 ///
@@ -117,7 +117,7 @@
 ///
 /// template <typename TMessage, typename TAllMessages>
 /// struct Frame1 : public
-///     AlternatingPrefixLayer<                              // SYNC
+///     AlternatingPrefixLayer<                           // SYNC
 ///         comms::frame::MsgSizeLayer<                   // SIZE
 ///             common::field::IntValue<FieldBase, std::uint16_t>,
 ///             comms::frame::MsgIdLayer<                 // ID

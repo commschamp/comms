@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "comms/Assert.h"
 #include "comms/CompileControl.h"
 #include "comms/ErrorStatus.h"
 #include "comms/field/tag.h"
@@ -273,10 +274,8 @@ private:
     }
 
     template <std::size_t TFromIdx, typename TIter, typename... TParams>
-    ErrorStatus readEarlierFieldsInternal(TIter& iter, std::size_t& len, SkipOpTag<TParams...>)
+    ErrorStatus readEarlierFieldsInternal([[maybe_unused]] TIter& iter, [[maybe_unused]] std::size_t& len, SkipOpTag<TParams...>)
     {
-        static_cast<void>(iter);
-        static_cast<void>(len);
         return ErrorStatus::Success;
     }
 
@@ -301,10 +300,12 @@ private:
     }
 
     template <typename TIter, typename... TParams>
-    ErrorStatus readRemLengthFieldInternal(TIter& iter, std::size_t& len, std::size_t& remLen, SkipOpTag<TParams...>)
+    ErrorStatus readRemLengthFieldInternal(
+        [[maybe_unused]] TIter& iter,
+        [[maybe_unused]] std::size_t& len,
+        std::size_t& remLen,
+        SkipOpTag<TParams...>)
     {
-        static_cast<void>(iter);
-        static_cast<void>(len);
         auto& mems = BaseImpl::value();
         auto& lenField = std::get<TLenFieldIdx>(mems);
         remLen = lenField.value();
@@ -321,9 +322,8 @@ private:
     }
 
     template <std::size_t TUntilIdx, typename... TParams>
-    void skipUntilFieldInternal(std::size_t& reqLen, SkipOpTag<TParams...>)
+    void skipUntilFieldInternal([[maybe_unused]] std::size_t& reqLen, SkipOpTag<TParams...>)
     {
-        static_cast<void>(reqLen);
     }
 
     template <std::size_t TFromIdx, std::size_t TUntilIdx, typename TIter, typename... TParams>

@@ -195,7 +195,7 @@ public:
     template <typename TField>
     using AdaptVariantResetOnDestruct =
         typename comms::util::Conditional<
-            std::is_same<typename TField::CommsTag, comms::field::tag::Variant>::value
+            std::is_same_v<typename TField::CommsTag, comms::field::tag::Variant>
         >::template Type<
             comms::field::adapter::VariantResetOnDestructAdapter<TField>,
             TField
@@ -617,14 +617,14 @@ struct MultiRangeAssembler<true>
 
     template <typename TBase, typename T, T TMinValue, T TMaxValue>
     using Type =
-        typename std::decay<
+        std::decay_t<
             decltype(
                 std::tuple_cat(
                     std::declval<typename TBase::MultiRangeValidationRanges>(),
                     std::declval<typename FalseAssembler::template Type<TBase, T, TMinValue, TMaxValue> >()
                 )
             )
-        >::type;
+        >;
 };
 
 template <typename TBase, typename T, T TMinValue, T TMaxValue>
@@ -638,12 +638,6 @@ class FieldOptionsParser<
 {
     using BaseImpl = FieldOptionsParser<TOptions...>;
 public:
-#ifdef COMMS_COMPILER_GCC47
-    static_assert(!BaseImpl::HasMultiRangeValidation,
-        "Sorry gcc-4.7 fails to compile valid C++11 code that allows multiple usage"
-        "of comms::option::def::ValidNumValueRange options. Either use it only once or"
-        "upgrade your compiler.");
-#endif
     using MultiRangeValidationRanges = MultiRangeAssemblerT<BaseImpl, std::intmax_t, TMinValue, TMaxValue>;
     static constexpr bool HasMultiRangeValidation = true;
 
@@ -673,12 +667,6 @@ class FieldOptionsParser<
 {
     using BaseImpl = FieldOptionsParser<TOptions...>;
 public:
-#ifdef COMMS_COMPILER_GCC47
-    static_assert(!BaseImpl::HasMultiRangeValidation,
-        "Sorry gcc-4.7 fails to compile valid C++11 code that allows multiple usage"
-        "of comms::option::def::ValidNumValueRange options. Either use it only once or"
-        "upgrade your compiler.");
-#endif
     using MultiRangeValidationRanges = MultiRangeAssemblerT<BaseImpl, std::uintmax_t, TMinValue, TMaxValue>;
     static constexpr bool HasMultiRangeValidation = true;
 

@@ -33,11 +33,11 @@
 /// <a href="https://en.wikipedia.org/wiki/OSI_model">OSI Conceptual Model</a>, where
 /// a layer serves the layer above it and is served by the layer below it.
 ///
-/// The @b COMMS library defines every such @b layer, that is handling a single
-/// value, as separate class. Every such layer class will use @b field abstraction
+/// The @b COMMS library defines every such @b layer that is handling a single
+/// value as separate class. Every such layer class will use @b field abstraction
 /// (see @ref page_field_tutorial) to wrap the value it handles.
 /// The layer classes are stacked together by wrapping
-/// one another. When combined together they are called <b>Frame</b>.
+/// one another. When combined together they are called a <b>Frame</b>.
 ///
 /// The wrapping for the example above will look like this:
 /// @diafile frame.dia
@@ -64,7 +64,7 @@
 /// @code
 /// using MyMsgData = comms::frame::MsgDataLayer<>;
 /// @endcode
-/// @b NOTE, that @ref comms::frame::MsgDataLayer receives a template parameter of the extending options.
+/// @b NOTE that @ref comms::frame::MsgDataLayer receives a template parameter of the extending options.
 /// In the normal operation, when transport frame fields are not stored anywhere,
 /// it is never used. However, there is way to perform @b read operation while
 /// caching transport fields (by using @ref comms::frame::MsgDataLayer::readFieldsCached() "readFieldsCached()")
@@ -102,7 +102,7 @@
 ///
 /// } // namespace my_protocol
 /// @endcode
-/// @b NOTE, that underlying enum type is defined to be @b std::uint8_t, which
+/// @b NOTE that underlying enum type is defined to be `std::uint8_t`, which
 /// will result in 1 byte serialisation length.
 ///
 /// The second parameter is common interface class for all @b input messages
@@ -123,7 +123,7 @@
 ///         ...
 ///     >;
 /// @endcode
-/// @b NOTE, that the interface class (@b TMessage) passed as
+/// @b NOTE that the interface class (@b TMessage) passed as
 /// the second parameter is expected to be the common base class for all the messages
 /// passed as third one.
 ///
@@ -141,11 +141,11 @@
 ///         MyMsgData<>
 ///     >;
 /// @endcode
-/// @b NOTE, that all the input messages are passed as a template parameter with
+/// @b NOTE that all the input messages are passed as a template parameter with
 /// a default value (bundling all the available messages). It will give an opportunity
 /// to the application to use only messages it needs.
 ///
-/// Also @b note, input messages in the bundle (@b TInputMessages) are expected
+/// Also @b note input messages in the bundle (@b TInputMessages) are expected
 /// to be defined in order of their numeric IDs. It is allowed to have separate
 /// message classes to report the same numeric ID. However, the @b read operation will
 /// try to read all the messages with the found ID one by one <b>in
@@ -153,7 +153,7 @@
 ///
 /// The comms::frame::MsgIdLayer defines @ref comms::frame::MsgIdLayer::MsgPtr "MsgPtr"
 /// internal type, which is
-/// smart pointer (@b std::unique_ptr) to the input message interface
+/// smart pointer (`std::unique_ptr`) to the input message interface
 /// class (@b TMessage) provided as second template parameter.
 ///
 /// During the normal @b read operation, the comms::frame::MsgIdLayer will
@@ -187,7 +187,7 @@
 /// object can be allocated and used at a time, i.e. the previous object must
 /// be deleted prior to new one being allocated. @n
 /// Also, the @ref comms::frame::MsgIdLayer::MsgPtr "MsgPtr" will still be a variant of
-/// @b std::unique_ptr, but with custom deleter (defined by COMMS library itself),
+/// `std::unique_ptr`, but with custom deleter (defined by COMMS library itself),
 /// which will make sure the proper destruction of the message object and
 /// release of the internal buffer for next allocation. In case new allocation
 /// is attempted when internal buffer is NOT released, the new message will NOT be allocated
@@ -205,7 +205,7 @@
 /// message definition which has a single variable length data field
 /// (defined using @ref comms::field::ArrayList class). The @ref
 /// comms::frame::MsgIdLayer may also receive @ref comms::option::app::SupportGenericMessage
-/// option specifying type of the GenericMessage.
+/// option specifying type of the @ref comms::GenericMessage.
 /// In this case, if the appropriate message type hasn't been found in
 /// @b AllMessages bundle, the appropriate @ref comms::GenericMessage object
 /// will be created instead. However, just like with
@@ -237,7 +237,7 @@
 /// is executed to get appropriate factory method having the numeric message ID
 /// value (O(log(n))).
 ///
-/// @b NOTE, that comms::frame::MsgIdLayer doesn't use any dynamic memory
+/// @b NOTE that comms::frame::MsgIdLayer doesn't use any dynamic memory
 /// allocation to store internal factory methods, that create proper message
 /// object given the ID of the message, which makes it possible and safe to
 /// use in bare-metal environment without any HEAP.
@@ -283,7 +283,7 @@
 /// The @ref comms::frame::MsgSizeLayer receives <b>at least</b> two template parameters. The first
 /// one is the definition of the @b field (see @ref page_field_tutorial for details)
 /// that is responsible to read/write the remaining length information. The
-/// second template parameter is an upper layer that is being wrapped. The third
+/// second template parameter is a layer being wrapped. The third
 /// template parameter is optional default behaviour modification options.@n
 /// Please note the usage of @ref comms::option::def::NumValueSerOffset option when
 /// defining the @b field type. If it is NOT used, the serialised length value
@@ -487,7 +487,7 @@
 ///         MyMsgId<TMessage, TInputMessages, TAllocationOptions>
 ///     >;
 /// @endcode
-/// @b NOTE, that in the example above @b VERSION layer follows @b ID. In this case
+/// @b NOTE that in the example above @b VERSION layer follows @b ID. In this case
 /// the message object is already created by the @b ID layer when @b VERSION
 /// one performs its read operation. The latter may update the version information
 /// inside the created message object. However, there may be cases when
@@ -552,7 +552,7 @@
 /// Every protocol layer provides an ability to access the next one using
 /// @ref comms::frame::FrameLayerBase::nextLayer() "nextLayer()" member function.
 /// It is strongly recommended to generate convenience access functions using
-/// #COMMS_FRAME_LAYERS_ACCESS() macro.
+/// #COMMS_FRAME_LAYERS_NAMES() macro.
 /// @code
 /// template <
 ///     typename TMessage, // common interface class defined by the application
@@ -562,7 +562,7 @@
 /// struct Frame : public
 ///     MySyncPrefix<TMessage, TInputMessages, TAllocationOptions>
 /// {
-///     COMMS_FRAME_LAYERS_ACCESS(payload, id, size, checksum, sync);
+///     COMMS_FRAME_LAYERS_NAMES(payload, id, size, checksum, sync);
 /// };
 /// @endcode
 /// It is equivalent to having the following member function being defined:
@@ -604,107 +604,21 @@
 ///
 ///     // Const access to SYNC layer
 ///     decltype(auto) layer_sync() const;
+///
+///     // Alias types
+///     using Layer_payload = ...;
+///     using Layer_id = ...;
+///     using Layer_size = ...;
+///     using Layer_checksum = ...;
+///     using Layer_sync = ...;
 /// };
 /// @endcode
 /// Please note the following:
 /// @li Every provided name is prefixed with @b layer_.
-/// @li The names inside the #COMMS_FRAME_LAYERS_ACCESS() macro specify
+/// @li The names inside the #COMMS_FRAME_LAYERS_NAMES() macro specify
 /// innermost layer first and outermost one last. There is a convenience
-/// wrapper macro #COMMS_FRAME_LAYERS_ACCESS_OUTER() which allows
+/// wrapper macro #COMMS_FRAME_LAYERS_NAMES() which allows
 /// listing in the opposite order (outermost first and innermost last).
-///
-/// <b style="color:red">WARNING:</b> Some compilers, such as @b clang or earlier
-/// versions of @b gcc (v4.9 and earlier) may have problems compiling the
-/// #COMMS_FRAME_LAYERS_ACCESS() macro
-/// even though it contains valid C++11 code. If the compilation failure
-/// happens there is a need to define inner @b Base type which specifies exact type
-/// of the frame base class.
-/// @code
-/// template <
-///     typename TMessage, // common interface class defined by the application
-///     typename TInputMessages = AllMessages<TMessage>, // Input messages that need to be recognised
-///     typename TAllocationOptions = comms::option::app::EmptyOption // Extra options for MsgIdLayer
-/// >
-/// class Frame : public
-///     MySyncPrefix<TMessage, TInputMessages, TAllocationOptions>
-/// {
-///     using Base = MySyncPrefix<TMessage, TInputMessages, TAllocationOptions>;
-/// public:
-///     COMMS_FRAME_LAYERS_ACCESS(payload, id, size, checksum, sync);
-/// };
-/// @endcode
-/// @b NOTE, that @b COMMS library also defines @b COMMS_MUST_DEFINE_BASE in
-/// case the base class definition is needed (going to be used). If the developed
-/// application is going to be multi-platform and compiled with various compilers
-/// (some of which may warn about unused private type) it is possible to use
-/// the defined symbol to add / remove the definition of the @b Base member type.
-/// @code
-/// template <
-///     typename TMessage, // common interface class defined by the application
-///     typename TInputMessages = AllMessages<TMessage>, // Input messages that need to be recognised
-///     typename TAllocationOptions = comms::option::app::EmptyOption // Extra options for MsgIdLayer
-/// >
-/// class Frame : public
-///     MySyncPrefix<TMessage, TInputMessages, TAllocationOptions>
-/// {
-/// #ifdef COMMS_MUST_DEFINE_BASE
-///     using Base = ...
-/// #endif
-/// public:
-///     COMMS_FRAME_LAYERS_ACCESS(payload, id, size, checksum, sync);
-/// };
-/// @endcode
-/// Since **v5.2** the COMMS library defines #COMMS_FRAME_LAYERS_NAMES() and
-/// #COMMS_FRAME_LAYERS_NAMES_OUTER() macros they are similar to
-/// the #COMMS_FRAME_LAYERS_NAMES() and #COMMS_FRAME_LAYERS_NAMES_OUTER()
-/// respectively, but also provide aliases to the layer types. However usage of these
-/// macros requires inner **Base** type definition of the base class:
-/// @code
-/// template <
-///     typename TMessage, // common interface class defined by the application
-///     typename TInputMessages = AllMessages<TMessage>, // Input messages that need to be recognised
-///     typename TAllocationOptions = comms::option::app::EmptyOption // Extra options for MsgIdLayer
-/// >
-/// class Frame : public
-///     MySyncPrefix<TMessage, TInputMessages, TAllocationOptions>
-/// {
-///     // Base type definition is a requirement
-///     using Base = MySyncPrefix<TMessage, TInputMessages, TAllocationOptions>
-/// public:
-///     COMMS_FRAME_LAYERS_NAMES(payload, id, size, checksum, sync);
-/// };
-/// @endcode
-/// It is equivalent to having the following types and member function being defined:
-/// @code
-/// template <
-///     typename TMessage, // common interface class defined by the application
-///     typename TInputMessages = AllMessages<TMessage>, // Input messages that need to be recognised
-///     typename TAllocationOptions = comms::option::app::EmptyOption // Extra options for MsgIdLayer
-/// >
-/// struct Frame : public
-///     MySyncPrefix<TMessage, TInputMessages, TAllocationOptions>
-/// {
-///     using Layer_payload = ...;
-///     decltype(auto) layer_payload();
-///     decltype(auto) layer_payload() const;
-///
-///     using Layer_id = ...;
-///     decltype(auto) layer_id();
-///     decltype(auto) layer_id() const;
-///
-///     using Layer_size = ...;
-///     decltype(auto) layer_size();
-///     decltype(auto) layer_size() const;
-///
-///     using Layer_checksum = ...;
-///     decltype(auto) layer_checksum();
-///     decltype(auto) layer_checksum() const;
-///
-///     using Layer_sync = ...;
-///     decltype(auto) layer_sync();
-///     decltype(auto) layer_sync() const;
-/// };
-/// @endcode
 ///
 /// @section page_frame_tutorial_new_layers Implementing New Layers
 /// Every protocol is unique, and there is a chance that COMMS library doesn't
@@ -724,7 +638,7 @@
 /// In case absolutely new and independent frame layer needs to be
 /// implemented, please follow the instructions below.
 ///
-/// It is strongly recommended to inherit from comms::frame::FrameLayerBase
+/// It is strongly recommended to inherit from @ref comms::frame::FrameLayerBase
 /// and implement missing functionality
 /// @code
 /// // Must receive the next layer type as template parameter
@@ -782,17 +696,16 @@
 ///     }
 /// };
 /// @endcode
-/// Note that the third template parameter to the comms::frame::FrameLayerBase
+/// Note that the third template parameter to the @ref comms::frame::FrameLayerBase
 /// base class is the inheriting class itself.
 ///
-/// The comms::frame::FrameLayerBase implements @ref
-/// comms::frame::FrameLayerBase::read() "read()" and @ref
-/// comms::frame::FrameLayerBase::readFieldsCached() "readFieldsCached()" member functions which
+/// The @ref comms::frame::FrameLayerBase implements @ref comms::frame::FrameLayerBase::read() "read()" and
+/// @ref comms::frame::FrameLayerBase::readFieldsCached() "readFieldsCached()" member functions which
 /// are actual "read" interface, they invoke the @b doRead() member function implemented
 /// the derived layer class, while providing the "nextLayerReader" object to be
 /// used to forward the read operation to the next layer. The signature of the
-/// @b nextLayerReader.read() function is the same as @ref
-/// comms::frame::FrameLayerBase::read() "read()". @b NOTE, that @b msg parameter
+/// @b nextLayerReader.read() function is the same as
+/// @ref comms::frame::FrameLayerBase::read() "read()". @b NOTE that @b msg parameter
 /// to the @b doRead() member function can be either reference to a smart pointer
 /// (@ref comms::frame::FrameLayerBase::MsgPtr "MsgPtr") or a reference to the message
 /// object itself (one that extends @ref comms::MessageBase). If the message object contents
@@ -825,7 +738,7 @@
 ///         }
 ///
 ///         using Tag = typename std::conditional<
-///             Base::template isMessageObjRef<typename std::decay<decltype(msg)>::type>(),
+///             Base::template isMessageObjRef<std::decay_t<decltype(msg)>>(),
 ///             DirectObjectAccessTag,
 ///             SmartPointerTag
 ///         >
@@ -855,27 +768,27 @@
 /// };
 /// @endcode
 ///
-/// In similar way comms::frame::FrameLayerBase implements @ref
-/// comms::frame::FrameLayerBase::write() "write()" and @ref
-/// comms::frame::FrameLayerBase::writeFieldsCached() "writeFieldsCached()" member functions which
+/// In similar way @ref comms::frame::FrameLayerBase implements
+/// @ref comms::frame::FrameLayerBase::write() "write()" and
+/// @ref comms::frame::FrameLayerBase::writeFieldsCached() "writeFieldsCached()" member functions which
 /// are actual "write" interface, they invoke the @b doWrite() member function implemented
 /// the derived layer class, while providing the "nextLayerWriter" object to be
 /// used to forward the read operation to the next layer. The signature of the
 /// @b nextLayerWriter.write() function is the same as @ref
 /// comms::frame::FrameLayerBase::write() "write()". If the @b doWrite() function
 /// requires modification to the used iterator (moving it back and force), it
-/// must determine type of the iterators (using @b std::iterator_traits). In case
+/// must determine type of the iterators (using `std::iterator_traits`). In case
 /// the used iterator is @b output one (not @b random-access), then such update
 /// may be impossible. In this case the @b doWrite() function is expected to
 /// write some dummy value and return @ref comms::ErrorStatus::UpdateRequired.
 /// It will indicate to the client application that invocation of @b update
 /// functionality with random access iterator needs to follow the @b write operation.
 ///
-/// The comms::frame::FrameLayerBase base class defines also "update"
+/// The @ref comms::frame::FrameLayerBase base class defines also "update"
 /// interface functions @ref comms::frame::FrameLayerBase::update() "update()" and
 /// @ref comms::frame::FrameLayerBase::updateFieldsCached() "updateFieldsCached()", which in the
-/// similar way invoke @b doUpdate(). However, @ref
-/// comms::frame::FrameLayerBase class provides a default implementation
+/// similar way invoke @b doUpdate(). However,
+/// @ref comms::frame::FrameLayerBase class provides a default implementation
 /// of @ref comms::frame::FrameLayerBase::doUpdate() "doUpdate()"
 /// member function, which does nothing, just advances the iterator. If there
 /// is a need for a custom update functionality, please provide it in you

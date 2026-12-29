@@ -92,9 +92,8 @@ namespace field
 ///     @ref comms::option::def::FixedBitLength option.
 /// @extends comms::Field
 /// @headerfile comms/field/Bitfield.h
+/// @see @ref comms::field::isBitfield()
 /// @see #COMMS_FIELD_MEMBERS_NAMES()
-/// @see #COMMS_FIELD_MEMBERS_ACCESS()
-/// @see #COMMS_FIELD_MEMBERS_ACCESS_NOTEMPLATE()
 /// @see #COMMS_FIELD_ALIAS()
 template <typename TFieldBase, typename TMembers, typename... TOptions>
 class Bitfield : public
@@ -146,20 +145,6 @@ public:
     /// @brief Default constructor
     /// @details All field members are initialised using their default constructors.
     Bitfield() = default;
-
-    /// @brief Constructor
-    /// @param[in] val Value of the field to initialise it with.
-    explicit Bitfield(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    /// @brief Constructor
-    /// @param[in] val Value of the field to initialise it with.
-    explicit Bitfield(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
 
     /// @brief Compile time inquiry of whether @ref comms::option::def::FailOnInvalid option
     ///     has been used.
@@ -483,31 +468,26 @@ bool operator<(
 ///     variant of comms::field::Bitfield.
 /// @tparam T Any type.
 /// @return true in case provided type is any variant of @ref Bitfield
-/// @related comms::field::Bitfield
 template <typename T>
 constexpr bool isBitfield()
 {
-    return std::is_same<typename T::CommsTag, tag::Bitfield>::value;
+    return std::is_same_v<typename T::CommsTag, tag::Bitfield>;
 }
 
-/// @brief Upcast type of the field definition to its parent comms::field::Bitfield type
+/// @brief Upcast type of the field definition to its parent @ref comms::field::Bitfield type
 ///     in order to have access to its internal types.
 /// @related comms::field::Bitfield
 template <typename TFieldBase, typename TMembers, typename... TOptions>
-inline
-Bitfield<TFieldBase, TMembers, TOptions...>&
-toFieldBase(Bitfield<TFieldBase, TMembers, TOptions...>& field)
+inline auto toFieldBase(Bitfield<TFieldBase, TMembers, TOptions...>& field) -> decltype(field)
 {
     return field;
 }
 
-/// @brief Upcast type of the field definition to its parent comms::field::Bitfield type
+/// @brief Upcast type of the field definition to its parent @ref comms::field::Bitfield type
 ///     in order to have access to its internal types.
 /// @related comms::field::Bitfield
 template <typename TFieldBase, typename TMembers, typename... TOptions>
-inline
-const Bitfield<TFieldBase, TMembers, TOptions...>&
-toFieldBase(const Bitfield<TFieldBase, TMembers, TOptions...>& field)
+inline auto toFieldBase(const Bitfield<TFieldBase, TMembers, TOptions...>& field) -> decltype(field)
 {
     return field;
 }

@@ -25,26 +25,7 @@ class VersionStorageAdapter : public TBase
 {
     using BaseImpl = TBase;
 public:
-
-    using ValueType = typename BaseImpl::ValueType;
     using VersionType = typename BaseImpl::VersionType;
-
-    VersionStorageAdapter() = default;
-
-    explicit VersionStorageAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    explicit VersionStorageAdapter(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
-    VersionStorageAdapter(const VersionStorageAdapter&) = default;
-    VersionStorageAdapter(VersionStorageAdapter&&) = default;
-    VersionStorageAdapter& operator=(const VersionStorageAdapter&) = default;
-    VersionStorageAdapter& operator=(VersionStorageAdapter&&) = default;
 
     static constexpr bool isVersionDependent()
     {

@@ -57,9 +57,8 @@ namespace field
 ///     @li @ref comms::option::def::WritePadAlign
 /// @extends comms::Field
 /// @headerfile comms/field/Bundle.h
+/// @see @ref comms::field::isBundle()
 /// @see #COMMS_FIELD_MEMBERS_NAMES()
-/// @see #COMMS_FIELD_MEMBERS_ACCESS()
-/// @see #COMMS_FIELD_MEMBERS_ACCESS_NOTEMPLATE()
 /// @see #COMMS_FIELD_ALIAS()
 template <typename TFieldBase, typename TMembers, typename... TOptions>
 class Bundle : public
@@ -115,18 +114,6 @@ public:
     /// @brief Default constructor
     /// @details Invokes default constructor of every wrapped field
     Bundle() = default;
-
-    /// @brief Constructor
-    explicit Bundle(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    /// @brief Constructor
-    explicit Bundle(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
 
     /// @brief Compile time inquiry of whether @ref comms::option::def::FailOnInvalid option
     ///     has been used.
@@ -830,29 +817,24 @@ bool operator>=(
 ///     variant of comms::field::Bundle.
 /// @tparam T Any type.
 /// @return true in case provided type is any variant of @ref Bundle
-/// @related comms::field::Bundle
 template <typename T>
 constexpr bool isBundle()
 {
-    return std::is_same<typename T::CommsTag, tag::Bundle>::value;
+    return std::is_same_v<typename T::CommsTag, tag::Bundle>;
 }
 
-/// @brief Upcast type of the field definition to its parent comms::field::Bundle type
+/// @brief Upcast type of the field definition to its parent @ref comms::field::Bundle type
 ///     in order to have access to its internal types.
 template <typename TFieldBase, typename TMembers, typename... TOptions>
-inline
-Bundle<TFieldBase, TMembers, TOptions...>&
-toFieldBase(Bundle<TFieldBase, TMembers, TOptions...>& field)
+inline auto toFieldBase(Bundle<TFieldBase, TMembers, TOptions...>& field) -> decltype(field)
 {
     return field;
 }
 
-/// @brief Upcast type of the field definition to its parent comms::field::Bundle type
+/// @brief Upcast type of the field definition to its parent @ref comms::field::Bundle type
 ///     in order to have access to its internal types.
 template <typename TFieldBase, typename TMembers, typename... TOptions>
-inline
-const Bundle<TFieldBase, TMembers, TOptions...>&
-toFieldBase(const Bundle<TFieldBase, TMembers, TOptions...>& field)
+inline auto toFieldBase(const Bundle<TFieldBase, TMembers, TOptions...>& field) -> decltype(field)
 {
     return field;
 }

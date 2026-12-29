@@ -12,6 +12,7 @@
 
 #pragma once
 
+#include "comms/Assert.h"
 #include "comms/CompileControl.h"
 #include "comms/cast.h"
 #include "comms/details/tag.h"
@@ -66,6 +67,7 @@ namespace frame
 ///         one, i.e. the field is not getting serialised.
 /// @headerfile comms/frame/TransportValueLayer.h
 /// @extends comms::frame::FrameLayerBase
+/// @see @ref comms::frame::isTransportValueLayer()
 template <typename TField, std::size_t TIdx, typename TNextLayer, typename... TOptions>
 class TransportValueLayer : public comms::frame::details::TransportValueLayerBase<TField, TIdx, TNextLayer, TOptions...>
 {
@@ -89,7 +91,7 @@ public:
     ~TransportValueLayer() noexcept = default;
 
     /// @brief Compile time inquiry of whether this class was extended via
-    ///    @ref comms::option::ExtendingClass option.
+    ///    @ref comms::option::def::ExtendingClass option.
     static constexpr bool hasExtendingClass()
     {
         return ParsedOptionsInternal::HasExtendingClass;
@@ -247,32 +249,6 @@ protected:
     /// @details Default implementation just assigns to the field accessed using
     ///     @b TIdx index passed as the template argument to the class definition.@n
     ///     May be overridden by the extending class if some complex functionality is required.
-    /// @param[out] msg Reference to the created message object
-    /// @param[in] field Field, value of which needs to be re-assigned
-    /// @deprecated Use @ref comms::frame::TransportValueLayer::reassignFieldValueToMsg() "reassignFieldValueToMsg()"
-    ///     instead.
-    template <typename TMsg>
-    static void reassignFieldValue(TMsg& msg, const Field& field)
-    {
-        using MsgType = typename std::decay<decltype(msg)>::type;
-        static_assert(MsgType::hasTransportFields(),
-            "Message interface class hasn't defined transport fields, "
-            "use comms::option::def::ExtraTransportFields option.");
-        static_assert(TIdx < std::tuple_size<typename MsgType::TransportFields>::value,
-            "TIdx is too big, exceeds the amount of transport fields defined in interface class");
-
-        auto& allTransportFields = msg.transportFields();
-        auto& transportField = std::get<TIdx>(allTransportFields);
-
-        using FieldType = typename std::decay<decltype(transportField)>::type;
-        transportField = comms::field_cast<FieldType>(field);
-    }
-
-    /// @brief Re-assign the value from the input field to appropriate transport field
-    ///     in the message object.
-    /// @details Default implementation just assigns to the field accessed using
-    ///     @b TIdx index passed as the template argument to the class definition.@n
-    ///     May be overridden by the extending class if some complex functionality is required.
     /// @param[in] field Field, value of which needs to be re-assigned
     /// @param[in, out] msgPtr Pointer to the created message object
     /// @return @b true in case of successful operation, @b false othewise @n
@@ -287,8 +263,18 @@ protected:
             return false;
         }
 
-        auto& thisObj = BaseImpl::thisLayer();
-        thisObj.reassignFieldValue(*msgPtr, field);
+        using MsgType = std::decay_t<TMsg>;
+        static_assert(MsgType::hasTransportFields(),
+            "Message interface class hasn't defined transport fields, "
+            "use comms::option::def::ExtraTransportFields option.");
+        static_assert(TIdx < std::tuple_size<typename MsgType::TransportFields>::value,
+            "TIdx is too big, exceeds the amount of transport fields defined in interface class");
+
+        auto& allTransportFields = msgPtr->transportFields();
+        auto& transportField = std::get<TIdx>(allTransportFields);
+
+        using FieldType = std::decay_t<decltype(transportField)>;
+        transportField = comms::field_cast<FieldType>(field);
         return true;
     }
 
@@ -302,7 +288,7 @@ protected:
     template <typename TMsg>
     static void prepareFieldForWrite(const TMsg& msg, Field& field)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         static_assert(MsgType::hasTransportFields(),
             "Message interface class hasn't defined transport fields, "
             "use comms::option::def::ExtraTransportFields option.");
@@ -345,15 +331,12 @@ private:
     template <typename TMsg, typename TIter, typename... TExtraValues>
     comms::ErrorStatus readFieldInternal(
         Field& field,
-        TMsg& msg,
-        TIter& iter,
-        std::size_t& len,
+        [[maybe_unused]] TMsg& msg,
+        [[maybe_unused]] TIter& iter,
+        [[maybe_unused]] std::size_t& len,
         PseudoValueTag<>,
         TExtraValues...)
     {
-        static_cast<void>(msg);
-        static_cast<void>(iter);
-        static_cast<void>(len);
         field = BaseImpl::pseudoField();
         return comms::ErrorStatus::Success;
     }
@@ -385,14 +368,11 @@ private:
     template <typename TMsg, typename TIter, typename... TParams>
     comms::ErrorStatus writeFieldInternal(
         Field& field,
-        const TMsg& msg,
-        TIter& iter,
-        std::size_t& len,
+        [[maybe_unused]] const TMsg& msg,
+        [[maybe_unused]] TIter& iter,
+        [[maybe_unused]] std::size_t& len,
         PseudoValueTag<TParams...>) const
     {
-        static_cast<void>(msg);
-        static_cast<void>(iter);
-        static_cast<void>(len);
         field = BaseImpl::pseudoField();
         return comms::ErrorStatus::Success;
     }
@@ -415,29 +395,30 @@ private:
     }
 };
 
-namespace details
-{
-template <typename T>
-struct TransportValueLayerCheckHelper
-{
-    static const bool Value = false;
-};
-
-template <typename TField, std::size_t TIdx, typename TNextLayer>
-struct TransportValueLayerCheckHelper<TransportValueLayer<TField, TIdx, TNextLayer> >
-{
-    static const bool Value = true;
-};
-
-} // namespace details
-
 /// @brief Compile time check of whether the provided type is
-///     a variant of @ref TransportValueLayer
-/// @related TransportValueLayer
+///     a variant of @ref comms::frame::TransportValueLayer
 template <typename T>
 constexpr bool isTransportValueLayer()
 {
-    return details::TransportValueLayerCheckHelper<T>::Value;
+    return std::is_base_of_v<comms::frame::details::TransportValueLayerDetectBase, T>;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::TransportValueLayer type
+///     in order to have access to its internal types and functions.
+/// @relates comms::frame::TransportValueLayer
+template <typename TField, std::size_t TIdx, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(TransportValueLayer<TField, TIdx, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::TransportValueLayer type
+///     in order to have access to its internal types and functions.
+/// @relates comms::frame::TransportValueLayer
+template <typename TField, std::size_t TIdx, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(const TransportValueLayer<TField, TIdx, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
 }
 
 }  // namespace frame

@@ -57,7 +57,7 @@ public:
             return;
         }
 
-        using FieldType = typename std::decay<decltype(field)>::type;
+        using FieldType = std::decay_t<decltype(field)>;
         static const auto FieldBitLength =
             comms::util::FieldBitLengthIntType<>::template Type<FieldType>::value;
         static const auto Mask =
@@ -97,7 +97,7 @@ public:
     template <std::size_t TIdx, typename TFieldParam>
     void operator()(TFieldParam&& field)
     {
-        using FieldType = typename std::decay<decltype(field)>::type;
+        using FieldType = std::decay_t<decltype(field)>;
         static const auto FieldBitLength =
             comms::util::FieldBitLengthIntType<>::template Type<FieldType>::value;
         static const auto Mask =
@@ -140,7 +140,7 @@ public:
             return;
         }
 
-        using FieldType = typename std::decay<decltype(field)>::type;
+        using FieldType = std::decay_t<decltype(field)>;
 
         static_assert(FieldType::minLength() == FieldType::maxLength(),
             "Bitfield supports fixed length members only.");
@@ -190,7 +190,7 @@ public:
     void operator()(TFieldParam&& field)
     {
 
-        using FieldType = typename std::decay<decltype(field)>::type;
+        using FieldType = std::decay_t<decltype(field)>;
 
         static_assert(FieldType::minLength() == FieldType::maxLength(),
             "Bitfield supports fixed length members only.");
@@ -299,15 +299,12 @@ public:
     using CommsTag = comms::field::tag::Bitfield;
 
     BasicBitfield() = default;
-    explicit BasicBitfield(const ValueType& val)
-      : m_members(val)
-    {
-    }
+    BasicBitfield(const BasicBitfield&) = default;
+    BasicBitfield(BasicBitfield&&) = default;
+    ~BasicBitfield() noexcept = default;
 
-    explicit BasicBitfield(ValueType&& val)
-      : m_members(std::move(val))
-    {
-    }
+    BasicBitfield& operator=(const BasicBitfield&) = default;
+    BasicBitfield& operator=(BasicBitfield&&) = default;
 
     const ValueType& value() const
     {

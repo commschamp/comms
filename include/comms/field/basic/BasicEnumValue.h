@@ -29,9 +29,9 @@ namespace basic
 template <typename TFieldBase, typename T>
 class BasicEnumValue : public TFieldBase
 {
-    static_assert(std::is_enum<T>::value, "T must be enum");
+    static_assert(std::is_enum_v<T>, "T must be enum");
 
-    using UnderlyingType = typename std::underlying_type<T>::type;
+    using UnderlyingType = std::underlying_type_t<T>;
 
     using BaseImpl = TFieldBase;
 
@@ -53,12 +53,6 @@ public:
     using CommsTag = comms::field::tag::Enum;
 
     BasicEnumValue() = default;
-
-    explicit BasicEnumValue(ValueType val)
-      : m_value(val)
-    {
-    }
-
     BasicEnumValue(const BasicEnumValue&) = default;
     BasicEnumValue(BasicEnumValue&&) = default;
     ~BasicEnumValue() noexcept = default;
@@ -134,13 +128,17 @@ public:
     template <typename TIter>
     ErrorStatus write(TIter& iter, std::size_t size) const
     {
-        return IntValueField(static_cast<IntValueType>(m_value)).write(iter, size);
+        IntValueField tmp;
+        tmp.setValue(m_value);
+        return tmp.write(iter, size);
     }
 
     template <typename TIter>
     void writeNoStatus(TIter& iter) const
     {
-        IntValueField(static_cast<IntValueType>(m_value)).writeNoStatus(iter);
+        IntValueField tmp;
+        tmp.setValue(m_value);
+        tmp.writeNoStatus(iter);
     }
 
 private:

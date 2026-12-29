@@ -79,7 +79,7 @@ struct ArrayListSequenceFixedSizeUseFixedSizeStorageType<false>
     template <typename TElement, typename TOpt>
     using Type =
         typename ArrayListOrigDataViewStorageType<
-            TOpt::HasOrigDataView && std::is_integral<TElement>::value && (sizeof(TElement) == sizeof(std::uint8_t))
+            TOpt::HasOrigDataView && std::is_integral_v<TElement> && (sizeof(TElement) == sizeof(std::uint8_t))
         >::template Type<TElement>;
 };
 
@@ -195,6 +195,7 @@ using ArrayListBase =
 ///     @li @ref comms::option::app::OrigDataView (valid only if TElement is integral type of 1 byte size.
 /// @extends comms::Field
 /// @headerfile comms/field/ArrayList.h
+/// @see @ref comms::field::isArrayList()
 template <typename TFieldBase, typename TElement, typename... TOptions>
 class ArrayList : public details::ArrayListBase<TFieldBase, TElement, TOptions...>
 {
@@ -256,18 +257,6 @@ public:
 
         /// @brief Default constructor
     ArrayList() = default;
-
-    /// @brief Value constructor
-    explicit ArrayList(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    /// @brief Value constructor
-    explicit ArrayList(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
 
     /// @brief Copy constructor
     ArrayList(const ArrayList&) = default;
@@ -622,7 +611,7 @@ public:
     ///     used. The function can be used to access the termination field value after
     ///     the @b read and/or before the @b write operations.
     /// @pre @ref hasTerminationFieldSuffix() returns true.
-    auto terminationFieldSuffix() -> decltype(BaseImpl::terminationFieldSuffix())
+    decltype(auto) terminationFieldSuffix()
     {
         return BaseImpl::terminationFieldSuffix();
     }
@@ -632,7 +621,7 @@ public:
     ///     used. The function can be used to access the termination field value after
     ///     the @b read and/or before the @b write operations.
     /// @pre @ref hasTerminationFieldSuffix() returns true.
-    auto terminationFieldSuffix() const -> decltype(BaseImpl::terminationFieldSuffix())
+    decltype(auto) terminationFieldSuffix() const
     {
         return BaseImpl::terminationFieldSuffix();
     }
@@ -660,7 +649,7 @@ private:
             "comms::option::def::Units option is not applicable to ArrayList field");
     static_assert(!ParsedOptions::HasMultiRangeValidation,
             "comms::option::def::ValidNumValueRange (or similar) option is not applicable to ArrayList field");
-    static_assert((!ParsedOptions::HasOrigDataView) || (std::is_integral<TElement>::value && (sizeof(TElement) == sizeof(std::uint8_t))),
+    static_assert((!ParsedOptions::HasOrigDataView) || (std::is_integral_v<TElement> && (sizeof(TElement) == sizeof(std::uint8_t))),
         "Usage of comms::option::app::OrigDataView option is allowed only for raw binary data (std::uint8_t) types.");
     static_assert(!ParsedOptions::HasVersionsRange,
             "comms::option::def::ExistsBetweenVersions (or similar) option is not applicable to ArrayList field");
@@ -729,33 +718,28 @@ bool operator!=(
 ///     variant of comms::field::ArrayList.
 /// @tparam T Any type.
 /// @return true in case provided type is any variant of @ref ArrayList
-/// @related comms::field::ArrayList
 template <typename T>
 constexpr bool isArrayList()
 {
     return
-        std::is_same<typename T::CommsTag, tag::ArrayList>::value ||
-        std::is_same<typename T::CommsTag, tag::RawArrayList>::value;
+        std::is_same_v<typename T::CommsTag, tag::ArrayList> ||
+        std::is_same_v<typename T::CommsTag, tag::RawArrayList>;
 }
 
-/// @brief Upcast type of the field definition to its parent comms::field::ArrayList type
+/// @brief Upcast type of the field definition to its parent @ref comms::field::ArrayList type
 ///     in order to have access to its internal types.
 /// @related comms::field::ArrayList
 template <typename TFieldBase, typename TElement, typename... TOptions>
-inline
-ArrayList<TFieldBase, TElement, TOptions...>&
-toFieldBase(ArrayList<TFieldBase, TElement, TOptions...>& field)
+inline auto toFieldBase(ArrayList<TFieldBase, TElement, TOptions...>& field) -> decltype(field)
 {
     return field;
 }
 
-/// @brief Upcast type of the field definition to its parent comms::field::ArrayList type
+/// @brief Upcast type of the field definition to its parent @ref comms::field::ArrayList type
 ///     in order to have access to its internal types.
 /// @related comms::field::ArrayList
 template <typename TFieldBase, typename TElement, typename... TOptions>
-inline
-const ArrayList<TFieldBase, TElement, TOptions...>&
-toFieldBase(const ArrayList<TFieldBase, TElement, TOptions...>& field)
+inline auto toFieldBase(const ArrayList<TFieldBase, TElement, TOptions...>& field) -> decltype(field)
 {
     return field;
 }

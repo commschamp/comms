@@ -42,25 +42,7 @@ class SequenceElemFixedSerLengthFieldPrefixAdapter : public TBase
             "Prefix fields must not be version dependent");
 
 public:
-    using ValueType = typename BaseImpl::ValueType;
     using ElementType = typename BaseImpl::ElementType;
-
-    SequenceElemFixedSerLengthFieldPrefixAdapter() = default;
-
-    explicit SequenceElemFixedSerLengthFieldPrefixAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    explicit SequenceElemFixedSerLengthFieldPrefixAdapter(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
-    SequenceElemFixedSerLengthFieldPrefixAdapter(const SequenceElemFixedSerLengthFieldPrefixAdapter&) = default;
-    SequenceElemFixedSerLengthFieldPrefixAdapter(SequenceElemFixedSerLengthFieldPrefixAdapter&&) = default;
-    SequenceElemFixedSerLengthFieldPrefixAdapter& operator=(const SequenceElemFixedSerLengthFieldPrefixAdapter&) = default;
-    SequenceElemFixedSerLengthFieldPrefixAdapter& operator=(SequenceElemFixedSerLengthFieldPrefixAdapter&&) = default;
 
     std::size_t length() const
     {

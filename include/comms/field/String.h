@@ -165,6 +165,7 @@ using StringBase =
 ///     @li @ref comms::option::def::WritePadAlign
 /// @extends comms::Field
 /// @headerfile comms/field/String.h
+/// @see @ref comms::field::isString()
 template <typename TFieldBase, typename... TOptions>
 class String : public details::StringBase<TFieldBase, TOptions...>
 {
@@ -615,7 +616,7 @@ private:
                 >
             >;
 
-        static_assert(!std::is_void<TagTmp>::value,
+        static_assert(!std::is_void_v<TagTmp>,
             "The string storage value type must have either resize() or remove_suffix() "
             "member functions");
         doResize(count, TagTmp());
@@ -705,31 +706,26 @@ bool operator<(
 ///     variant of comms::field::String.
 /// @tparam T Any type.
 /// @return true in case provided type is any variant of @ref String
-/// @related comms::field::String
 template <typename T>
 constexpr bool isString()
 {
-    return std::is_same<typename T::CommsTag, tag::String>::value;
+    return std::is_same_v<typename T::CommsTag, tag::String>;
 }
 
-/// @brief Upcast type of the field definition to its parent comms::field::String type
+/// @brief Upcast type of the field definition to its parent @ref comms::field::String type
 ///     in order to have access to its internal types.
 /// @related comms::field::String
 template <typename TFieldBase, typename... TOptions>
-inline
-String<TFieldBase, TOptions...>&
-toFieldBase(String<TFieldBase, TOptions...>& field)
+inline auto toFieldBase(String<TFieldBase, TOptions...>& field) -> decltype(field)
 {
     return field;
 }
 
-/// @brief Upcast type of the field definition to its parent comms::field::String type
+/// @brief Upcast type of the field definition to its parent @ref comms::field::String type
 ///     in order to have access to its internal types.
 /// @related comms::field::String
 template <typename TFieldBase, typename... TOptions>
-inline
-const String<TFieldBase, TOptions...>&
-toFieldBase(const String<TFieldBase, TOptions...>& field)
+inline auto toFieldBase(const String<TFieldBase, TOptions...>& field) -> decltype(field)
 {
     return field;
 }

@@ -43,25 +43,7 @@ class SequenceElemSerLengthFieldPrefixAdapter : public TBase
             "Prefix fields must not be version dependent");
 
 public:
-    using ValueType = typename BaseImpl::ValueType;
     using ElementType = typename BaseImpl::ElementType;
-
-    SequenceElemSerLengthFieldPrefixAdapter() = default;
-
-    explicit SequenceElemSerLengthFieldPrefixAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    explicit SequenceElemSerLengthFieldPrefixAdapter(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
-    SequenceElemSerLengthFieldPrefixAdapter(const SequenceElemSerLengthFieldPrefixAdapter&) = default;
-    SequenceElemSerLengthFieldPrefixAdapter(SequenceElemSerLengthFieldPrefixAdapter&&) = default;
-    SequenceElemSerLengthFieldPrefixAdapter& operator=(const SequenceElemSerLengthFieldPrefixAdapter&) = default;
-    SequenceElemSerLengthFieldPrefixAdapter& operator=(SequenceElemSerLengthFieldPrefixAdapter&&) = default;
 
     std::size_t length() const
     {
@@ -321,7 +303,7 @@ private:
     template <typename TIter>
     static void advanceWriteIterator(TIter& iter, std::size_t len)
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using ByteType = typename std::iterator_traits<IterType>::value_type;
         while (len > 0U) {
             *iter = ByteType();

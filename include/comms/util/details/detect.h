@@ -35,36 +35,6 @@ namespace detect
 namespace details
 {
 
-// MSVC2015 Is not working correctly with VoidT or any other workaround
-// suggested at https://en.cppreference.com/w/cpp/types/void_t
-
-// template <typename... TArgs>
-// using VoidT = void;
-
-// template <typename TVoid, template <class...> class TOp, typename... TArgs>
-// struct PresenceDetector
-// {
-//    static const bool Value = false;
-// };
-
-// template <template <class...> class TOp, typename... TArgs>
-// struct PresenceDetector<VoidT<TOp<TArgs...> >, TOp, TArgs...>
-// {
-//    static const bool Value = true;
-// };
-
-// template <template <class...> class TOp, typename... TArgs>
-// constexpr bool isDetected()
-// {
-//    return PresenceDetector<void, TOp, TArgs...>::Value;
-// }
-
-// template <typename T>
-// using HasClearOp = decltype(std::declval<T&>().clear());
-
-// template <typename T>
-// using HasReserveOp = decltype(std::declval<T&>().reserve(std::declval<typename T::size_type>()));
-
 template <typename T>
 struct IsStdSpan
 {
@@ -79,116 +49,124 @@ struct IsStdSpan<std::span<T, TExt> >
 };
 #endif // #if COMMS_HAS_CPP20_SPAN
 
-template <typename T>
-class HasClearFunc
+// ------------------------------------------------
+
+template <typename T, typename = void>
+struct HasClearFunc
 {
-    using No = comms::util::EmptyStruct<>;
-
-protected:
-    template <typename C>
-    static auto test(std::nullptr_t) -> decltype(std::declval<C>().clear());
-
-    template <typename>
-    static No test(...);
-
-public:
-    static const bool Value = !std::is_same<No, decltype(test<T>(nullptr))>::value;
+    static constexpr bool Value = false;
 };
 
 template <typename T>
-class HasReserveFunc
+struct HasClearFunc<T, std::void_t<decltype(std::declval<T>().clear())>>
 {
-    using No = comms::util::EmptyStruct<>;
+    static constexpr bool Value = true;
+};
 
-protected:
-    template <typename C>
-    static auto test(std::nullptr_t) -> decltype(std::declval<C>().reserve(0U));
+// ------------------------------------------------
 
-    template <typename>
-    static No test(...);
-
-public:
-    static const bool Value = !std::is_same<No, decltype(test<T>(nullptr))>::value;
+template <typename T, typename = void>
+struct HasReserveFunc
+{
+    static constexpr bool Value = false;
 };
 
 template <typename T>
-class HasResizeFunc
+struct HasReserveFunc<T, std::void_t<decltype(std::declval<T>().reserve(0U))>>
 {
-    using No = comms::util::EmptyStruct<>;
+    static constexpr bool Value = true;
+};
 
-protected:
-    template <typename C>
-    static auto test(std::nullptr_t) -> decltype(std::declval<C>().resize(0U));
+// ------------------------------------------------
 
-    template <typename>
-    static No test(...);
-
-public:
-    static const bool Value = !std::is_same<No, decltype(test<T>(nullptr))>::value;
+template <typename T, typename = void>
+struct HasResizeFunc
+{
+    static constexpr bool Value = false;
 };
 
 template <typename T>
-class HasRemoveSuffixFunc
+struct HasResizeFunc<T, std::void_t<decltype(std::declval<T>().resize(0U))>>
 {
-    using No = comms::util::EmptyStruct<>;
+    static constexpr bool Value = true;
+};
 
-protected:
-    template <typename C>
-    static auto test(std::nullptr_t) -> decltype(std::declval<C>().remove_suffix(0U));
+// ------------------------------------------------
 
-    template <typename>
-    static No test(...);
-
-public:
-    static const bool Value = !std::is_same<No, decltype(test<T>(nullptr))>::value;
+template <typename T, typename = void>
+struct HasRemoveSuffixFunc
+{
+    static constexpr bool Value = false;
 };
 
 template <typename T>
-class HasAssignFunc
+struct HasRemoveSuffixFunc<T, std::void_t<decltype(std::declval<T>().remove_suffix(0U))>>
 {
-    using No = comms::util::EmptyStruct<>;
+    static constexpr bool Value = true;
+};
 
-protected:
-    template <typename C>
-    static auto test(std::nullptr_t) -> decltype(std::declval<C>().assign(static_cast<typename C::const_pointer>(nullptr), static_cast<typename C::const_pointer>(nullptr)));
+// ------------------------------------------------
 
-    template <typename>
-    static No test(...);
-
-public:
-    static const bool Value = !std::is_same<No, decltype(test<T>(nullptr))>::value;
+template <typename T, typename = void>
+struct HasAssignFunc
+{
+    static constexpr bool Value = false;
 };
 
 template <typename T>
-class HasPtrSizeConstructor
+struct HasAssignFunc<
+    T,
+    std::void_t<
+        typename T::const_pointer,
+        decltype(
+            std::declval<T>().assign(
+                static_cast<typename T::const_pointer>(nullptr),
+                static_cast<typename T::const_pointer>(nullptr)
+            )
+        )
+    >
+>
 {
-    using No = comms::util::EmptyStruct<>;
+    static constexpr bool Value = true;
+};
 
-protected:
-    template <typename C>
-    static auto test(std::nullptr_t) -> decltype(C(static_cast<typename C::const_pointer>(nullptr), static_cast<typename C::size_type>(0U)));
+// ------------------------------------------------
 
-    template <typename>
-    static No test(...);
-
-public:
-    static const bool Value = !std::is_same<No, decltype(test<T>(nullptr))>::value;
+template <typename T, typename = void>
+struct HasPtrSizeConstructor
+{
+    static constexpr bool Value = false;
 };
 
 template <typename T>
-class HasMaxSizeFunc
+struct HasPtrSizeConstructor<
+    T,
+    std::void_t<
+        typename T::const_pointer,
+        decltype(
+            T(
+                static_cast<typename T::const_pointer>(nullptr),
+                static_cast<typename T::size_type>(0)
+            )
+        )
+    >
+>
 {
-    using No = comms::util::EmptyStruct<>;
+    static constexpr bool Value = true;
+};
 
-protected:
-    template <typename C>
-    static auto test(std::nullptr_t) -> decltype(std::declval<C>().max_size());
+// ------------------------------------------------
 
-    template <typename>
-    static No test(...);
+template <typename T, typename = void>
+struct HasMaxSizeFunc
+{
+    static constexpr bool Value = false;
+};
 
-public:
-    static const bool Value = !std::is_same<No, decltype(test<T>(nullptr))>::value;
+template <typename T>
+struct HasMaxSizeFunc<T, std::void_t<decltype(std::declval<T>().max_size())>>
+{
+    static constexpr bool Value = true;
 };
 
 } // namespace details

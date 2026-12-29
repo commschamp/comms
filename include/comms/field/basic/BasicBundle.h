@@ -69,16 +69,6 @@ public:
     using CommsTag = comms::field::tag::Bundle;
 
     BasicBundle() = default;
-    explicit BasicBundle(const ValueType& val)
-      : m_members(val)
-    {
-    }
-
-    explicit BasicBundle(ValueType&& val)
-      : m_members(std::move(val))
-    {
-    }
-
     BasicBundle(const BasicBundle&) = default;
     BasicBundle(BasicBundle&&) = default;
     ~BasicBundle() noexcept = default;

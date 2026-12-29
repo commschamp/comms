@@ -26,8 +26,6 @@ class FieldTypeAdapter : public TBase
 {
     using BaseImpl = TBase;
 public:
-    using ValueType = typename BaseImpl::ValueType;
-
     bool valid() const
     {
         if (m_entered) {

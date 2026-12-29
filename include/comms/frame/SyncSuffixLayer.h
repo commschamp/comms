@@ -12,6 +12,7 @@
 
 #pragma once
 
+#include "comms/Assert.h"
 #include "comms/cast.h"
 #include "comms/CompileControl.h"
 #include "comms/details/tag.h"
@@ -43,7 +44,7 @@ namespace frame
 /// @tparam TField Type of the field that is used as to represent checksum value.
 /// @tparam TNextLayer Next transport layer in frame.
 /// @tparam TOptions Extending functionality options. Supported options are:
-///     @li  @ref comms::option::ExtendingClass - Use this option to provide a class
+///     @li  @ref comms::option::def::ExtendingClass - Use this option to provide a class
 ///         name of the extending class, which can be used to extend existing functionality.
 ///         See also @ref page_custom_checksum_layer tutorial page.
 ///     @li @ref comms::option::def::FrameLayerVerifyBeforeRead - By default, the
@@ -59,6 +60,7 @@ namespace frame
 ///         prior to invocation of @b read operation in the wrapped layer(s).
 /// @headerfile comms/frame/SyncSuffixLayer.h
 /// @extends comms::frame::FrameLayerBase
+/// @see @ref comms::frame::isSyncSuffixLayer()
 template <typename TField, typename TNextLayer, typename... TOptions>
 class SyncSuffixLayer : public comms::frame::details::SyncSuffixLayerBase<TField, TNextLayer, TOptions...>
 {
@@ -92,7 +94,7 @@ public:
     SyncSuffixLayer& operator=(SyncSuffixLayer&&) = default;
 
     /// @brief Compile time inquiry of whether this class was extended via
-    ///    @ref comms::option::ExtendingClass option.
+    ///    @ref comms::option::def::ExtendingClass option.
     static constexpr bool hasExtendingClass()
     {
         return ParsedOptionsInternal::HasExtendingClass;
@@ -150,8 +152,8 @@ public:
         TNextLayerReader&& nextLayerReader,
         TExtraValues... extraValues)
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
-        static_assert(std::is_same<typename std::iterator_traits<IterType>::iterator_category, std::random_access_iterator_tag>::value,
+        using IterType = std::decay_t<decltype(iter)>;
+        static_assert(std::is_same_v<typename std::iterator_traits<IterType>::iterator_category, std::random_access_iterator_tag>,
             "The read operation is expected to use random access iterator");
 
         using SeekTag =
@@ -197,7 +199,7 @@ public:
         std::size_t size,
         TNextLayerWriter&& nextLayerWriter) const
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using Tag = typename std::iterator_traits<IterType>::iterator_category;
 
         return writeInternal(field, msg, iter, size, std::forward<TNextLayerWriter>(nextLayerWriter), Tag());
@@ -234,9 +236,8 @@ protected:
     /// @param[out] field Field, default value of which needs to be (re)populated
     /// @note May be non-static in the extending class, but must be const, use
     ///     mutable member data in case it needs to be updated.
-    static void prepareFieldForWrite(Field& field)
+    static void prepareFieldForWrite([[maybe_unused]] Field& field)
     {
-        static_cast<void>(field);
     }
 
 private:
@@ -516,8 +517,7 @@ private:
             return es;
         }
 
-        auto esTmp = thisObj.doWriteField(&msg, field, iter, fieldLen);
-        static_cast<void>(esTmp);
+        [[maybe_unused]] auto esTmp = thisObj.doWriteField(&msg, field, iter, fieldLen);
         COMMS_ASSERT(esTmp == comms::ErrorStatus::Success);
         return comms::ErrorStatus::UpdateRequired;
     }
@@ -577,10 +577,8 @@ private:
     }
 
     template <typename TIter>
-    bool fieldEscapedInternal(TIter from, TIter to, NoEscapeTag<>)
+    bool fieldEscapedInternal([[maybe_unused]] TIter from, [[maybe_unused]] TIter to, NoEscapeTag<>)
     {
-        static_cast<void>(from);
-        static_cast<void>(to);
         return false;
     }
 
@@ -640,7 +638,7 @@ private:
     {
         using EscTag =
             typename comms::util::LazyShallowConditional<
-                std::is_same<EscField, void>::value
+                std::is_same_v<EscField, void>
             >::template Type<
                 NoEscapeTag,
                 EscapeSupportedTag
@@ -653,29 +651,30 @@ private:
         "Usage of both comms::option::def::FrameLayerVerifyBeforeRead and comms::option::def::FrameLayerSeekField at the same time are not allowed");
 };
 
-namespace details
-{
-template <typename T>
-struct SyncSuffixLayerCheckHelper
-{
-    static const bool Value = false;
-};
-
-template <typename TField, typename TNextLayer, typename... TOptions>
-struct SyncSuffixLayerCheckHelper<SyncSuffixLayer<TField, TNextLayer, TOptions...> >
-{
-    static const bool Value = true;
-};
-
-} // namespace details
-
 /// @brief Compile time check of whether the provided type is
-///     a variant of @ref SyncSuffixLayer
-/// @related SyncSuffixLayer
+///     a variant of @ref comms::frame::SyncSuffixLayer
 template <typename T>
 constexpr bool isSyncSuffixLayer()
 {
-    return details::SyncSuffixLayerCheckHelper<T>::Value;
+    return std::is_base_of_v<comms::frame::details::SyncSuffixLayerDetectBase, T>;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::SyncSuffixLayer type
+///     in order to have access to its internal types and functions.
+/// @relates comms::frame::SyncSuffixLayer
+template <typename TField, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(SyncSuffixLayer<TField, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::SyncSuffixLayer type
+///     in order to have access to its internal types and functions.
+/// @relates comms::frame::SyncSuffixLayer
+template <typename TField, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(const SyncSuffixLayer<TField, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
 }
 
 }  // namespace frame

@@ -45,7 +45,7 @@ public:
     template <typename TNextLayer>
     using ForceReadUntilDataSplitIfNeeded =
         typename comms::util::Conditional<
-            std::is_void<typename FrameLayerMsgPtr<TNextLayer>::Type>::value
+            std::is_void_v<typename FrameLayerMsgPtr<TNextLayer>::Type>
         >::template Type <
             comms::option::app::EmptyOption,
             comms::option::def::FrameLayerForceReadUntilDataSplit

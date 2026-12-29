@@ -3,7 +3,8 @@
 /// class which inherits from comms::Assert and overrides pure virtual member
 /// function fail():
 /// @code
-/// #include "comms/comms.h"
+/// #include "comms/Assert.h"
+///
 /// class MyAssert : public comms::Assert
 /// {
 /// public:

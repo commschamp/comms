@@ -81,7 +81,7 @@ public:
     using MsgIdType = TId;
     using MsgIdParamType =
         typename comms::util::Conditional<
-            std::is_integral<MsgIdType>::value || std::is_enum<MsgIdType>::value
+            std::is_integral_v<MsgIdType> || std::is_enum_v<MsgIdType>
         >::template Type<
             MsgIdType,
             const MsgIdType&
@@ -180,10 +180,8 @@ public:
 
 protected:
     ~MessageInterfaceReadBase() noexcept = default;
-    virtual comms::ErrorStatus readImpl(ReadIterator& iter, std::size_t size)
+    virtual comms::ErrorStatus readImpl([[maybe_unused]] ReadIterator& iter, [[maybe_unused]] std::size_t size)
     {
-        static_cast<void>(iter);
-        static_cast<void>(size);
         return comms::ErrorStatus::NotSupported;
     }
 };
@@ -202,10 +200,8 @@ public:
 
 protected:
     ~MessageInterfaceWriteBase() noexcept = default;
-    virtual comms::ErrorStatus writeImpl(WriteIterator& iter, std::size_t size) const
+    virtual comms::ErrorStatus writeImpl([[maybe_unused]] WriteIterator& iter, [[maybe_unused]] std::size_t size) const
     {
-        static_cast<void>(iter);
-        static_cast<void>(size);
         return comms::ErrorStatus::NotSupported;
     }
 };
@@ -244,8 +240,7 @@ protected:
     ~MessageInterfaceLengthBase() noexcept = default;
     virtual std::size_t lengthImpl() const
     {
-        static constexpr bool Not_overriden = false;
-        static_cast<void>(Not_overriden);
+        [[maybe_unused]] static constexpr bool Not_overriden = false;
         COMMS_ASSERT(Not_overriden);
         return 0;
     }
@@ -253,30 +248,12 @@ protected:
 
 // ------------------------------------------------------
 
-template <class T, class R = void>
-struct MessageInterfaceIfHasRetType { using Type = R; };
-
-template <class T, class Enable = void>
-struct MessageInterfaceDispatchRetTypeHelper
-{
-    using Type = void;
-};
-
-template <class T>
-struct MessageInterfaceDispatchRetTypeHelper<T, typename MessageInterfaceIfHasRetType<typename T::RetType>::Type>
-{
-    using Type = typename T::RetType;
-};
-
-template <class T>
-using MessageInterfaceDispatchRetType = typename MessageInterfaceDispatchRetTypeHelper<T>::Type;
-
-template <typename TBase, typename THandler>
+template <typename TBase, typename THandler, typename TRet>
 class MessageInterfaceHandlerBase : public TBase
 {
 public:
     using Handler = THandler;
-    using DispatchRetType = MessageInterfaceDispatchRetType<Handler>;
+    using DispatchRetType = TRet;
 
     DispatchRetType dispatch(Handler& handler)
     {
@@ -285,15 +262,13 @@ public:
 
 protected:
     ~MessageInterfaceHandlerBase() noexcept = default;
-    virtual DispatchRetType dispatchImpl(Handler& handler)
+    virtual DispatchRetType dispatchImpl([[maybe_unused]] Handler& handler)
     {
-        static_cast<void>(handler);
-        static constexpr bool Must_not_be_called = false;
-        static_cast<void>(Must_not_be_called);
+        [[maybe_unused]] static constexpr bool Must_not_be_called = false;
         COMMS_ASSERT(Must_not_be_called);
         using Tag =
             typename comms::util::Conditional<
-                std::is_void<DispatchRetType>::value
+                std::is_void_v<DispatchRetType>
             >::template Type<
                 VoidHandleRetTypeTag,
                 NonVoidHandleRetTypeTag
@@ -312,7 +287,7 @@ private:
 
     static DispatchRetType dispatchInternal(NonVoidHandleRetTypeTag)
     {
-        using RetTypeInternal = typename std::decay<DispatchRetType>::type;
+        using RetTypeInternal = std::decay_t<DispatchRetType>;
         static const RetTypeInternal Ret = RetTypeInternal();
         return Ret;
     }

@@ -34,8 +34,8 @@ public:
     template <typename T, typename TIter>
     static void assign(T& obj, TIter from, TIter to)
     {
-        using ObjType = typename std::decay<decltype(obj)>::type;
-        static_assert(!std::is_same<Tag<ObjType>, UnknownTag<> >::value, "Assignment to provided type is not supported");
+        using ObjType = std::decay_t<decltype(obj)>;
+        static_assert(!std::is_same_v<Tag<ObjType>, UnknownTag<> >, "Assignment to provided type is not supported");
         assignInternal(obj, from, to, Tag<ObjType>());
     }
 
@@ -99,7 +99,7 @@ private:
     template <typename T, typename TIter, typename... TParams>
     static void assignInternal(T& obj, TIter from, TIter to, UseAssignTag<TParams...>)
     {
-        using ObjType = typename std::decay<decltype(obj)>::type;
+        using ObjType = std::decay_t<decltype(obj)>;
         auto len = static_cast<std::size_t>(std::distance(from, to));
         reserveInternal(obj, len, ReserveTag<ObjType>());
         obj.assign(from, to);
@@ -108,20 +108,19 @@ private:
     template <typename T, typename TIter, typename... TParams>
     static void assignInternal(T& obj, TIter from, TIter to, UsePtrSizeConstructorTag<TParams...>)
     {
-        using IterType = typename std::decay<TIter>::type;
+        using IterType = std::decay_t<TIter>;
         using IterTag = typename std::iterator_traits<IterType>::iterator_category;
-        static_assert(std::is_base_of<std::random_access_iterator_tag, IterTag>::value,
+        static_assert(std::is_base_of_v<std::random_access_iterator_tag, IterTag>,
             "Only random access iterator is supported for provided type assignments");
 
         auto diff = std::distance(from, to);
         if (diff < 0) {
-            static constexpr bool Invalid_iterators_used_for_assignment = false;
-            static_cast<void>(Invalid_iterators_used_for_assignment);
+            [[maybe_unused]] static constexpr bool Invalid_iterators_used_for_assignment = false;
             COMMS_ASSERT(Invalid_iterators_used_for_assignment);
             return;
         }
 
-        using ObjType = typename std::decay<decltype(obj)>::type;
+        using ObjType = std::decay_t<decltype(obj)>;
 
         if (diff == 0) {
             obj = ObjType();
@@ -134,7 +133,7 @@ private:
     template <typename T, typename TIter, typename... TParams>
     static void assignInternal(T& obj, TIter from, TIter to, StdSpanTag<TParams...>)
     {
-        using ObjType = typename std::decay<decltype(obj)>::type;
+        using ObjType = std::decay_t<decltype(obj)>;
         using ConstPointerType = typename ObjType::const_pointer;
         using PointerType = typename ObjType::pointer;
         auto fromPtr = const_cast<PointerType>(reinterpret_cast<ConstPointerType>(&(*from)));
@@ -149,10 +148,8 @@ private:
     }
 
     template <typename T, typename... TParams>
-    static void reserveInternal(T& obj, std::size_t len, NoReserveTag<TParams...>)
+    static void reserveInternal([[maybe_unused]] T& obj, [[maybe_unused]] std::size_t len, NoReserveTag<TParams...>)
     {
-        static_cast<void>(obj);
-        static_cast<void>(len);
     }
 };
 

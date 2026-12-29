@@ -25,7 +25,7 @@ template <typename TBase>
 class VariantResetOnDestructAdapter : public TBase
 {
     using BaseImpl = TBase;
-    static_assert(std::is_same<typename BaseImpl::CommsTag, comms::field::tag::Variant>::value, "Applicable only to variant fields");
+    static_assert(std::is_same_v<typename BaseImpl::CommsTag, comms::field::tag::Variant>, "Applicable only to variant fields");
 public:
 
     ~VariantResetOnDestructAdapter()

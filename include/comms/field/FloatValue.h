@@ -66,6 +66,7 @@ namespace field
 ///     @li @ref comms::option::def::WritePadAlign
 /// @extends comms::Field
 /// @headerfile comms/field/FloatValue.h
+/// @see @ref comms::field::isFloatValue()
 template <typename TFieldBase, typename T, typename... TOptions>
 class FloatValue : public details::AdaptBasicFieldT<basic::BasicFloatValue<TFieldBase, T>, TOptions...>
 {
@@ -106,12 +107,6 @@ public:
     /// @brief Default constructor
     /// @details Initialises internal value to 0.
     FloatValue() = default;
-
-    /// @brief Constructor
-    explicit FloatValue(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
 
     /// @brief Compile time inquiry of whether @ref comms::option::def::FailOnInvalid option
     ///     has been used.
@@ -415,31 +410,26 @@ bool operator<(
 ///     variant of comms::field::FloatValue.
 /// @tparam T Any type.
 /// @return true in case provided type is any variant of @ref FloatValue
-/// @related comms::field::FloatValue
 template <typename T>
 constexpr bool isFloatValue()
 {
-    return std::is_same<typename T::CommsTag, tag::Float>::value;
+    return std::is_same_v<typename T::CommsTag, tag::Float>;
 }
 
-/// @brief Upcast type of the field definition to its parent comms::field::FloatValue type
+/// @brief Upcast type of the field definition to its parent @ref comms::field::FloatValue type
 ///     in order to have access to its internal types.
 /// @related comms::field::FloatValue
 template <typename TFieldBase, typename T, typename... TOptions>
-inline
-FloatValue<TFieldBase, T, TOptions...>&
-toFieldBase(FloatValue<TFieldBase, T, TOptions...>& field)
+inline auto toFieldBase(FloatValue<TFieldBase, T, TOptions...>& field) -> decltype(field)
 {
     return field;
 }
 
-/// @brief Upcast type of the field definition to its parent comms::field::FloatValue type
+/// @brief Upcast type of the field definition to its parent @ref comms::field::FloatValue type
 ///     in order to have access to its internal types.
 /// @related comms::field::FloatValue
 template <typename TFieldBase, typename T, typename... TOptions>
-inline
-const FloatValue<TFieldBase, T, TOptions...>&
-toFieldBase(const FloatValue<TFieldBase, T, TOptions...>& field)
+inline auto toFieldBase(const FloatValue<TFieldBase, T, TOptions...>& field) -> decltype(field)
 {
     return field;
 }

@@ -30,12 +30,12 @@ public:
 private:
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::IdInfoInterface,
-        comms::option::BigEndian,
-        comms::option::ReadIterator<const char*>,
-        comms::option::WriteIterator<char*>,
-        comms::option::LengthInfoInterface
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::app::IdInfoInterface,
+        comms::option::def::BigEndian,
+        comms::option::app::ReadIterator<const char*>,
+        comms::option::app::WriteIterator<char*>,
+        comms::option::app::LengthInfoInterface
     > BeTraits;
 
     typedef TestMessageBase<BeTraits> BeMsgBase;
@@ -48,21 +48,21 @@ private:
         comms::field::IntValue<
             BeField,
             std::uint16_t,
-            comms::option::DefaultNumValue<0xabcd>
+            comms::option::def::DefaultNumValue<0xabcd>
         >;
 
     using BeSyncField2 =
         comms::field::IntValue<
             BeField,
             std::uint16_t,
-            comms::option::DefaultNumValue<0x3d3d> // ==
+            comms::option::def::DefaultNumValue<0x3d3d> // ==
         >;
 
     using BeEscField =
         comms::field::IntValue<
             BeField,
             std::uint16_t,
-            comms::option::DefaultNumValue<0x4040> // @@
+            comms::option::def::DefaultNumValue<0x4040> // @@
         >;
 
     using BeSizeField =
@@ -75,7 +75,7 @@ private:
         comms::field::EnumValue<
             BeField,
             MessageType,
-            comms::option::FixedLength<1U>
+            comms::option::def::FixedLength<1U>
         >;
 
     using ReadVerifyFrame =

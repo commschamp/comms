@@ -46,8 +46,14 @@ public:
     using Base = AdaptedPseudoBase;
 };
 
+struct TransportValueLayerDetectBase {};
+
 template <typename TField, std::size_t TIdx, typename TNextLayer, typename... TOptions>
-using TransportValueLayerBase = typename TransportValueLayerBaseHelper<TField, TIdx, TNextLayer, TOptions...>::Base;
+struct TransportValueLayerBase :
+    public TransportValueLayerBaseHelper<TField, TIdx, TNextLayer, TOptions...>::Base,
+    public TransportValueLayerDetectBase
+{
+};
 
 } // namespace details
 

@@ -32,47 +32,47 @@ public:
 private:
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::IdInfoInterface,
-        comms::option::BigEndian,
-        comms::option::ReadIterator<const char*>,
-        comms::option::WriteIterator<char*>,
-        comms::option::LengthInfoInterface
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::app::IdInfoInterface,
+        comms::option::def::BigEndian,
+        comms::option::app::ReadIterator<const char*>,
+        comms::option::app::WriteIterator<char*>,
+        comms::option::app::LengthInfoInterface
     > BeTraits;
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::IdInfoInterface,
-        comms::option::BigEndian,
-        comms::option::ReadIterator<const char*>,
-        comms::option::WriteIterator<std::back_insert_iterator<std::vector<char> > >,
-        comms::option::LengthInfoInterface
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::app::IdInfoInterface,
+        comms::option::def::BigEndian,
+        comms::option::app::ReadIterator<const char*>,
+        comms::option::app::WriteIterator<std::back_insert_iterator<std::vector<char> > >,
+        comms::option::app::LengthInfoInterface
     > BeBackInsertTraits;
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::IdInfoInterface,
-        comms::option::LittleEndian,
-        comms::option::ReadIterator<const char*>,
-        comms::option::WriteIterator<char*>,
-        comms::option::LengthInfoInterface
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::app::IdInfoInterface,
+        comms::option::def::LittleEndian,
+        comms::option::app::ReadIterator<const char*>,
+        comms::option::app::WriteIterator<char*>,
+        comms::option::app::LengthInfoInterface
     > LeTraits;
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::BigEndian
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::def::BigEndian
     > NonPolymorphicBigEndianTraits;
 
-    using BeField = comms::Field<comms::option::BigEndian>;
-    using LeField = comms::Field<comms::option::LittleEndian>;
+    using BeField = comms::Field<comms::option::def::BigEndian>;
+    using LeField = comms::Field<comms::option::def::LittleEndian>;
 
     template <typename TField, std::size_t TSize>
     using SyncField =
         comms::field::IntValue<
             TField,
             unsigned,
-            comms::option::FixedLength<TSize>,
-            comms::option::DefaultNumValue<0xabcd>
+            comms::option::def::FixedLength<TSize>,
+            comms::option::def::DefaultNumValue<0xabcd>
         >;
 
     template <typename TField>
@@ -85,8 +85,8 @@ private:
         comms::field::IntValue<
             TField,
             unsigned,
-            comms::option::FixedLength<TSize>,
-            comms::option::NumValueSerOffset<static_cast<std::intmax_t>(TOffset)>
+            comms::option::def::FixedLength<TSize>,
+            comms::option::def::NumValueSerOffset<static_cast<std::intmax_t>(TOffset)>
         >;
 
     template <typename TField>
@@ -99,7 +99,7 @@ private:
         comms::field::EnumValue<
             TField,
             MessageType,
-            comms::option::FixedLength<TLen>
+            comms::option::def::FixedLength<TLen>
         >;
 
     template <typename TField>
@@ -120,7 +120,7 @@ private:
         comms::field::EnumValue<
             TField,
             ChecksumType,
-            comms::option::FixedLength<TLen>
+            comms::option::def::FixedLength<TLen>
         >;
 
     template <typename TField>
@@ -168,7 +168,7 @@ private:
     using ChecksumTypeExtraTransportFieldsTraits =
         std::tuple<
             TTraits,
-            comms::option::ExtraTransportFields<ChecksumTypeExtraTransport>
+            comms::option::def::ExtraTransportFields<ChecksumTypeExtraTransport>
         >;
 
     using BeChecksumTypeExtraTransportFieldsTraits = ChecksumTypeExtraTransportFieldsTraits<BeTraits>;
@@ -196,7 +196,7 @@ private:
     using HasChecksumFlagsExtraTransportFieldsTraits =
         std::tuple<
             TTraits,
-            comms::option::ExtraTransportFields<HasChecksumFlagsExtraTransport>
+            comms::option::def::ExtraTransportFields<HasChecksumFlagsExtraTransport>
         >;
 
     using BeHasChecksumExtraTransportFieldsTraits = HasChecksumFlagsExtraTransportFieldsTraits<BeTraits>;
@@ -223,7 +223,7 @@ private:
             TField,
             comms::frame::checksum::Crc_16,
             TNextLayer,
-            comms::option::ExtendingClass<CustomChecksumLayer<TField, TNextLayer, TOptions...> >,
+            comms::option::def::ExtendingClass<CustomChecksumLayer<TField, TNextLayer, TOptions...> >,
             TOptions...
         >
     {
@@ -232,7 +232,7 @@ private:
                 TField,
                 comms::frame::checksum::Crc_16,
                 TNextLayer,
-                comms::option::ExtendingClass<CustomChecksumLayer<TField, TNextLayer, TOptions...> >,
+                comms::option::def::ExtendingClass<CustomChecksumLayer<TField, TNextLayer, TOptions...> >,
                 TOptions...
             >;
     public:
@@ -332,7 +332,7 @@ private:
             TField,
             comms::frame::checksum::BasicSum<std::uint16_t>,
             TNextLayer,
-            comms::option::ExtendingClass<OptionalChecksumLayer<TField, TNextLayer, TOptions...> >,
+            comms::option::def::ExtendingClass<OptionalChecksumLayer<TField, TNextLayer, TOptions...> >,
             TOptions...
         >
     {
@@ -341,7 +341,7 @@ private:
                 TField,
                 comms::frame::checksum::BasicSum<std::uint16_t>,
                 TNextLayer,
-                comms::option::ExtendingClass<OptionalChecksumLayer<TField, TNextLayer, TOptions...> >,
+                comms::option::def::ExtendingClass<OptionalChecksumLayer<TField, TNextLayer, TOptions...> >,
                 TOptions...
             >;
     public:

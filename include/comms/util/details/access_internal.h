@@ -43,12 +43,12 @@ namespace details
 {
 
 template <typename T>
-using AccessSelectTypeItself = typename std::decay<T>::type;
+using AccessSelectTypeItself = std::decay_t<T>;
 
 template <typename T>
 using AccessSelectIntType =
     typename comms::util::Conditional<
-        std::is_signed<T>::value
+        std::is_signed_v<T>
     >::template Type<int, unsigned>;
 
 template <typename T>
@@ -62,11 +62,11 @@ using AccessOptimisedValueType =
     >;
 
 template <typename TUnsignedByteType, typename T>
-typename std::decay<T>::type signExtCommon(T value, std::size_t size)
+std::decay_t<T> signExtCommon(T value, std::size_t size)
 {
-    using ValueType = typename std::decay<T>::type;
-    static_assert(std::is_unsigned<ValueType>::value, "Type T must be unsigned");
-    static_assert(std::is_unsigned<TUnsignedByteType>::value,
+    using ValueType = std::decay_t<T>;
+    static_assert(std::is_unsigned_v<ValueType>, "Type T must be unsigned");
+    static_assert(std::is_unsigned_v<TUnsignedByteType>,
                                 "Type TUnsignedByteType must be unsigned");
 
     static const std::size_t BinDigits =
@@ -92,9 +92,9 @@ class SignExt
 
 public:
     template <std::size_t TSize, typename TByteType, typename T>
-    static typename std::decay<T>::type value(T val)
+    static std::decay_t<T> value(T val)
     {
-        using ValueType = typename std::decay<T>::type;
+        using ValueType = std::decay_t<T>;
         using Tag =
             typename comms::util::LazyShallowConditional<
                 sizeof(ValueType) == TSize
@@ -109,18 +109,18 @@ public:
 private:
 
     template <std::size_t TSize, typename TByteType, typename T, typename... TParams>
-    static typename std::decay<T>::type valueInternal(T val, FullSize<TParams...>)
+    static std::decay_t<T> valueInternal(T val, FullSize<TParams...>)
     {
         return val;
     }
 
     template <std::size_t TSize, typename TByteType, typename T, typename... TParams>
-    static typename std::decay<T>::type valueInternal(T val, PartialSize<TParams...>)
+    static std::decay_t<T> valueInternal(T val, PartialSize<TParams...>)
     {
-        using ValueType = typename std::decay<T>::type;
-        using UnsignedValueType = typename std::make_unsigned<ValueType>::type;
-        static_assert(std::is_integral<ValueType>::value, "T must be integer type");
-        using UnsignedByteType = typename std::make_unsigned<TByteType>::type;
+        using ValueType = std::decay_t<T>;
+        using UnsignedValueType = std::make_unsigned_t<ValueType>;
+        static_assert(std::is_integral_v<ValueType>, "T must be integer type");
+        using UnsignedByteType = std::make_unsigned_t<TByteType>;
 
         auto castedValue = static_cast<UnsignedValueType>(val);
         return static_cast<ValueType>(
@@ -129,7 +129,7 @@ private:
 };
 
 template <typename TIter>
-using AccessIteratorByteType = typename std::iterator_traits<typename std::decay<TIter>::type>::value_type;
+using AccessIteratorByteType = typename std::iterator_traits<std::decay_t<TIter>>::value_type;
 
 template <typename TIter>
 struct AccessContainerByteTypeDetector
@@ -157,12 +157,12 @@ struct AccessContainerByteTypeDetector<std::front_insert_iterator<TContainer> >
 
 template <typename TIter>
 using AccessContainerByteType =
-    typename AccessContainerByteTypeDetector<typename std::decay<TIter>::type>::Type;
+    typename AccessContainerByteTypeDetector<std::decay_t<TIter>>::Type;
 
 template <typename TIter>
 using AccessByteType =
     typename comms::util::LazyShallowConditional<
-        std::is_void<AccessIteratorByteType<TIter> >::value
+        std::is_void_v<AccessIteratorByteType<TIter> >
     >::template Type<
         AccessContainerByteType,
         AccessIteratorByteType,
@@ -172,13 +172,13 @@ using AccessByteType =
 template <typename T, typename TIter>
 void writeBigUnsigned(T value, std::size_t size, TIter& iter)
 {
-    using ValueType = typename std::decay<T>::type;
-    static_assert(std::is_unsigned<ValueType>::value, "T type must be unsigned");
-    static_assert(std::is_integral<ValueType>::value, "T must be integral type");
+    using ValueType = std::decay_t<T>;
+    static_assert(std::is_unsigned_v<ValueType>, "T type must be unsigned");
+    static_assert(std::is_integral_v<ValueType>, "T must be integral type");
 
     using ByteType = AccessByteType<TIter>;
-    static_assert(!std::is_void<ByteType>::value, "Invalid byte type");
-    using UnsignedByteType = typename std::make_unsigned<ByteType>::type;
+    static_assert(!std::is_void_v<ByteType>, "Invalid byte type");
+    using UnsignedByteType = std::make_unsigned_t<ByteType>;
     static const std::size_t BinDigits =
         std::numeric_limits<UnsignedByteType>::digits;
     static_assert(BinDigits % 8 == 0, "Byte size assumption is not valid");
@@ -196,13 +196,13 @@ void writeBigUnsigned(T value, std::size_t size, TIter& iter)
 template <typename T, typename TIter>
 void writeLittleUnsigned(T value, std::size_t size, TIter& iter)
 {
-    using ValueType = typename std::decay<T>::type;
-    static_assert(std::is_integral<ValueType>::value, "T must be integral type");
-    static_assert(std::is_unsigned<ValueType>::value, "T type must be unsigned");
+    using ValueType = std::decay_t<T>;
+    static_assert(std::is_integral_v<ValueType>, "T must be integral type");
+    static_assert(std::is_unsigned_v<ValueType>, "T type must be unsigned");
 
     using ByteType = AccessByteType<TIter>;
-    static_assert(!std::is_void<ByteType>::value, "Invalid byte type");
-    using UnsignedByteType = typename std::make_unsigned<ByteType>::type;
+    static_assert(!std::is_void_v<ByteType>, "Invalid byte type");
+    using UnsignedByteType = std::make_unsigned_t<ByteType>;
     static const std::size_t BinDigits =
         std::numeric_limits<UnsignedByteType>::digits;
     static_assert(BinDigits % 8 == 0, "Byte size assumption is not valid");
@@ -244,9 +244,9 @@ struct WriteUnsignedFuncWrapper<comms::traits::endian::Little>
 template <typename TEndian, typename T, typename TIter>
 void write(T value, std::size_t size, TIter& iter)
 {
-    using ValueType = typename std::decay<T>::type;
-    static_assert(std::is_integral<ValueType>::value, "T must be integral type");
-    using UnsignedType = typename std::make_unsigned<ValueType>::type;
+    using ValueType = std::decay_t<T>;
+    static_assert(std::is_integral_v<ValueType>, "T must be integral type");
+    using UnsignedType = std::make_unsigned_t<ValueType>;
     UnsignedType unsignedValue = static_cast<UnsignedType>(value);
     WriteUnsignedFuncWrapper<TEndian>::write(unsignedValue, size, iter);
 }
@@ -254,20 +254,20 @@ void write(T value, std::size_t size, TIter& iter)
 template <typename TEndian, typename T, typename TIter>
 void writeRandomAccess(T value, std::size_t size, TIter& iter)
 {
-    using ValueType = typename std::decay<T>::type;
+    using ValueType = std::decay_t<T>;
 
-    static_assert(std::is_integral<ValueType>::value, "T must be integral type");
+    static_assert(std::is_integral_v<ValueType>, "T must be integral type");
     static_assert(
-        std::is_same<
+        std::is_same_v<
             typename std::iterator_traits<TIter>::iterator_category,
             std::random_access_iterator_tag
-        >::value,
+        >,
         "TIter must be random access iterator");
 
     using ByteType = AccessByteType<TIter>;
-    static_assert(!std::is_void<ByteType>::value, "Invalid byte type");
-    using UnsignedByteType = typename std::make_unsigned<ByteType>::type;
-    static_assert(!std::is_const<UnsignedByteType>::value, "Value must be updatable");
+    static_assert(!std::is_void_v<ByteType>, "Invalid byte type");
+    using UnsignedByteType = std::make_unsigned_t<ByteType>;
+    static_assert(!std::is_const_v<UnsignedByteType>, "Value must be updatable");
 
     auto startPtr = reinterpret_cast<UnsignedByteType*>(&(*iter));
     auto endPtr = startPtr;
@@ -293,8 +293,8 @@ class WriteHelper
     template <typename TIter>
     using RandomAccessOrPointerTag =
         typename comms::util::LazyShallowConditional<
-            std::is_pointer<TIter>::value &&
-            std::is_unsigned<AccessByteType<TIter> >::value
+            std::is_pointer_v<TIter> &&
+            std::is_unsigned_v<AccessByteType<TIter>>
         >::template Type<
             RegularTag,
             RandomAccessTag
@@ -303,7 +303,7 @@ class WriteHelper
     template <typename TEndian>
     using MemcpySelectTag =
         typename comms::util::LazyShallowConditional<
-            std::is_same<TEndian, comms::util::SysEndian>::value
+            std::is_same_v<TEndian, comms::util::SysEndian>
         >::template Type<
             UseMemcpyTag,
             ByteByByteTag
@@ -312,10 +312,10 @@ class WriteHelper
     template <typename TIter>
     using WriteTag =
         typename comms::util::LazyShallowConditional<
-            std::is_same<
+            std::is_same_v<
                 typename std::iterator_traits<TIter>::iterator_category,
                 std::random_access_iterator_tag
-            >::value
+            >
         >::template Type<
             RandomAccessOrPointerTag,
             RegularTag,
@@ -363,7 +363,7 @@ public:
     template <typename TEndian, typename T, typename TIter>
     static void write(T value, std::size_t size, TIter& iter)
     {
-        using ValueType = typename std::decay<T>::type;
+        using ValueType = std::decay_t<T>;
         using AccessOptimisedValueType = details::AccessOptimisedValueType<ValueType>;
 
         return writeInternal<TEndian>(static_cast<AccessOptimisedValueType>(value), size, iter, WriteTag<TIter>());
@@ -379,13 +379,13 @@ public:
 template <typename T, typename TIter>
 T readBigUnsigned(std::size_t size, TIter& iter)
 {
-    using ValueType = typename std::decay<T>::type;
-    static_assert(std::is_integral<ValueType>::value, "T must be integral type");
-    static_assert(std::is_unsigned<ValueType>::value, "T type must be unsigned");
+    using ValueType = std::decay_t<T>;
+    static_assert(std::is_integral_v<ValueType>, "T must be integral type");
+    static_assert(std::is_unsigned_v<ValueType>, "T type must be unsigned");
 
     using ByteType = AccessByteType<TIter>;
-    static_assert(!std::is_void<ByteType>::value, "Invalid byte type");
-    using UnsignedByteType = typename std::make_unsigned<ByteType>::type;
+    static_assert(!std::is_void_v<ByteType>, "Invalid byte type");
+    using UnsignedByteType = std::make_unsigned_t<ByteType>;
     static const std::size_t BinDigits =
         std::numeric_limits<UnsignedByteType>::digits;
     static_assert(BinDigits % 8 == 0, "Byte size assumption is not valid");
@@ -405,13 +405,13 @@ T readBigUnsigned(std::size_t size, TIter& iter)
 template <typename T, typename TIter>
 T readLittleUnsigned(std::size_t size, TIter& iter)
 {
-    using ValueType = typename std::decay<T>::type;
-    static_assert(std::is_integral<ValueType>::value, "T must be integral type");
-    static_assert(std::is_unsigned<ValueType>::value, "T type must be unsigned");
+    using ValueType = std::decay_t<T>;
+    static_assert(std::is_integral_v<ValueType>, "T must be integral type");
+    static_assert(std::is_unsigned_v<ValueType>, "T type must be unsigned");
 
     using ByteType = AccessByteType<TIter>;
-    static_assert(!std::is_void<ByteType>::value, "Invalid byte type");
-    using UnsignedByteType = typename std::make_unsigned<ByteType>::type;
+    static_assert(!std::is_void_v<ByteType>, "Invalid byte type");
+    using UnsignedByteType = std::make_unsigned_t<ByteType>;
     static const std::size_t BinDigits =
         std::numeric_limits<UnsignedByteType>::digits;
     static_assert(BinDigits % 8 == 0, "Byte size assumption is not valid");
@@ -455,11 +455,11 @@ struct ReadUnsignedFuncWrapper<comms::traits::endian::Little>
 template <typename TEndian, typename T, typename TIter>
 T read(std::size_t size, TIter& iter)
 {
-    using ValueType = typename std::decay<T>::type;
+    using ValueType = std::decay_t<T>;
 
-    static_assert(std::is_integral<ValueType>::value, "T must be integral type");
+    static_assert(std::is_integral_v<ValueType>, "T must be integral type");
 
-    using UnsignedType = typename std::make_unsigned<ValueType>::type;
+    using UnsignedType = std::make_unsigned_t<ValueType>;
     auto value = ReadUnsignedFuncWrapper<TEndian>::template read<UnsignedType>(size, iter);
     return static_cast<T>(static_cast<ValueType>(value));
 }
@@ -467,19 +467,19 @@ T read(std::size_t size, TIter& iter)
 template <typename TEndian, typename T, typename TIter>
 T readFromPointerToSigned(std::size_t size, TIter& iter)
 {
-    using ValueType = typename std::decay<T>::type;
+    using ValueType = std::decay_t<T>;
 
-    static_assert(std::is_integral<ValueType>::value, "T must be integral type");
+    static_assert(std::is_integral_v<ValueType>, "T must be integral type");
     static_assert(
-        std::is_same<
+        std::is_same_v<
             typename std::iterator_traits<TIter>::iterator_category,
             std::random_access_iterator_tag
-        >::value,
+        >,
         "TIter must be random access iterator");
 
     using ByteType = AccessByteType<TIter>;
-    static_assert(!std::is_void<ByteType>::value, "Invalid byte type");
-    using UnsignedByteType = typename std::make_unsigned<ByteType>::type;
+    static_assert(!std::is_void_v<ByteType>, "Invalid byte type");
+    using UnsignedByteType = std::make_unsigned_t<ByteType>;
 
     auto startPtr = reinterpret_cast<const UnsignedByteType*>(&(*iter));
     auto endPtr = startPtr;
@@ -506,8 +506,8 @@ class ReadHelper
     template <typename TIter>
     using PointerCheckTag =
         typename comms::util::LazyShallowConditional<
-            std::is_const<AccessByteType<TIter> >::value &&
-            std::is_unsigned<AccessByteType<TIter> >::value
+            std::is_const_v<AccessByteType<TIter>> &&
+            std::is_unsigned_v<AccessByteType<TIter>>
         >::template Type<
             OtherTag,
             PointerToSignedTag
@@ -516,7 +516,7 @@ class ReadHelper
     template <typename TEndian>
     using MemcpySelectTag =
         typename comms::util::LazyShallowConditional<
-            std::is_same<TEndian, comms::util::SysEndian>::value
+            std::is_same_v<TEndian, comms::util::SysEndian>
         >::template Type<
             UseMemcpyTag,
             ByteByByteTag
@@ -525,7 +525,7 @@ class ReadHelper
     template <typename TIter>
     using ReadTag =
         typename comms::util::LazyShallowConditional<
-            std::is_pointer<TIter>::value
+            std::is_pointer_v<TIter>
         >::template Type<
             PointerCheckTag,
             OtherTag,
@@ -547,9 +547,9 @@ class ReadHelper
     template <typename TEndian, typename T, std::size_t TSize, typename TIter, typename... TParams>
     static T readInternal(TIter& iter, UseMemcpyTag<TParams...>)
     {
-        using ValueType = typename std::decay<T>::type;
+        using ValueType = std::decay_t<T>;
         using ByteType = details::AccessByteType<TIter>;
-        static_assert(!std::is_void<ByteType>::value, "Invalid byte type");
+        static_assert(!std::is_void_v<ByteType>, "Invalid byte type");
         static_assert(TSize <= sizeof(ValueType), "Precondition failure");
         auto retval = ValueType();
         std::memcpy(&retval, &(*iter), TSize);
@@ -560,7 +560,7 @@ class ReadHelper
     template <typename TEndian, typename T, std::size_t TSize, typename TIter, typename... TParams>
     static T readInternal(TIter& iter, ByteByByteTag<TParams...>)
     {
-        using ValueType = typename std::decay<T>::type;
+        using ValueType = std::decay_t<T>;
         static_assert(TSize <= sizeof(ValueType), "Precondition failure");
         auto retval = read<TEndian, ValueType>(TSize, iter);
         return static_cast<T>(retval);
@@ -570,7 +570,7 @@ public:
     template <typename TEndian, typename T, typename TIter>
     static T read(std::size_t size, TIter& iter)
     {
-        using ValueType = typename std::decay<T>::type;
+        using ValueType = std::decay_t<T>;
         using AccessOptimisedValueType = details::AccessOptimisedValueType<ValueType>;
         return
             static_cast<ValueType>(
@@ -580,13 +580,13 @@ public:
     template <typename TEndian, typename T, std::size_t TSize, typename TIter>
     static T read(TIter& iter)
     {
-        using ValueType = typename std::decay<T>::type;
-        using UnsignedValueType = typename std::make_unsigned<ValueType>::type;
+        using ValueType = std::decay_t<T>;
+        using UnsignedValueType = std::make_unsigned_t<ValueType>;
         using ByteType = details::AccessByteType<TIter>;
 
         auto retval = readInternal<TEndian, UnsignedValueType, TSize>(iter, MemcpySelectTag<TEndian>());
         //auto retval = read<TEndian, ValueType>(TSize, iter);
-        if (std::is_signed<ValueType>::value) {
+        if (std::is_signed_v<ValueType>) {
             retval = details::SignExt<>::template value<TSize, ByteType>(retval);
         }
         return static_cast<T>(retval);

@@ -3,31 +3,25 @@
 /// The @ref page_use_prot_handling section of the @ref page_use_prot page describes
 /// a basic way to dispatch message object (held by a pointer to the main interface class)
 /// to its handling function. The described approach requires support for
-/// @ref page_use_prot_interface_handle. However, since version @b v1.1 the
+/// @ref page_use_prot_interface_handle. However, the
 /// @b COMMS library supports other multiple ways to dispatch a message even if
-/// its interface doesn't define polymorphic @b dispatch() member function.
+/// its interface doesn't define polymorphic @ref comms::Message::dispatch() "dispatch()" member function.
 ///
 /// @section page_dispatch_message_object Dispatch of the Message Object
 /// The handler for the message object is expected to look exactly the same
 /// as described in @ref page_use_prot_handling, i.e. to define @b handle()
-/// member function for every actual message type it intends to handle,
-/// @b handle() member function for the interface type for the ones it doesn't,
-/// and define @b RetType type to specify return type of the handling functions
-/// in case it's not @b void.
+/// member function for every actual message type it intends to handle.
 /// @code
 /// class MyHandler
 /// {
 /// public:
-///     // Return type of all the handle() functions
-///     typedef bool RetType;
-///
 ///     // All messages to handle properly
-///     bool handle(my_protocol::Message1<MyMessage>& msg) {...}
-///     bool handle(my_protocol::Message2<MyMessage>& msg) {...}
-///     bool handle(my_protocol::Message3<MyMessage>& msg) {...}
+///     void handle(my_protocol::Message1<MyMessage>& msg) {...}
+///     void handle(my_protocol::Message2<MyMessage>& msg) {...}
+///     void handle(my_protocol::Message3<MyMessage>& msg) {...}
 ///     ...
 ///     // All other (don't care) messages
-///     bool handle(my_protocol::MyMessage& msg) {...}
+///     void handle(my_protocol::MyMessage& msg) {...}
 /// };
 /// @endcode
 /// There are several different implemented ways to dispatch a message object,
@@ -54,7 +48,7 @@
 /// @endcode
 ///
 /// The message types that need to be supported are bundled in
-/// @b std::tuple and named @b AllMessages
+/// `std::tuple` and named @b AllMessages
 /// @code
 /// using AllMessages =
 ///     std::tuple<
@@ -105,7 +99,7 @@
 /// @code
 /// struct DispatchMethod
 /// {
-///     virtual RetType dispatch(MyMessage& msg, MyHandler& handler) const = 0;
+///     virtual auto dispatch(MyMessage& msg, MyHandler& handler) const -> decltype(handler.handle(msg)) = 0;
 /// };
 ///
 /// // Dispatch registry
@@ -117,7 +111,7 @@
 /// <template <typename TMessage>
 /// struct DispatchMethodImpl : public DispatchMethod
 /// {
-///     virtual RetType dispatch(MyMessage& msg, MyHandler& handler) const override
+///     virtual auto dispatch(MyMessage& msg, MyHandler& handler) const -> decltype(handler.handle(msg)) override
 ///     {
 ///         return handler.handle(static_cast<TMessage&>(msg));
 ///     }
@@ -131,14 +125,14 @@
 ///
 /// In case the IDs of the message types in the provided tuple are too sparse,
 /// The registry array will be packed (no holes inside) and binary search
-/// using @b std::lower_bound algorithm is going to be performed. In this case
+/// using `std::lower_bound` algorithm is going to be performed. In this case
 /// the @b DispatchMethod class will also report an ID of the message it is
 /// responsible to handle via virtual function.
 /// @code
 /// struct DispatchMethod
 /// {
 ///     virtual MsgIdParamType getId() const = 0;
-///     virtual RetType dispatch(MyMessage& msg, MyHandler& handler) const = 0;
+///     virtual auto dispatch(MyMessage& msg, MyHandler& handler) const -> decltype(handler.handle(msg)) = 0;
 /// };
 ///
 /// <template <typename TMessage>
@@ -149,13 +143,13 @@
 ///         return TMessage::doGetId();
 ///     }
 ///
-///     virtual RetType dispatch(MyMessage& msg, MyHandler& handler) const override
+///     virtual auto dispatch(MyMessage& msg, MyHandler& handler) const -> decltype(handler.handle(msg)) override
 ///     {
-///         return handler.handle(static_cast<TMessage&>(msg);
+///         return handler.handle(static_cast<TMessage&>(msg));
 ///     }
 /// };
 /// @endcode
-/// @b NOTE, that the performed binary search will invoke O(log(n)) times
+/// @b NOTE that the performed binary search will invoke O(log(n)) times
 /// the virtual @b getId() member function to find the appropriate dispatch
 /// method and then invoke virtual @b dispatch() one to downcast the message type
 /// and invoke appropriate @b handle() member function of the handler.
@@ -348,7 +342,7 @@
 /// comms::dispatchMsg<AllMessages>(id, *msg, handler);
 /// @endcode
 /// In such case the @b COMMS library will check whether the direct invocation
-/// over @b dispatch() member function exposed by the message interface class is
+/// over @ref comms::Message::dispatch() "dispatch()" member function exposed by the message interface class is
 /// possible (see @ref page_use_prot_interface_handle) or the condition of
 /// O(1) @b polymorphic dispatch tables holds true (no more than 10% holes in
 /// the used IDs) and use @b polymorphic dispatch in this case. Otherwise
@@ -416,7 +410,7 @@
 ///     void handle() {...}
 /// };
 /// @endcode
-/// @b NOTE, that the actual type is passed to the @b handle() member function
+/// @b NOTE that the actual type is passed to the @b handle() member function
 /// as a template parameter. If some types require special handling function,
 /// please use template specialization, like in the example below.
 /// @code
@@ -459,7 +453,7 @@
 /// @endcode
 ///
 /// The message types that need to be supported are bundled in
-/// @b std::tuple and named @b AllMessages
+/// `std::tuple` and named @b AllMessages
 /// @code
 /// using AllMessages =
 ///     std::tuple<

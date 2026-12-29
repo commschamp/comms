@@ -46,7 +46,7 @@ public:
 
     static constexpr std::size_t VersionInExtraTransportFields = std::numeric_limits<std::size_t>::max();
 
-    template <typename TBase = MessageInterfaceEmptyBase>
+    template <typename TBase = comms::details::MessageInterfaceEmptyBase>
     using BuildEndian = TBase;
 
     template <typename TBase>
@@ -147,9 +147,9 @@ public:
     using BuildWriteBase = MessageInterfaceWriteBase<TBase, WriteIterator>;
 };
 
-template <typename T, typename... TOptions>
+template <typename T, typename TRet, typename... TOptions>
 class MessageInterfaceOptionsParser<
-    comms::option::app::Handler<T>,
+    comms::option::app::Handler<T, TRet>,
     TOptions...> : public MessageInterfaceOptionsParser<TOptions...>
 {
 public:
@@ -157,7 +157,7 @@ public:
     using Handler = T;
 
     template <typename TBase>
-    using BuildHandler = MessageInterfaceHandlerBase<TBase, Handler>;
+    using BuildHandler = MessageInterfaceHandlerBase<TBase, Handler, TRet>;
 };
 
 template <typename... TOptions>

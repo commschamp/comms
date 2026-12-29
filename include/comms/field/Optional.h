@@ -50,6 +50,7 @@ namespace field
 ///     @li @ref comms::option::def::WritePadAlign
 /// @extends comms::Field
 /// @headerfile comms/field/Optional.h
+/// @see @ref comms::field::isOptional
 template <typename TField, typename... TOptions>
 class Optional : public details::AdaptBasicFieldT<basic::BasicOptional<TField>, TOptions...>
 {
@@ -85,20 +86,6 @@ public:
     /// @brief Default constructor
     /// @details The mode it is created in is OptionalMode::Tentative.
     Optional() = default;
-
-    /// @brief Construct the field.
-    /// @param[in] fieldSrc Field to be copied from during construction.
-    explicit Optional(const Field& fieldSrc)
-      : BaseImpl(fieldSrc)
-    {
-    }
-
-    /// @brief Construct the field.
-    /// @param[in] fieldSrc Field to be moved from during construction.
-    explicit Optional(Field&& fieldSrc)
-      : BaseImpl(std::move(fieldSrc))
-    {
-    }
 
     /// @brief Copy constructor
     Optional(const Optional&) = default;
@@ -525,31 +512,26 @@ bool operator>=(
 ///     variant of comms::field::Optional.
 /// @tparam T Any type.
 /// @return true in case provided type is any variant of @ref Optional
-/// @related comms::field::Optional
 template <typename T>
 constexpr bool isOptional()
 {
-    return std::is_same<typename T::CommsTag, tag::Optional>::value;
+    return std::is_same_v<typename T::CommsTag, tag::Optional>;
 }
 
-/// @brief Upcast type of the field definition to its parent comms::field::Optional type
+/// @brief Upcast type of the field definition to its parent @ref comms::field::Optional type
 ///     in order to have access to its internal types.
 /// @related comms::field::Optional
 template <typename TField, typename... TOptions>
-inline
-Optional<TField, TOptions...>&
-toFieldBase(Optional<TField, TOptions...>& field)
+inline auto toFieldBase(Optional<TField, TOptions...>& field) -> decltype(field)
 {
     return field;
 }
 
-/// @brief Upcast type of the field definition to its parent comms::field::Optional type
+/// @brief Upcast type of the field definition to its parent @ref comms::field::Optional type
 ///     in order to have access to its internal types.
 /// @related comms::field::Optional
 template <typename TField, typename... TOptions>
-inline
-const Optional<TField, TOptions...>&
-toFieldBase(const Optional<TField, TOptions...>& field)
+inline auto toFieldBase(const Optional<TField, TOptions...>& field) -> decltype(field)
 {
     return field;
 }

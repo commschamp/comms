@@ -29,26 +29,6 @@ class IgnoreInvalidAdapter : public TBase
 {
     using BaseImpl = TBase;
 public:
-
-    using ValueType = typename BaseImpl::ValueType;
-
-    IgnoreInvalidAdapter() = default;
-
-    explicit IgnoreInvalidAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    explicit IgnoreInvalidAdapter(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
-    IgnoreInvalidAdapter(const IgnoreInvalidAdapter&) = default;
-    IgnoreInvalidAdapter(IgnoreInvalidAdapter&&) = default;
-    IgnoreInvalidAdapter& operator=(const IgnoreInvalidAdapter&) = default;
-    IgnoreInvalidAdapter& operator=(IgnoreInvalidAdapter&&) = default;
-
     template <typename TIter>
     comms::ErrorStatus read(TIter& iter, std::size_t len)
     {

@@ -43,25 +43,7 @@ public:
 
     using ValueType = typename BaseImpl::ValueType;
     using SerialisedType = typename BaseImpl::SerialisedType;
-
     using Endian = typename BaseImpl::Endian;
-
-    AvailableLengthAdapter() = default;
-
-    explicit AvailableLengthAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    explicit AvailableLengthAdapter(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
-    AvailableLengthAdapter(const AvailableLengthAdapter&) = default;
-    AvailableLengthAdapter(AvailableLengthAdapter&&) = default;
-    AvailableLengthAdapter& operator=(const AvailableLengthAdapter&) = default;
-    AvailableLengthAdapter& operator=(AvailableLengthAdapter&&) = default;
 
     void setForcedLength(int len)
     {
@@ -188,13 +170,13 @@ private:
 
     using HasSignTag =
         typename comms::util::LazyShallowConditional<
-            std::is_signed<SerialisedType>::value
+            std::is_signed_v<SerialisedType>
         >::template Type<
             SignedTag,
             UnsignedTag
         >;
 
-    using UnsignedSerialisedType = typename std::make_unsigned<SerialisedType>::type;
+    using UnsignedSerialisedType = std::make_unsigned_t<SerialisedType>;
 
     template <typename... TParams>
     static constexpr SerialisedType signExtUnsignedSerialised(
@@ -226,9 +208,8 @@ private:
     }
 
     template <typename... TParams>
-    static SerialisedType getMinLimitedValue(std::size_t len, UnsignedTag<TParams...>)
+    static SerialisedType getMinLimitedValue([[maybe_unused]] std::size_t len, UnsignedTag<TParams...>)
     {
-        static_cast<void>(len);
         return static_cast<SerialisedType>(0);
     }
 

@@ -12,6 +12,7 @@
 
 #pragma once
 
+#include "comms/Assert.h"
 #include "comms/CompileControl.h"
 #include "comms/details/tag.h"
 #include "comms/field/IntValue.h"
@@ -43,11 +44,12 @@ namespace frame
 /// @tparam TField Type of the field that describes the "size" field.
 /// @tparam TNextLayer Next transport layer in frame.
 /// @tparam TOptions Default functionality extension options. Supported options are:
-///     @li  @ref comms::option::ExtendingClass - Use this option to provide a class
+///     @li  @ref comms::option::def::ExtendingClass - Use this option to provide a class
 ///         name of the extending class, which can be used to extend existing functionality.
 ///         See also @ref page_custom_size_layer tutorial page.
 /// @headerfile comms/frame/MsgSizeLayer.h
 /// @extends comms::frame::FrameLayerBase
+/// @see comms::frame::isMsgSizeLayer()
 template <typename TField, typename TNextLayer, typename... TOptions>
 class MsgSizeLayer : public comms::frame::details::MsgSizeLayerBase<TField, TNextLayer, TOptions...>
 {
@@ -77,7 +79,7 @@ public:
     MsgSizeLayer& operator=(MsgSizeLayer&&) = default;
 
     /// @brief Compile time inquiry of whether this class was extended via
-    ///    @ref comms::option::ExtendingClass option.
+    ///    @ref comms::option::def::ExtendingClass option.
     static constexpr bool hasExtendingClass()
     {
         return ParsedOptionsInternal::HasExtendingClass;
@@ -137,10 +139,10 @@ public:
         TNextLayerReader&& nextLayerReader,
         TExtraValues... extraValues)
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using IterTag = typename std::iterator_traits<IterType>::iterator_category;
         static_assert(
-            std::is_base_of<std::random_access_iterator_tag, IterTag>::value,
+            std::is_base_of_v<std::random_access_iterator_tag, IterTag>,
             "Current implementation of MsgSizeLayer requires iterator used for reading to be random-access one.");
 
         auto begIter = iter;
@@ -213,7 +215,7 @@ public:
         std::size_t size,
         TNextLayerWriter&& nextLayerWriter) const
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         return writeInternal(field, msg, iter, size, std::forward<TNextLayerWriter>(nextLayerWriter), MsgLengthTag<MsgType>());
     }
 
@@ -236,7 +238,7 @@ public:
         using LocalMsgPtr = typename BaseImpl::MsgPtr;
         using ConstNullptrType =
             typename details::MsgSizeLayerConstNullPtrCastHelper<
-                !std::is_void<LocalMsgPtr>::value
+                !std::is_void_v<LocalMsgPtr>
             >::template Type<LocalMsgPtr>;
         auto noMsgPtr = static_cast<ConstNullptrType>(nullptr);
         return doUpdateInternal(noMsgPtr, field, iter, size, std::forward<TNextLayerUpdater>(nextLayerUpdater), NoMsgTypeTag<>());
@@ -280,10 +282,8 @@ protected:
     ///     Can be @b nullptr in case message object hasn't been created yet
     /// @note May be non-static in the extending class
     template <typename TMsg>
-    static void beforeRead(const Field& field, TMsg* msg)
+    static void beforeRead([[maybe_unused]] const Field& field, [[maybe_unused]] TMsg* msg)
     {
-        static_cast<void>(field);
-        static_cast<void>(msg);
     }
 
     /// @brief Prepare field for writing
@@ -295,9 +295,8 @@ protected:
     /// @param[out] field Field, value of which needs to be populated
     /// @note May be non-static in the extending class
     template <typename TMsg>
-    static void prepareFieldForWrite(std::size_t size, const TMsg* msg, Field& field)
+    static void prepareFieldForWrite(std::size_t size, [[maybe_unused]] const TMsg* msg, Field& field)
     {
-        static_cast<void>(msg);
         field.setValue(size);
     }
 
@@ -441,10 +440,10 @@ private:
     {
         static_assert(
             (BaseImpl::MinFieldLength == BaseImpl::MaxFieldLength) ||
-            (comms::isMessageBase<typename std::decay<decltype(msg)>::type>()),
+            (comms::isMessageBase<std::decay_t<decltype(msg)>>()),
                 "Unable to perform write with size field having variable length and "
                 "no polymorphic length calculation available.");
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using Tag = typename std::iterator_traits<IterType>::iterator_category;
         return writeInternalNoLengthTagged(field, msg, iter, size, std::forward<TWriter>(nextLayerWriter), Tag());
     }
@@ -517,13 +516,12 @@ private:
 
     template <typename TMsg, typename TIter, typename TNextLayerUpdater, typename... TParams>
     comms::ErrorStatus doUpdateForward(
-        const TMsg* msg,
+        [[maybe_unused]] const TMsg* msg,
         TIter& iter,
         std::size_t size,
         TNextLayerUpdater&& nextLayerUpdater,
         NoMsgTypeTag<TParams...>) const
     {
-        static_cast<void>(msg);
         return nextLayerUpdater.update(iter, size);
     }
 
@@ -540,29 +538,30 @@ private:
     }
 };
 
-namespace details
-{
-template <typename T>
-struct MsgSizeLayerCheckHelper
-{
-    static const bool Value = false;
-};
-
-template <typename TField, typename TNextLayer>
-struct MsgSizeLayerCheckHelper<MsgSizeLayer<TField, TNextLayer> >
-{
-    static const bool Value = true;
-};
-
-} // namespace details
-
 /// @brief Compile time check of whether the provided type is
-///     a variant of @ref MsgSizeLayer
-/// @related MsgSizeLayer
+///     a variant of @ref comms::frame::MsgSizeLayer
 template <typename T>
 constexpr bool isMsgSizeLayer()
 {
-    return details::MsgSizeLayerCheckHelper<T>::Value;
+    return std::is_base_of_v<comms::frame::details::MsgSizeLayerDetectBase, T>;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::MsgSizeLayer type
+///     in order to have access to its internal types and functions.
+/// @relates comms::frame::MsgSizeLayer
+template <typename TField, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(MsgSizeLayer<TField, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::MsgSizeLayer type
+///     in order to have access to its internal types and functions.
+/// @relates comms::frame::MsgSizeLayer
+template <typename TField, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(const MsgSizeLayer<TField, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
 }
 
 }  // namespace frame

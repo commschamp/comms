@@ -48,26 +48,9 @@ public:
     static_assert(TMaxLen <= sizeof(std::uint64_t), "Currently variable length greater than 8 bytes is not supported");
 
     using SerialisedType =
-        typename comms::util::SizeToType<TMaxLen, std::is_signed<BaseSerialisedType>::value>::Type;
+        typename comms::util::SizeToType<TMaxLen, std::is_signed_v<BaseSerialisedType>>::Type;
 
     using Endian = typename BaseImpl::Endian;
-
-    VarLengthAdapter() = default;
-
-    explicit VarLengthAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    explicit VarLengthAdapter(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
-    VarLengthAdapter(const VarLengthAdapter&) = default;
-    VarLengthAdapter(VarLengthAdapter&&) = default;
-    VarLengthAdapter& operator=(const VarLengthAdapter&) = default;
-    VarLengthAdapter& operator=(VarLengthAdapter&&) = default;
 
     std::size_t length() const
     {
@@ -186,13 +169,13 @@ private:
 
     using HasSignTag =
         typename comms::util::LazyShallowConditional<
-            std::is_signed<SerialisedType>::value
+            std::is_signed_v<SerialisedType>
         >::template Type<
             SignedTag,
             UnsignedTag
         >;
 
-    using UnsignedSerialisedType = typename std::make_unsigned<SerialisedType>::type;
+    using UnsignedSerialisedType = std::make_unsigned_t<SerialisedType>;
 
     template <typename... TParams>
     std::size_t lengthInternal(UnsignedTag<TParams...>) const
@@ -241,8 +224,6 @@ private:
             ++len;
         }
 
-        //COMMS_ASSERT(len <= maxLength());
-        //return std::max(std::size_t(minLength()), std::min(len, maxLength()));
         return std::max(std::size_t(minLength()), len);
     }
 
@@ -265,8 +246,6 @@ private:
             ++len;
         }
 
-        //COMMS_ASSERT(len <= maxLength());
-        //return std::max(std::size_t(minLength()), std::min(len, maxLength()));
         return std::max(std::size_t(minLength()), len);
     }
 
@@ -575,11 +554,10 @@ private:
 
     static void addByteToSerialisedValue(
         std::uint8_t byte,
-        std::size_t byteCount,
+        [[maybe_unused]] std::size_t byteCount,
         UnsignedSerialisedType& val,
         comms::traits::endian::Big)
     {
-        static_cast<void>(byteCount);
         COMMS_ASSERT((byte & VarLengthContinueBit) == 0);
         val = static_cast<UnsignedSerialisedType>(val << VarLengthShift);
         val = static_cast<UnsignedSerialisedType>(val | byte);

@@ -521,8 +521,7 @@ protected:
             return arrayOne().second;
         }
 
-        static constexpr bool Invalid_iterator_is_used = false;
-        static_cast<void>(Invalid_iterator_is_used);
+        [[maybe_unused]] static constexpr bool Invalid_iterator_is_used = false;
         COMMS_ASSERT(Invalid_iterator_is_used);
         return invalidIter();
     }
@@ -565,8 +564,7 @@ protected:
             return end();
         }
 
-        static constexpr bool Invalid_iterator_is_used = false;
-        static_cast<void>(Invalid_iterator_is_used);
+        [[maybe_unused]] static constexpr bool Invalid_iterator_is_used = false;
         COMMS_ASSERT(Invalid_iterator_is_used);
         return end();
     }
@@ -604,15 +602,15 @@ protected:
     template <typename TOther>
     void assignElements(TOther&& other)
     {
-        static_assert(std::is_base_of<StaticQueueBase, typename std::decay<TOther>::type>::value,
+        static_assert(std::is_base_of_v<StaticQueueBase, std::decay_t<TOther>>,
             "Assignment works only on the same types");
 
-        using DecayedQueueType = typename std::decay<decltype(other)>::type;
-        using NonRefQueueType = typename std::remove_reference<decltype(other)>::type;
+        using DecayedQueueType = std::decay_t<decltype(other)>;
+        using NonRefQueueType = std::remove_reference_t<decltype(other)>;
 
         using QueueValueType =
             typename comms::util::Conditional<
-                std::is_const<NonRefQueueType>::value
+                std::is_const_v<NonRefQueueType>
             >::template Type<
                 const typename DecayedQueueType::ValueType,
                 typename DecayedQueueType::ValueType
@@ -620,10 +618,10 @@ protected:
 
         using ElemRefType =
             typename comms::util::Conditional<
-                std::is_rvalue_reference<decltype(other)>::value
+                std::is_rvalue_reference_v<decltype(other)>
             >::template Type<
-                typename std::add_rvalue_reference<QueueValueType>::type,
-                typename std::add_lvalue_reference<QueueValueType>::type
+                std::add_rvalue_reference_t<QueueValueType>,
+                std::add_lvalue_reference_t<QueueValueType>
             >;
 
         COMMS_ASSERT(other.size() <= capacity());
@@ -1000,14 +998,14 @@ protected:
     using Pointer = typename std::iterator_traits<ArrayIterator>::pointer;
     using pointer = Pointer;
     using ConstPointer =
-        typename std::add_pointer<
-            typename std::add_const<
-                typename std::remove_pointer<Pointer>::type
-            >::type
-        >::type;
+        typename std::add_pointer_t<
+            typename std::add_const_t<
+                std::remove_pointer_t<Pointer>
+            >
+        >;
     using Reference = typename std::iterator_traits<ArrayIterator>::reference;
     using reference = Reference;
-    using ConstReference = typename std::add_const<Reference>::type;
+    using ConstReference = std::add_const_t<Reference>;
 
     IteratorBase(QueueType& queue, ArrayIterator iterator)
         : m_queue(queue),
@@ -1138,7 +1136,7 @@ protected:
         return m_queue;
     }
 
-    typename std::add_const<QueueType&>::type getQueue() const
+    std::add_const_t<QueueType&> getQueue() const
     {
         return m_queue;
     }
@@ -1147,7 +1145,7 @@ protected:
         return m_iterator;
     }
 
-    typename std::add_const<ArrayIterator>::type& getIterator() const
+    std::add_const_t<ArrayIterator>& getIterator() const
     {
         return m_iterator;
     }

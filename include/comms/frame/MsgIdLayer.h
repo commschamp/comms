@@ -64,6 +64,7 @@ namespace frame
 ///         inner instance of @ref comms::MsgFactory.
 /// @headerfile comms/frame/MsgIdLayer.h
 /// @extends comms::frame::FrameLayerBase
+/// @see @ref comms::frame::isMsgIdLayer()
 template <typename TField,
           typename TMessage,
           typename TAllMessages,
@@ -126,7 +127,7 @@ public:
     ~MsgIdLayer() noexcept = default;
 
     /// @brief Compile time inquiry of whether this class was extended via
-    ///    @ref comms::option::ExtendingClass option.
+    ///    @ref comms::option::def::ExtendingClass option.
     static constexpr bool hasExtendingClass()
     {
         return ParsedOptionsInternal::HasExtendingClass;
@@ -203,7 +204,7 @@ public:
 
         using Tag =
             typename comms::util::LazyShallowConditional<
-                comms::isMessage<typename std::decay<decltype(msg)>::type>()
+                comms::isMessage<std::decay_t<decltype(msg)>>()
             >::template Type<
                 DirectOpTag,
                 PointerOpTag
@@ -255,7 +256,7 @@ public:
         TNextLayerWriter&& nextLayerWriter) const
     {
         auto& thisObj = BaseImpl::thisLayer();
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         static_assert(comms::isMessage<MsgType>(), "The message type must extend comms::Message");
         thisObj.prepareFieldForWrite(
             getMsgId(msg, IdRetrieveTag<MsgType>()),
@@ -338,10 +339,8 @@ protected:
     ///     class or message object itself (depending on how doRead() was invoked).
     /// @note May be non-static in the extending class
     template <typename TMsg>
-    static void beforeRead(const Field& field, TMsg& msg)
+    static void beforeRead([[maybe_unused]] const Field& field, [[maybe_unused]] TMsg& msg)
     {
-        static_cast<void>(field);
-        static_cast<void>(msg);
     }
 
     /// @brief Prepare field for writing
@@ -352,10 +351,8 @@ protected:
     /// @param[out] field Field, value of which needs to be populated
     /// @note May be non-static in the extending class
     template <typename TMsg>
-    static void prepareFieldForWrite(MsgIdParamType id, const TMsg& msg, Field& field)
+    static void prepareFieldForWrite(MsgIdParamType id, [[maybe_unused]] const TMsg& msg, [[maybe_unused]] Field& field)
     {
-        static_cast<void>(msg);
-        static_cast<void>(field);
         field.setValue(id);
     }
 
@@ -391,7 +388,7 @@ private:
     template <typename TId>
     using IdParamTag =
         typename comms::util::LazyShallowConditional<
-            std::is_base_of<MsgIdType, TId>::value
+            std::is_base_of_v<MsgIdType, TId>
         >::template Type<
             IdParamAsIsTag,
             IdParamCastTag
@@ -428,11 +425,9 @@ private:
             return handleInternal(msg, m_extraValues);
         }
 
-        RetType handle(TMessage& msg)
+        RetType handle([[maybe_unused]] TMessage& msg)
         {
-            static_cast<void>(msg);
-            static constexpr bool Should_not_happen = false;
-            static_cast<void>(Should_not_happen);
+            [[maybe_unused]] static constexpr bool Should_not_happen = false;
             COMMS_ASSERT(Should_not_happen);
             return comms::ErrorStatus::InvalidMsgId;
         }
@@ -553,11 +548,9 @@ private:
             return m_nextLayerWriter.write(msg, m_iter, m_size);
         }
 
-        RetType handle(const TMessage& msg)
+        RetType handle([[maybe_unused]] const TMessage& msg)
         {
-            static_cast<void>(msg);
-            static constexpr bool Should_not_happen = false;
-            static_cast<void>(Should_not_happen);
+            [[maybe_unused]] static constexpr bool Should_not_happen = false;
             COMMS_ASSERT(Should_not_happen);
             return comms::ErrorStatus::InvalidMsgId;
         }
@@ -580,7 +573,7 @@ private:
     template <typename TMsg, typename... TParams>
     static MsgIdParamType getMsgId(const TMsg& msg, PolymorphicOpTag<TParams...>)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         static_assert(comms::isMessage<MsgType>(),
             "The message class is expected to inherit from comms::Message");
         static_assert(MsgType::hasGetId(),
@@ -593,7 +586,7 @@ private:
     template <typename TMsg, typename... TParams>
     static constexpr MsgIdParamType getMsgId(const TMsg& msg, DirectOpTag<TParams...>)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         static_assert(comms::isMessageBase<MsgType>(),
             "The message class is expected to inherit from comms::MessageBase");
         static_assert(MsgType::hasDoGetId(),
@@ -619,7 +612,7 @@ private:
         BaseImpl::setMsgId(id, extraValues...);
         BaseImpl::setMsgIndex(0U, extraValues...);
 
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         if (id != getMsgId(msg, IdRetrieveTag<MsgType>())) {
             return ErrorStatus::InvalidMsgId;
         }
@@ -630,8 +623,8 @@ private:
 
     template <typename TMsg, typename TIter, typename TNextLayerReader, typename... TExtraValues>
     comms::ErrorStatus doReadInternal(
-        MsgIdParamType id,
-        unsigned idx,
+        [[maybe_unused]] MsgIdParamType id,
+        [[maybe_unused]] unsigned idx,
         TMsg& msg,
         TIter& iter,
         std::size_t size,
@@ -639,8 +632,6 @@ private:
         PolymorphicOpTag<>,
         TExtraValues... extraValues)
     {
-        static_cast<void>(id);
-        static_cast<void>(idx);
         return nextLayerReader.read(msg, iter, size, extraValues...);
     }
 
@@ -674,7 +665,7 @@ private:
         PointerOpTag<>,
         TExtraValues... extraValues)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         static_assert(comms::details::hasElementType<MsgType>(),
             "Unsupported type of message object, expected to be either message itself or smart pointer");
 
@@ -702,8 +693,8 @@ private:
                 break;
             }
 
-            using IterType = typename std::decay<decltype(iter)>::type;
-            static_assert(std::is_same<typename std::iterator_traits<IterType>::iterator_category, std::random_access_iterator_tag>::value,
+            using IterType = std::decay_t<decltype(iter)>;
+            static_assert(std::is_same_v<typename std::iterator_traits<IterType>::iterator_category, std::random_access_iterator_tag>,
                 "Iterator used for reading is expected to be random access one");
             IterType readStart = iter;
 
@@ -782,7 +773,7 @@ private:
     template <typename TId>
     MsgPtr createMsgInternal(TId&& id, unsigned idx, CreateFailureReason* reason)
     {
-        using IdType = typename std::decay<decltype(id)>::type;
+        using IdType = std::decay_t<decltype(id)>;
         return createMsgInternalTagged(std::forward<TId>(id), idx, reason, IdParamTag<IdType>());
     }
 
@@ -801,28 +792,22 @@ private:
     template <typename TId>
     MsgPtr createGenericMsgInternal(TId&& id, unsigned idx)
     {
-        using IdType = typename std::decay<decltype(id)>::type;
+        using IdType = std::decay_t<decltype(id)>;
         return createGenericMsgInternalTagged(std::forward<TId>(id), idx, IdParamTag<IdType>());
     }
 
     template <typename TMsg, typename TIter, typename TNextLayerReader, typename... TExtraValues>
     comms::ErrorStatus createAndReadGenericMsgInternal(
-        const Field& field,
-        unsigned msgIdx,
-        TMsg& msg,
-        TIter& iter,
-        std::size_t size,
-        TNextLayerReader&& nextLayerReader,
+        [[maybe_unused]] const Field& field,
+        [[maybe_unused]] unsigned msgIdx,
+        [[maybe_unused]] TMsg& msg,
+        [[maybe_unused]] TIter& iter,
+        [[maybe_unused]] std::size_t size,
+        [[maybe_unused]] TNextLayerReader&& nextLayerReader,
         comms::ErrorStatus es,
         NoGenericMsgTag<>,
         TExtraValues...)
     {
-        static_cast<void>(field);
-        static_cast<void>(msgIdx);
-        static_cast<void>(msg);
-        static_cast<void>(iter);
-        static_cast<void>(size);
-        static_cast<void>(nextLayerReader);
         return es;
     }
 
@@ -908,20 +893,19 @@ private:
     template <typename TId>
     std::size_t msgCountInternal(TId&& id)
     {
-        using IdType = typename std::decay<decltype(id)>::type;
+        using IdType = std::decay_t<decltype(id)>;
         return msgCountInternalTagged(std::forward<TId>(id), IdParamTag<IdType>());
     }
 
     template <typename TMsg, typename TIter, typename TNextLayerWriter, typename... TParams>
     ErrorStatus writeInternal(
-        Field& field,
+        [[maybe_unused]] Field& field,
         const TMsg& msg,
         TIter& iter,
         std::size_t size,
         TNextLayerWriter&& nextLayerWriter,
         DirectOpTag<TParams...>) const
     {
-        static_cast<void>(field);
         return nextLayerWriter.write(msg, iter, size);
     }
 
@@ -943,33 +927,30 @@ private:
     MsgFactory m_factory;
 };
 
-namespace details
-{
-template <typename T>
-struct MsgIdLayerCheckHelper
-{
-    static const bool Value = false;
-};
-
-template <typename TField,
-          typename TMessage,
-          typename TAllMessages,
-          typename TNextLayer,
-          typename... TOptions>
-struct MsgIdLayerCheckHelper<MsgIdLayer<TField, TMessage, TAllMessages, TNextLayer, TOptions...> >
-{
-    static const bool Value = true;
-};
-
-} // namespace details
-
 /// @brief Compile time check of whether the provided type is
-///     a variant of @ref MsgIdLayer
-/// @related MsgIdLayer
+///     a variant of @ref comms::frame::MsgIdLayer
 template <typename T>
 constexpr bool isMsgIdLayer()
 {
-    return details::MsgIdLayerCheckHelper<T>::Value;
+    return std::is_base_of_v<comms::frame::details::MsgIdLayerDetectBase, T>;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::MsgIdLayer type
+///     in order to have access to its internal types and functions.
+/// @relates comms::frame::MsgIdLayer
+template <typename TField, typename TMessage, typename TAllMessages, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(MsgIdLayer<TField, TMessage, TAllMessages, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::MsgIdLayer type
+///     in order to have access to its internal types and functions.
+/// @relates comms::frame::MsgIdLayer
+template <typename TField, typename TMessage, typename TAllMessages, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(const MsgIdLayer<TField, TMessage, TAllMessages, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
 }
 
 }  // namespace frame

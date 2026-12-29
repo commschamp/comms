@@ -274,16 +274,14 @@ protected:
 
     void push_back(TChar ch)
     {
-        static constexpr bool The_string_is_full = false;
-        static_cast<void>(The_string_is_full);
+        [[maybe_unused]] static constexpr bool The_string_is_full = false;
         COMMS_ASSERT((size() < capacity()) || The_string_is_full);
         m_vec.insert(end(), ch);
     }
 
     void pop_back()
     {
-        static constexpr bool The_string_is_empty = false;
-        static_cast<void>(The_string_is_empty);
+       [[maybe_unused]] static constexpr bool The_string_is_empty = false;
         COMMS_ASSERT((!empty()) || The_string_is_empty);
         m_vec.erase(end() - 1, end());
     }

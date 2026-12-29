@@ -27,9 +27,17 @@ namespace comms
 ///     @endcode
 /// @note Defined in "comms/cast.h" headerfile
 template <typename T>
-details::ValueAssignWrapper<T> cast_assign(T& value)
+decltype(auto) cast_assign(T& value)
 {
     return details::ValueAssignWrapper<T>(value);
+}
+
+/// @brief Same as @ref comms::cast_assign()
+/// @note Defined in "comms/cast.h" headerfile
+template <typename T>
+decltype(auto) castAssign(T& value)
+{
+    return cast_assign(value);
 }
 
 /// @brief Cast between fields.
@@ -52,6 +60,14 @@ details::ValueAssignWrapper<T> cast_assign(T& value)
 /// @note Defined in "comms/cast.h" headerfile
 template <typename TFieldTo, typename TFieldFrom>
 TFieldTo field_cast(const TFieldFrom& field)
+{
+    return details::FieldCastHelper<>::template cast<TFieldTo, TFieldFrom>(field);
+}
+
+/// @brief Same as @ref comms::field_cast()
+/// @note Defined in "comms/cast.h" headerfile
+template <typename TFieldTo, typename TFieldFrom>
+TFieldTo fieldCast(const TFieldFrom& field)
 {
     return details::FieldCastHelper<>::template cast<TFieldTo, TFieldFrom>(field);
 }

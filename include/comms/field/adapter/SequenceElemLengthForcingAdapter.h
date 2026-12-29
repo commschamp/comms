@@ -36,23 +36,6 @@ public:
     using ValueType = typename BaseImpl::ValueType;
     using ElementType = typename BaseImpl::ElementType;
 
-    SequenceElemLengthForcingAdapter() = default;
-
-    explicit SequenceElemLengthForcingAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    explicit SequenceElemLengthForcingAdapter(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
-    SequenceElemLengthForcingAdapter(const SequenceElemLengthForcingAdapter&) = default;
-    SequenceElemLengthForcingAdapter(SequenceElemLengthForcingAdapter&&) = default;
-    SequenceElemLengthForcingAdapter& operator=(const SequenceElemLengthForcingAdapter&) = default;
-    SequenceElemLengthForcingAdapter& operator=(SequenceElemLengthForcingAdapter&&) = default;
-
     void forceReadElemLength(std::size_t val)
     {
         COMMS_ASSERT(val != Cleared);
@@ -89,9 +72,9 @@ public:
     template <typename TIter>
     ErrorStatus readElement(ElementType& elem, TIter& iter, std::size_t& len) const
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using IterTag = typename std::iterator_traits<IterType>::iterator_category;
-        static_assert(std::is_base_of<std::random_access_iterator_tag, IterTag>::value,
+        static_assert(std::is_base_of_v<std::random_access_iterator_tag, IterTag>,
             "Only random access iterator for reading is supported with comms::option::def::SequenceElemLengthForcingEnabled option");
 
         if (m_forced == Cleared) {
@@ -112,9 +95,9 @@ public:
     template <typename TIter>
     void readElementNoStatus(ElementType& elem, TIter& iter) const
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using IterTag = typename std::iterator_traits<IterType>::iterator_category;
-        static_assert(std::is_base_of<std::random_access_iterator_tag, IterTag>::value,
+        static_assert(std::is_base_of_v<std::random_access_iterator_tag, IterTag>,
             "Only random access iterator for reading is supported with comms::option::def::SequenceElemLengthForcingEnabled option");
 
         if (m_forced == Cleared) {

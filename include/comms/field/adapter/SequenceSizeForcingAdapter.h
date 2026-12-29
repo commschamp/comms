@@ -30,25 +30,7 @@ class SequenceSizeForcingAdapter : public TBase
 {
     using BaseImpl = TBase;
 public:
-    using ValueType = typename BaseImpl::ValueType;
     using ElementType = typename BaseImpl::ElementType;
-
-    SequenceSizeForcingAdapter() = default;
-
-    explicit SequenceSizeForcingAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    explicit SequenceSizeForcingAdapter(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
-    SequenceSizeForcingAdapter(const SequenceSizeForcingAdapter&) = default;
-    SequenceSizeForcingAdapter(SequenceSizeForcingAdapter&&) = default;
-    SequenceSizeForcingAdapter& operator=(const SequenceSizeForcingAdapter&) = default;
-    SequenceSizeForcingAdapter& operator=(SequenceSizeForcingAdapter&&) = default;
 
     void forceReadElemCount(std::size_t val)
     {

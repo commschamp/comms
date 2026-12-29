@@ -77,6 +77,7 @@ namespace field
 ///     @li @ref comms::option::def::WritePadAlign
 /// @extends comms::Field
 /// @headerfile comms/field/IntValue.h
+/// @see @ref comms::field::isIntValue()
 template <typename TFieldBase, typename T, typename... TOptions>
 class IntValue : public details::AdaptBasicFieldT<basic::BasicIntValue<TFieldBase, T>, TOptions...>
 {
@@ -123,12 +124,6 @@ public:
     /// @details Initialises internal value to 0.
     IntValue() = default;
 
-    /// @brief Constructor
-    explicit IntValue(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
     /// @brief Copy constructor
     IntValue(const IntValue&) = default;
 
@@ -170,7 +165,7 @@ public:
     ///     @ref comms::option::def::ScalingRatio option.
     static constexpr bool hasScaling()
     {
-        return ParsedOptions::HasScalingRatio && !std::is_same<ScalingRatio, std::ratio<1, 1> >::value;
+        return ParsedOptions::HasScalingRatio && !std::is_same_v<ScalingRatio, std::ratio<1, 1> >;
     }
 
     /// @brief Compile time inquiry of whether @ref comms::option::def::FieldType option
@@ -489,7 +484,7 @@ private:
     {
         using TagTmp =
             typename comms::util::LazyShallowConditional<
-                std::is_floating_point<TRet>::value
+                std::is_floating_point_v<TRet>
             >::template Type<
                 ScaleAsFpTag,
                 ScaleAsIntTag
@@ -501,7 +496,7 @@ private:
     template <typename TRet, typename... TParams>
     TRet scaleAsInternal(ScaleAsFpTag<TParams...>) const
     {
-        static_assert(std::is_floating_point<TRet>::value,
+        static_assert(std::is_floating_point_v<TRet>,
             "TRet is expected to be floating point type");
         return static_cast<TRet>(BaseImpl::value()) * (static_cast<TRet>(ParsedOptions::ScalingRatio::num) / static_cast<TRet>(ParsedOptions::ScalingRatio::den));
     }
@@ -509,12 +504,12 @@ private:
     template <typename TRet, typename... TParams>
     TRet scaleAsInternal(ScaleAsIntTag<TParams...>) const
     {
-        static_assert(std::is_integral<TRet>::value,
+        static_assert(std::is_integral_v<TRet>,
             "TRet is expected to be integral type");
 
         using CastType =
             typename comms::util::Conditional<
-                std::is_signed<TRet>::value
+                std::is_signed_v<TRet>
             >::template Type<
                 std::intmax_t,
                 std::uintmax_t
@@ -536,7 +531,7 @@ private:
     {
         using TagTmp =
             typename comms::util::LazyShallowConditional<
-                std::is_floating_point<typename std::decay<decltype(val)>::type>::value
+                std::is_floating_point_v<std::decay_t<decltype(val)>>
             >::template Type<
                 ScaleAsFpTag,
                 ScaleAsIntTag
@@ -548,7 +543,7 @@ private:
     template <typename TScaled, typename... TParams>
     void setScaledInternal(TScaled val, ScaleAsFpTag<TParams...>)
     {
-        using DecayedType = typename std::decay<decltype(val)>::type;
+        using DecayedType = std::decay_t<decltype(val)>;
         auto epsilon = DecayedType(0);
         if (ParsedOptions::ScalingRatio::num < ParsedOptions::ScalingRatio::den) {
             epsilon = static_cast<DecayedType>(ParsedOptions::ScalingRatio::num) / static_cast<DecayedType>(ParsedOptions::ScalingRatio::den + 1);
@@ -572,7 +567,7 @@ private:
     {
         using CastType =
             typename comms::util::Conditional<
-                std::is_signed<typename std::decay<decltype(val)>::type>::value
+                std::is_signed_v<std::decay_t<decltype(val)>>
             >::template Type<
                 std::intmax_t,
                 std::uintmax_t
@@ -668,31 +663,26 @@ bool operator<(
 ///     variant of comms::field::IntValue.
 /// @tparam T Any type.
 /// @return true in case provided type is any variant of @ref IntValue
-/// @related comms::field::IntValue
 template <typename T>
 constexpr bool isIntValue()
 {
-    return std::is_same<typename T::CommsTag, tag::Int>::value;
+    return std::is_same_v<typename T::CommsTag, tag::Int>;
 }
 
-/// @brief Upcast type of the field definition to its parent comms::field::IntValue type
+/// @brief Upcast type of the field definition to its parent @ref comms::field::IntValue type
 ///     in order to have access to its internal types.
 /// @related comms::field::IntValue
 template <typename TFieldBase, typename T, typename... TOptions>
-inline
-IntValue<TFieldBase, T, TOptions...>&
-toFieldBase(IntValue<TFieldBase, T, TOptions...>& field)
+inline auto toFieldBase(IntValue<TFieldBase, T, TOptions...>& field) -> decltype(field)
 {
     return field;
 }
 
-/// @brief Upcast type of the field definition to its parent comms::field::IntValue type
+/// @brief Upcast type of the field definition to its parent @ref comms::field::IntValue type
 ///     in order to have access to its internal types.
 /// @related comms::field::IntValue
 template <typename TFieldBase, typename T, typename... TOptions>
-inline
-const IntValue<TFieldBase, T, TOptions...>&
-toFieldBase(const IntValue<TFieldBase, T, TOptions...>& field)
+inline auto toFieldBase(const IntValue<TFieldBase, T, TOptions...>& field) -> decltype(field)
 {
     return field;
 }

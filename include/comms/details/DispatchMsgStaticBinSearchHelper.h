@@ -40,14 +40,6 @@ class DispatchMsgStrongStaticBinSearchHelper // <DispatchMsgTypeEnum::Multiple>
             TAllMessages
         >::type;
 
-    // static_assert(TFrom + TCount <= std::tuple_size<TAllMessages>::value,
-    //     "Invalid template params");
-
-    // static_assert(2 <= TCount, "Invalid invocation");
-    // static constexpr std::size_t Mid = TFrom + (TCount / 2);
-    // using MidElem = typename std::tuple_element<Mid, TAllMessages>::type;
-    // static_assert(messageHasStaticNumId<MidElem>(), "Message must define static ID");
-
 public:
     template <
         typename TAllMessages,
@@ -56,14 +48,8 @@ public:
         typename TId,
         typename TMsg,
         typename THandler>
-    static auto dispatch(TId&& id, TMsg& msg, THandler& handler) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatch(TId&& id, TMsg& msg, THandler& handler)
     {
-        using RetType =
-            MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
-
         static constexpr std::size_t Mid = MidIdx<TFrom, TCount>::value;
         using MidElemType = MidElem<TAllMessages, TFrom, TCount>;
 
@@ -87,7 +73,7 @@ public:
         }
 
         auto& castedMsg = static_cast<MidElemType&>(msg);
-        return static_cast<RetType>(handler.handle(castedMsg));
+        return handler.handle(castedMsg);
     }
 
     template <
@@ -154,12 +140,8 @@ public:
 template <>
 class DispatchMsgStrongStaticBinSearchHelper<DispatchMsgTypeEnum::Single>
 {
-    // static_assert(TFrom + 1 <= std::tuple_size<TAllMessages>::value,
-    //     "Invalid template params");
-
     template <typename TAllMessages, std::size_t TFrom>
     using Elem = typename std::tuple_element<TFrom, TAllMessages>::type;
-    // static_assert(messageHasStaticNumId<Elem>(), "Message must define static ID");
 
 public:
     template <
@@ -169,23 +151,17 @@ public:
         typename TId,
         typename TMsg,
         typename THandler>
-    static auto dispatch(TId&& id, TMsg& msg, THandler& handler) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatch(TId&& id, TMsg& msg, THandler& handler)
     {
-        using RetType =
-            MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
-
         using ElemType = Elem<TAllMessages, TFrom>;
 
         typename TMsg::MsgIdParamType elemId = ElemType::doGetId();
         if (id != elemId) {
-            return static_cast<RetType>(handler.handle(msg));
+            return handler.handle(msg);
         }
 
         auto& castedMsg = static_cast<ElemType&>(msg);
-        return static_cast<RetType>(handler.handle(castedMsg));
+        return handler.handle(castedMsg);
     }
 
     template <
@@ -234,16 +210,9 @@ public:
         typename TId,
         typename TMsg,
         typename THandler>
-    static auto dispatch(TId&& id, TMsg& msg, THandler& handler) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatch([[maybe_unused]] TId&& id, TMsg& msg, THandler& handler)
     {
-        static_cast<void>(id);
-
-        using RetType =
-            MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
-        return static_cast<RetType>(handler.handle(msg));
+        return handler.handle(msg);
     }
 
     template <
@@ -252,10 +221,8 @@ public:
         std::size_t TCount,
         typename TId,
         typename THandler>
-    static bool dispatchType(TId&& id, THandler& handler)
+    static bool dispatchType([[maybe_unused]] TId&& id, [[maybe_unused]] THandler& handler)
     {
-        static_cast<void>(id);
-        static_cast<void>(handler);
         return false;
     }
 
@@ -264,9 +231,8 @@ public:
         std::size_t TFrom,
         std::size_t TCount,
         typename TId>
-    static std::size_t dispatchTypeCount(TId&& id)
+    static std::size_t dispatchTypeCount([[maybe_unused]] TId&& id)
     {
-        static_cast<void>(id);
         return 0U;
     }
 };
@@ -334,18 +300,9 @@ public:
     using Type = std::integral_constant<std::size_t, 0U>;
 };
 
-//template <typename TAllMessages, std::size_t TFrom, std::size_t TCount>
 template <DispatchMsgTypeEnum TType>
 class DispatchMsgWeakStaticBinSearchHelper // <DispatchMsgTypeEnum::Multiple>
 {
-    // static_assert(TFrom < std::tuple_size<TAllMessages>::value,
-    //     "Invalid template params");
-
-    // static_assert(TFrom + TCount <= std::tuple_size<TAllMessages>::value,
-    //     "Invalid template params");
-
-    // static_assert(2 <= TCount, "Invalid invocation");
-
     template <std::size_t TFrom, std::size_t TCount>
     using MidIdx =
         std::integral_constant<std::size_t, (TFrom + (TCount / 2))>;
@@ -357,11 +314,6 @@ class DispatchMsgWeakStaticBinSearchHelper // <DispatchMsgTypeEnum::Multiple>
             TAllMessages
         >::type;
 
-    // static_assert(Mid < std::tuple_size<TAllMessages>::value,
-    //     "Invalid template params");
-
-    // static_assert(messageHasStaticNumId<MidElem>(), "Message must define static ID");
-
     template <typename TAllMessages, std::size_t TFrom, std::size_t TCount>
     using MidRangeStartIdxTmp =
         typename DispatchMsgWeakStartIdxFinder<
@@ -371,7 +323,6 @@ class DispatchMsgWeakStaticBinSearchHelper // <DispatchMsgTypeEnum::Multiple>
             MidIdx<TFrom, TCount>::value
         >;
 
-    // static_assert(MidRangeStartIdxTmp <= Mid, "Invalid calculation");
     template <typename TAllMessages, std::size_t TFrom, std::size_t TCount>
     using MidRangeStartIdx =
         typename comms::util::IntMaxBinaryOp<>::template Type<
@@ -403,12 +354,6 @@ class DispatchMsgWeakStaticBinSearchHelper // <DispatchMsgTypeEnum::Multiple>
             MidRangeCountTmp<TAllMessages, TFrom, TCount>
         >;
 
-    // static_assert(MidRangeStartIdx < std::tuple_size<TAllMessages>::value,
-    //     "Invalid template params");
-
-    // static_assert(MidRangeStartIdx + MidRangeCount <= std::tuple_size<TAllMessages>::value,
-    //     "Invalid template params");
-
 public:
     template <
         typename TAllMessages,
@@ -416,21 +361,13 @@ public:
         std::size_t TCount,
         typename TMsg,
         typename THandler>
-    static auto dispatch(typename TMsg::MsgIdParamType id, std::size_t offset, TMsg& msg, THandler& handler) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatch(typename TMsg::MsgIdParamType id, std::size_t offset, TMsg& msg, THandler& handler)
     {
-        using RetType =
-            MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
-
         using MidElemType = MidElem<TAllMessages, TFrom, TCount>;
 
         typename TMsg::MsgIdParamType midId = MidElemType::doGetId();
         static constexpr std::size_t StartIdx =
             MidRangeStartIdx<TAllMessages, TFrom, TCount>::value;
-
-        // static_assert(StartIdx <= MidIdx<TFrom, TCount>::value, "Invalid calculation");
 
         if (id < midId) {
             static constexpr std::size_t NextCount = StartIdx - TFrom;
@@ -453,7 +390,7 @@ public:
         }
 
         if (MidCount <= offset) {
-            return static_cast<RetType>(handler.handle(msg));
+            return handler.handle(msg);
         }
 
         static constexpr auto HelperType = DispatchMsgHelperIntType<MidCount>::value;
@@ -468,14 +405,8 @@ public:
         std::size_t TCount,
         typename TMsg,
         typename THandler>
-    static auto dispatchOffset(std::size_t offset, TMsg& msg, THandler& handler) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchOffset(std::size_t offset, TMsg& msg, THandler& handler)
     {
-        using RetType =
-            MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
-
         static constexpr std::size_t MidOffset = TCount / 2;
 
         if (offset < MidOffset) {
@@ -495,7 +426,7 @@ public:
 
         using MidElemType = MidElem<TAllMessages, TFrom, TCount>;
         auto& castedMsg = static_cast<MidElemType&>(msg);
-        return static_cast<RetType>(handler.handle(castedMsg));
+        return handler.handle(castedMsg);
     }
 
     template <
@@ -609,12 +540,6 @@ public:
 template <>
 class DispatchMsgWeakStaticBinSearchHelper<DispatchMsgTypeEnum::Single>
 {
-    // static_assert(TFrom + 1 <= std::tuple_size<TAllMessages>::value,
-    //     "Invalid template params");
-
-    // using Elem = typename std::tuple_element<TFrom, TAllMessages>::type;
-    // static_assert(messageHasStaticNumId<Elem>(), "Message must define static ID");
-
     template <typename TAllMessages, std::size_t TFrom>
     using Elem = typename std::tuple_element<TFrom, TAllMessages>::type;
 
@@ -625,26 +550,20 @@ public:
         std::size_t TCount,
         typename TMsg,
         typename THandler>
-    static auto dispatch(typename TMsg::MsgIdParamType id, std::size_t offset, TMsg& msg, THandler& handler) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatch(typename TMsg::MsgIdParamType id, std::size_t offset, TMsg& msg, THandler& handler)
     {
-        using RetType =
-            MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
-
         if (offset != 0U) {
-            return static_cast<RetType>(handler.handle(msg));
+            return handler.handle(msg);
         }
 
         using ElemType = Elem<TAllMessages, TFrom>;
         typename TMsg::MsgIdParamType elemId = ElemType::doGetId();
         if (id != elemId) {
-            return static_cast<RetType>(handler.handle(msg));
+            return handler.handle(msg);
         }
 
         auto& castedMsg = static_cast<ElemType&>(msg);
-        return static_cast<RetType>(handler.handle(castedMsg));
+        return handler.handle(castedMsg);
     }
 
     template <
@@ -653,21 +572,15 @@ public:
         std::size_t TCount,
         typename TMsg,
         typename THandler>
-    static auto dispatchOffset(std::size_t offset, TMsg& msg, THandler& handler) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchOffset(std::size_t offset, TMsg& msg, THandler& handler)
     {
-        using RetType =
-            MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
-
         if (offset != 0U) {
-            return static_cast<RetType>(handler.handle(msg));
+            return handler.handle(msg);
         }
 
         using ElemType = Elem<TAllMessages, TFrom>;
         auto& castedMsg = static_cast<ElemType&>(msg);
-        return static_cast<RetType>(handler.handle(castedMsg));
+        return handler.handle(castedMsg);
     }
 
     template <
@@ -735,17 +648,13 @@ public:
         std::size_t TCount,
         typename TMsg,
         typename THandler>
-    static auto dispatch(typename TMsg::MsgIdParamType id, std::size_t offset, TMsg& msg, THandler& handler) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatch(
+        [[maybe_unused]] typename TMsg::MsgIdParamType id,
+        [[maybe_unused]] std::size_t offset,
+        TMsg& msg,
+        THandler& handler)
     {
-        static_cast<void>(id);
-        static_cast<void>(offset);
-
-        using RetType =
-            MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
-        return static_cast<RetType>(handler.handle(msg));
+        return handler.handle(msg);
     }
 
     template <
@@ -754,16 +663,9 @@ public:
         std::size_t TCount,
         typename TMsg,
         typename THandler>
-    static auto dispatchOffset(std::size_t offset, TMsg& msg, THandler& handler) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchOffset([[maybe_unused]] std::size_t offset, TMsg& msg, THandler& handler)
     {
-        static_cast<void>(offset);
-
-        using RetType =
-            MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
-        return static_cast<RetType>(handler.handle(msg));
+        return handler.handle(msg);
     }
 
     template <
@@ -772,11 +674,11 @@ public:
         std::size_t TCount,
         typename TId,
         typename THandler>
-    static bool dispatchType(TId&& id, std::size_t offset, THandler& handler)
+    static bool dispatchType(
+        [[maybe_unused]] TId&& id,
+        [[maybe_unused]] std::size_t offset,
+        [[maybe_unused]] THandler& handler)
     {
-        static_cast<void>(id);
-        static_cast<void>(offset);
-        static_cast<void>(handler);
         return false;
     }
 
@@ -785,10 +687,10 @@ public:
         std::size_t TFrom,
         std::size_t TCount,
         typename THandler>
-    static bool dispatchTypeOffset(std::size_t offset, THandler& handler)
+    static bool dispatchTypeOffset(
+        [[maybe_unused]] std::size_t offset,
+        [[maybe_unused]] THandler& handler)
     {
-        static_cast<void>(offset);
-        static_cast<void>(handler);
         return false;
     }
 
@@ -797,9 +699,8 @@ public:
         std::size_t TFrom,
         std::size_t TCount,
         typename TId>
-    static std::size_t dispatchTypeCount(TId&& id)
+    static std::size_t dispatchTypeCount([[maybe_unused]] TId&& id)
     {
-        static_cast<void>(id);
         return 0U;
     }
 
@@ -849,11 +750,9 @@ class DispatchMsgStaticBinSearchHelper
 
 public:
     template <typename TAllMessages, typename TMsg, typename THandler>
-    static auto dispatch(TMsg& msg, THandler& handler) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatch(TMsg& msg, THandler& handler)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         static_assert(MsgType::hasGetId(),
             "The used message object must provide polymorphic ID retrieval function");
         static_assert(MsgType::hasMsgIdType(),
@@ -866,11 +765,9 @@ public:
         typename TId,
         typename TMsg,
         typename THandler>
-    static auto dispatch(TId&& id, TMsg& msg, THandler& handler) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatch(TId&& id, TMsg& msg, THandler& handler)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         static_assert(MsgType::hasMsgIdType(),
             "Message interface class must define its id type");
 
@@ -883,11 +780,9 @@ public:
         typename TId,
         typename TMsg,
         typename THandler>
-    static auto dispatch(TId&& id, std::size_t offset, TMsg& msg, THandler& handler) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatch(TId&& id, std::size_t offset, TMsg& msg, THandler& handler)
     {
-        using MsgType = typename std::decay<decltype(msg)>::type;
+        using MsgType = std::decay_t<decltype(msg)>;
         static_assert(MsgType::hasMsgIdType(),
             "Message interface class must define its id type");
 
@@ -915,30 +810,24 @@ public:
 
 private:
     template <typename TAllMessages, typename TMsg, typename THandler, typename... TParams>
-    static auto dispatchInternal(typename TMsg::MsgIdParamType id, TMsg& msg, THandler& handler, EmptyTag<TParams...>) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchInternal(typename TMsg::MsgIdParamType id, TMsg& msg, THandler& handler, EmptyTag<TParams...>)
     {
         return dispatchInternal<TAllMessages>(id, 0U, msg, handler, EmptyTag<>());
     }
 
     template <typename TAllMessages, typename TMsg, typename THandler, typename... TParams>
-    static auto dispatchInternal(typename TMsg::MsgIdParamType id, std::size_t offset, TMsg& msg, THandler& handler, EmptyTag<TParams...>) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchInternal(
+        [[maybe_unused]] typename TMsg::MsgIdParamType id,
+        [[maybe_unused]] std::size_t offset,
+        TMsg& msg,
+        THandler& handler,
+        EmptyTag<TParams...>)
     {
-        static_cast<void>(id);
-        static_cast<void>(offset);
-        using RetType =
-            MessageInterfaceDispatchRetType<
-                typename std::decay<decltype(handler)>::type>;
-        return static_cast<RetType>(handler.handle(msg));
+        return handler.handle(msg);
     }
 
     template <typename TAllMessages, typename TMsg, typename THandler, typename... TParams>
-    static auto dispatchInternal(typename TMsg::MsgIdParamType id, TMsg& msg, THandler& handler, StrongTag<TParams...>) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchInternal(typename TMsg::MsgIdParamType id, TMsg& msg, THandler& handler, StrongTag<TParams...>)
     {
         static constexpr std::size_t Count = std::tuple_size<TAllMessages>::value;
         static constexpr auto HelperType = DispatchMsgHelperIntType<Count>::value;
@@ -948,16 +837,15 @@ private:
     }
 
     template <typename TAllMessages, typename TMsg, typename THandler, typename... TParams>
-    static auto dispatchInternal(typename TMsg::MsgIdParamType id, std::size_t offset, TMsg& msg, THandler& handler, StrongTag<TParams...>) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchInternal(
+        typename TMsg::MsgIdParamType id,
+        std::size_t offset,
+        TMsg& msg,
+        THandler& handler,
+        StrongTag<TParams...>)
     {
         if (offset != 0U) {
-            using RetType =
-                MessageInterfaceDispatchRetType<
-                    typename std::decay<decltype(handler)>::type>;
-            return static_cast<RetType>(handler.handle(msg));
-
+            return handler.handle(msg);
         }
 
         static constexpr std::size_t Count = std::tuple_size<TAllMessages>::value;
@@ -969,17 +857,22 @@ private:
     }
 
     template <typename TAllMessages, typename TMsg, typename THandler, typename... TParams>
-    static auto dispatchInternal(typename TMsg::MsgIdParamType id, TMsg& msg, THandler& handler, WeakTag<TParams...>) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchInternal(
+        typename TMsg::MsgIdParamType id,
+        TMsg& msg,
+        THandler& handler,
+        WeakTag<TParams...>)
     {
         return dispatchInternal<TAllMessages>(id, 0U, msg, handler, WeakTag<>());
     }
 
     template <typename TAllMessages, typename TMsg, typename THandler, typename... TParams>
-    static auto dispatchInternal(typename TMsg::MsgIdParamType id, std::size_t offset, TMsg& msg, THandler& handler, WeakTag<TParams...>) ->
-        MessageInterfaceDispatchRetType<
-            typename std::decay<decltype(handler)>::type>
+    static decltype(auto) dispatchInternal(
+        typename TMsg::MsgIdParamType id,
+        std::size_t offset,
+        TMsg& msg,
+        THandler& handler,
+        WeakTag<TParams...>)
     {
         static_assert(allMessagesAreWeakSorted<TAllMessages>(),
                 "The message types in the provided tuple must be sorted by their IDs");
@@ -999,11 +892,12 @@ private:
     }
 
     template <typename TAllMessages, typename TId, typename THandler, typename... TParams>
-    static bool dispatchTypeInternal(TId&& id, std::size_t offset, THandler& handler, EmptyTag<TParams...>)
+    static bool dispatchTypeInternal(
+        [[maybe_unused]] TId&& id,
+        [[maybe_unused]] std::size_t offset,
+        [[maybe_unused]] THandler& handler,
+        EmptyTag<TParams...>)
     {
-        static_cast<void>(id);
-        static_cast<void>(offset);
-        static_cast<void>(handler);
         return false;
     }
 
@@ -1059,9 +953,8 @@ private:
     }
 
     template <typename TAllMessages, typename TId, typename... TParams>
-    static std::size_t dispatchTypeCountInternal(TId&& id, EmptyTag<TParams...>)
+    static std::size_t dispatchTypeCountInternal([[maybe_unused]] TId&& id, EmptyTag<TParams...>)
     {
-        static_cast<void>(id);
         return 0U;
     }
 

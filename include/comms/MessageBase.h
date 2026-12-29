@@ -83,7 +83,7 @@ namespace comms
 ///     @li @ref comms::option::app::NoDispatchImpl - Inhibit the implementation of dispatchImpl().
 /// @extends Message
 /// @headerfile comms/MessageBase.h
-/// @see @ref toMessageBase()
+/// @see @ref comms::isMessageBase()
 /// @see #COMMS_MSG_FIELDS_NAMES()
 /// @see #COMMS_MSG_FIELDS_ACCESS()
 /// @see #COMMS_MSG_FIELD_ALIAS()
@@ -877,7 +877,6 @@ protected:
     ///         options ware used for this class.
     ///         This function downcasts @b this pointer to actual message type and
     ///         invokes @b doName() member function.
-    /// @return @b true in case fields were updated, @b false if nothing has changed.
     virtual const char* nameImpl() const override;
 
 #endif // #ifdef FOR_DOXYGEN_DOC_ONLY
@@ -903,27 +902,25 @@ bool operator!=(const MessageBase<TMessage1, TOptions...>& msg1, const MessageBa
 
 /// @brief Upcast type of the message object to comms::MessageBase in order to have
 ///     access to its internal types.
+/// @related comms::MessageBase
 template <typename TMessage, typename... TOptions>
-inline
-MessageBase<TMessage, TOptions...>& toMessageBase(MessageBase<TMessage, TOptions...>& msg)
+inline auto toMessageBase(MessageBase<TMessage, TOptions...>& msg) -> decltype(msg)
 {
     return msg;
 }
 
 /// @brief Upcast type of the message object to comms::MessageBase in order to have
 ///     access to its internal types.
+/// @related comms::MessageBase
 template <typename TMessage, typename... TOptions>
-inline
-const MessageBase<TMessage, TOptions...>& toMessageBase(
-    const MessageBase<TMessage, TOptions...>& msg)
+inline auto toMessageBase(const MessageBase<TMessage, TOptions...>& msg) -> decltype(msg)
 {
     return msg;
 }
 
 /// @brief Compile time check of of whether the type
 ///     is a message extending @ref comms::MessageBase.
-/// @details Checks existence of @b ImplOptions inner
-///     type.
+/// @details Checks existence of @ref comms::MessageBase::ImplOptions "ImplOptions" inner type.
 template <typename T>
 constexpr bool isMessageBase()
 {
@@ -941,16 +938,16 @@ constexpr bool isMessageBase()
 /// @note Defined in "comms/MessageBase.h"
 #define COMMS_MSG_FIELDS_ACCESS(...) \
     COMMS_EXPAND(COMMS_DEFINE_FIELD_ENUM(__VA_ARGS__)) \
-    COMMS_MSG_FIELDS_ACCESS_FUNC { \
+    decltype(auto) fields() { \
         auto& val = comms::toMessageBase(*this).fields(); \
-        using AllFieldsTuple = typename std::decay<decltype(val)>::type; \
+        using AllFieldsTuple = std::decay_t<decltype(val)>; \
         static_assert(std::tuple_size<AllFieldsTuple>::value == FieldIdx_numOfValues, \
             "Invalid number of names for fields tuple"); \
         return val; \
     } \
-    COMMS_MSG_FIELDS_ACCESS_CONST_FUNC { \
+    decltype(auto) fields() const { \
         auto& val = comms::toMessageBase(*this).fields(); \
-        using AllFieldsTuple =  typename std::decay<decltype(val)>::type; \
+        using AllFieldsTuple =  std::decay_t<decltype(val)>; \
         static_assert(std::tuple_size<AllFieldsTuple>::value == FieldIdx_numOfValues, \
             "Invalid number of names for fields tuple"); \
         return val; \
@@ -1088,7 +1085,7 @@ constexpr bool isMessageBase()
 /// @param[in] ... List of fields' names.
 /// @pre Requires (re)definition of the message base class as
 ///     inner @b Base member type.
-/// @see COMMS_MSG_FIELDS_ACCESS()
+/// @see #COMMS_MSG_FIELDS_ACCESS()
 /// @note Defined in "comms/MessageBase.h"
 #define COMMS_MSG_FIELDS_NAMES(...) \
     COMMS_EXPAND(COMMS_MSG_FIELDS_ACCESS(__VA_ARGS__)) \
@@ -1204,7 +1201,7 @@ constexpr bool isMessageBase()
 /// @param[in] ... List of fields' names.
 /// @pre The macro #COMMS_MSG_FIELDS_NAMES() needs to be used before
 ///     #COMMS_MSG_FIELD_ALIAS() to define convenience access functions.
-/// @see COMMS_MSG_FIELD_ALIAS_ACCESS()
+/// @see #COMMS_MSG_FIELD_ALIAS_ACCESS()
 /// @note Defined in "comms/MessageBase.h"
 #define COMMS_MSG_FIELD_ALIAS(f_, ...) \
     COMMS_EXPAND(COMMS_MSG_FIELD_ALIAS_ACCESS(f_, __VA_ARGS__)) \

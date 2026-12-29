@@ -28,7 +28,7 @@ set (CMAKE_SCRIPTS_DIR "${PROJECT_SOURCE_DIR}/cmake")
 ################################################
 
 if (("${CMAKE_CXX_STANDARD}" STREQUAL "") AND (NOT CC_COMMS_SKIP_CXX_STANDARD_FORCING))
-    set (CMAKE_CXX_STANDARD 11)
+    set (CMAKE_CXX_STANDARD 17)
 endif()
 
 while (TRUE)
@@ -133,6 +133,11 @@ add_library (cc::comms ALIAS comms)
 target_include_directories(comms INTERFACE
   $<INSTALL_INTERFACE:include>
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+)
+
+target_compile_options(comms
+    INTERFACE
+        $<$<CXX_COMPILER_ID:MSVC>:/Zc:__cplusplus>
 )
 
 install (

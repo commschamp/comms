@@ -37,26 +37,7 @@ class ExistsBetweenVersionsAdapter : public TBase
     using BaseImpl = TBase;
     static_assert(TFrom <= TUntil, "Invalid parameters");
 public:
-
-    using ValueType = typename BaseImpl::ValueType;
     using VersionType = typename BaseImpl::VersionType;
-
-    ExistsBetweenVersionsAdapter() = default;
-
-    explicit ExistsBetweenVersionsAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    explicit ExistsBetweenVersionsAdapter(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
-    ExistsBetweenVersionsAdapter(const ExistsBetweenVersionsAdapter&) = default;
-    ExistsBetweenVersionsAdapter(ExistsBetweenVersionsAdapter&&) = default;
-    ExistsBetweenVersionsAdapter& operator=(const ExistsBetweenVersionsAdapter&) = default;
-    ExistsBetweenVersionsAdapter& operator=(ExistsBetweenVersionsAdapter&&) = default;
 
     static constexpr bool isVersionDependent()
     {

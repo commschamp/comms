@@ -30,52 +30,52 @@ public:
 private:
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::IdInfoInterface,
-        comms::option::BigEndian,
-        comms::option::ReadIterator<const char*>,
-        comms::option::WriteIterator<char*>,
-        comms::option::LengthInfoInterface
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::app::IdInfoInterface,
+        comms::option::def::BigEndian,
+        comms::option::app::ReadIterator<const char*>,
+        comms::option::app::WriteIterator<char*>,
+        comms::option::app::LengthInfoInterface
     > BeOptions;
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::IdInfoInterface,
-        comms::option::BigEndian,
-        comms::option::ReadIterator<const char*>,
-        comms::option::WriteIterator<std::back_insert_iterator<std::vector<char> > >,
-        comms::option::LengthInfoInterface
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::app::IdInfoInterface,
+        comms::option::def::BigEndian,
+        comms::option::app::ReadIterator<const char*>,
+        comms::option::app::WriteIterator<std::back_insert_iterator<std::vector<char> > >,
+        comms::option::app::LengthInfoInterface
     > BeBackInsertOptions;
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::BigEndian
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::def::BigEndian
     > NonPolymorphicBigEndianTraits;
 
-    using FieldBase = comms::Field<comms::option::BigEndian>;
+    using FieldBase = comms::Field<comms::option::def::BigEndian>;
 
     using VersionField =
         comms::field::IntValue<
             FieldBase,
             std::uint16_t,
-            comms::option::DefaultNumValue<5>
+            comms::option::def::DefaultNumValue<5>
         >;
 
     typedef std::tuple<
         VersionField
     > ExtraVersionTransport;
 
-    template <typename TOptions = comms::option::EmptyOption>
+    template <typename TOptions = comms::option::app::EmptyOption>
     struct ExtraTransportMessageBase : public
         comms::Message<
             TOptions,
-            comms::option::ExtraTransportFields<ExtraVersionTransport>
+            comms::option::def::ExtraTransportFields<ExtraVersionTransport>
         >
     {
         using Base =
             comms::Message<
                 TOptions,
-                comms::option::ExtraTransportFields<ExtraVersionTransport>
+                comms::option::def::ExtraTransportFields<ExtraVersionTransport>
             >;
     public:
         COMMS_MSG_TRANSPORT_FIELDS_NAMES(version);
@@ -103,7 +103,7 @@ private:
         comms::field::EnumValue<
             FieldBase,
             MessageType,
-            comms::option::FixedLength<2>
+            comms::option::def::FixedLength<2>
         >;
 
     using ChecksumField =
@@ -298,7 +298,7 @@ void TransportValueLayerTestSuite::test5()
     static const std::size_t BufSize = std::extent<decltype(Buf)>::value;
 
     using MsgBase = ExtraTransportMessageBase<BeOptions>;
-    using TestFrame = AfterIdFrame<MsgBase, comms::option::PseudoValue>;
+    using TestFrame = AfterIdFrame<MsgBase, comms::option::def::PseudoValue>;
 
     TestFrame frame;
     TS_ASSERT_EQUALS(frame.length(), 4U);

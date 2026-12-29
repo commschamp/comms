@@ -38,25 +38,7 @@ class SequenceSizeFieldPrefixAdapter : public TBase
             "Prefix fields must not be version dependent");
 
 public:
-    using ValueType = typename BaseImpl::ValueType;
     using ElementType = typename BaseImpl::ElementType;
-
-    SequenceSizeFieldPrefixAdapter() = default;
-
-    explicit SequenceSizeFieldPrefixAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    explicit SequenceSizeFieldPrefixAdapter(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
-    SequenceSizeFieldPrefixAdapter(const SequenceSizeFieldPrefixAdapter&) = default;
-    SequenceSizeFieldPrefixAdapter(SequenceSizeFieldPrefixAdapter&&) = default;
-    SequenceSizeFieldPrefixAdapter& operator=(const SequenceSizeFieldPrefixAdapter&) = default;
-    SequenceSizeFieldPrefixAdapter& operator=(SequenceSizeFieldPrefixAdapter&&) = default;
 
     std::size_t length() const
     {

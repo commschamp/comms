@@ -22,24 +22,24 @@ public:
     void test1();
 
 private:
-    using BeFieldBase = comms::Field<comms::option::BigEndian>;
+    using BeFieldBase = comms::Field<comms::option::def::BigEndian>;
     using BeIdField1 = comms::field::EnumValue<BeFieldBase, MessageType, comms::option::def::FixedLength<1U>>;
 
     template <typename... TOpts>
     using BeMsgBase =
         comms::Message<
-            comms::option::BigEndian,
+            comms::option::def::BigEndian,
             TOpts...
         >;
 
     using BePolymorphicMsgBase =
         BeMsgBase<
-            comms::option::MsgIdType<MessageType>,
-            comms::option::IdInfoInterface,
-            comms::option::ReadIterator<const char*>,
-            comms::option::WriteIterator<char*>,
-            comms::option::ValidCheckInterface,
-            comms::option::LengthInfoInterface
+            comms::option::def::MsgIdType<MessageType>,
+            comms::option::app::IdInfoInterface,
+            comms::option::app::ReadIterator<const char*>,
+            comms::option::app::WriteIterator<char*>,
+            comms::option::app::ValidCheckInterface,
+            comms::option::app::LengthInfoInterface
         >;
 
     template <typename TIdField, typename TMessage, template<class> class TAllMessages = AllTestMessages>
@@ -49,7 +49,7 @@ private:
             TMessage,
             TAllMessages<TMessage>,
             comms::frame::MsgDataLayer<>,
-            comms::option::SupportGenericMessage<comms::GenericMessage<TMessage> >
+            comms::option::app::SupportGenericMessage<comms::GenericMessage<TMessage> >
         >
     {
         using Base =
@@ -58,7 +58,7 @@ private:
                 TMessage,
                 TAllMessages<TMessage>,
                 comms::frame::MsgDataLayer<>,
-                comms::option::SupportGenericMessage<comms::GenericMessage<TMessage> >
+                comms::option::app::SupportGenericMessage<comms::GenericMessage<TMessage> >
             >;
     public:
         COMMS_FRAME_LAYERS_NAMES_OUTER(id, payload);

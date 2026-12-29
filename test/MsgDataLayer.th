@@ -65,40 +65,40 @@ private:
         comms::ErrorStatus expectedErrStatus = comms::ErrorStatus::Success);
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::BigEndian,
-        comms::option::ReadIterator<const char*>,
-        comms::option::WriteIterator<char*>,
-        comms::option::LengthInfoInterface
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::def::BigEndian,
+        comms::option::app::ReadIterator<const char*>,
+        comms::option::app::WriteIterator<char*>,
+        comms::option::app::LengthInfoInterface
     > BigEndianTraits;
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::BigEndian,
-        comms::option::ReadIterator<const char*>,
-        comms::option::WriteIterator<std::back_insert_iterator<std::vector<char> > >,
-        comms::option::LengthInfoInterface
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::def::BigEndian,
+        comms::option::app::ReadIterator<const char*>,
+        comms::option::app::WriteIterator<std::back_insert_iterator<std::vector<char> > >,
+        comms::option::app::LengthInfoInterface
     > BackInserterBigEndianTraits;
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::LittleEndian,
-        comms::option::ReadIterator<const char*>,
-        comms::option::WriteIterator<char*>,
-        comms::option::LengthInfoInterface
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::def::LittleEndian,
+        comms::option::app::ReadIterator<const char*>,
+        comms::option::app::WriteIterator<char*>,
+        comms::option::app::LengthInfoInterface
     > LittleEndianTraits;
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::LittleEndian,
-        comms::option::ReadIterator<const char*>,
-        comms::option::WriteIterator<std::back_insert_iterator<std::vector<char> > >,
-        comms::option::LengthInfoInterface
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::def::LittleEndian,
+        comms::option::app::ReadIterator<const char*>,
+        comms::option::app::WriteIterator<std::back_insert_iterator<std::vector<char> > >,
+        comms::option::app::LengthInfoInterface
     > BackInserterLittleEndianTraits;
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::BigEndian
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::def::BigEndian
     > NonPolymorphicBigEndianTraits;
 
     typedef comms::Message<BigEndianTraits> BeMessageBase;
@@ -242,7 +242,7 @@ TMessage MsgDataLayerTestSuite::internalReadWriteTest(
 
     using ProtFrame =
         typename comms::util::Conditional<
-            std::is_base_of<BeMessageBase, Message>::value
+            std::is_base_of_v<BeMessageBase, Message>
         >::template Type<
             Frame<BeMessageBase>,
             Frame<LeMessageBase>
@@ -280,7 +280,7 @@ TMessage MsgDataLayerTestSuite::internalReadWriteCachedTest(
     std::size_t bufSize,
     comms::ErrorStatus expectedErrStatus)
 {
-    using Interface = typename std::decay<decltype(comms::toMessage(std::declval<TMessage>()))>::type;
+    using Interface = std::decay_t<decltype(comms::toMessage(std::declval<TMessage>()))>;
     using ProtFrame = Frame<Interface>;
 
     ProtFrame frame;
@@ -326,7 +326,7 @@ TMessage MsgDataLayerTestSuite::internalReadWriteToVectorTest(
 
     using ProtFrame =
         typename comms::util::Conditional<
-            std::is_base_of<BackInsertBeMessageBase, Message>::value
+            std::is_base_of_v<BackInsertBeMessageBase, Message>
         >::template Type<
             Frame<BackInsertBeMessageBase>,
             Frame<BackInsertLeMessageBase>
@@ -364,7 +364,7 @@ void MsgDataLayerTestSuite::internalWriteReadTest(
 
     using ProtFrame =
         typename comms::util::Conditional<
-            std::is_base_of<BeMessageBase, Message>::value
+            std::is_base_of_v<BeMessageBase, Message>
         >::template Type<
             Frame<BeMessageBase>,
             Frame<LeMessageBase>
@@ -396,7 +396,7 @@ void MsgDataLayerTestSuite::internalDirectReadWriteTest(
     std::size_t bufSize,
     comms::ErrorStatus expectedErrStatus)
 {
-    using InterfaceType = typename std::decay<decltype(comms::toMessage(msg))>::type;
+    using InterfaceType = std::decay_t<decltype(comms::toMessage(msg))>;
     using ProtFrame = Frame<InterfaceType>;
     ProtFrame frame;
     static_cast<void>(frame);

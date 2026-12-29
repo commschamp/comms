@@ -50,7 +50,7 @@ namespace comms
 ///         the version field in extra transport fields.
 ///     @li @ref comms::option::app::IdInfoInterface - an option used to provide polymorphic
 ///         id retrieval functionality. If this option is used in conjunction with
-///         comms::option::MsgIdType, the
+///         comms::option::def::MsgIdType, the
 ///         getId() member function is defined.
 ///     @li @ref comms::option::app::ReadIterator - an option used to specify type of iterator
 ///         used for reading. If this option is not used, then @ref read()
@@ -73,8 +73,9 @@ namespace comms
 ///     @li @ref comms::option::app::NoVirtualDestructor - Force the destructor to be
 ///         non-virtual, even if there are virtual functions in use.
 /// @headerfile comms/Message.h
-/// @see COMMS_MSG_TRANSPORT_FIELDS_NAMES()
-/// @see COMMS_MSG_TRANSPORT_FIELDS_ACCESS()
+/// @see @ref comms::isMessage()
+/// @see #COMMS_MSG_TRANSPORT_FIELDS_NAMES()
+/// @see #COMMS_MSG_TRANSPORT_FIELDS_ACCESS()
 template <typename... TOptions>
 class Message : public details::MessageInterfaceBuilderT<TOptions...>
 {
@@ -517,28 +518,27 @@ protected:
 #endif // #ifdef FOR_DOXYGEN_DOC_ONLY
 };
 
-/// @brief Upcast type of the message object to comms::Message in order to have
+/// @brief Upcast type of the message object to @ref comms::Message in order to have
 ///     access to its internal types.
+/// @related comms::Message
 template <typename... TOptions>
-inline
-Message<TOptions...>& toMessage(Message<TOptions...>& msg)
+inline auto toMessage(Message<TOptions...>& msg) -> decltype(msg)
 {
     return msg;
 }
 
-/// @brief Upcast type of the message object to comms::Message in order to have
+/// @brief Upcast type of the message object to @ref comms::Message in order to have
 ///     access to its internal types.
+/// @related comms::Message
 template <typename... TOptions>
-inline
-const Message<TOptions...>& toMessage(const Message<TOptions...>& msg)
+inline auto toMessage(const Message<TOptions...>& msg) -> decltype(msg)
 {
     return msg;
 }
 
 /// @brief Compile time check of of whether the type
-///     is a message.
-/// @details Checks existence of @b InterfaceOptions inner
-///     type.
+///     is a message extending @ref comms::Message
+/// @details Checks existence of @ref comms::Message::InterfaceOptions "InterfaceOptions" inner type.
 template <typename T>
 constexpr bool isMessage()
 {
@@ -547,7 +547,7 @@ constexpr bool isMessage()
 
 /// @brief Get type of message ID used by interface class
 /// @details In case common interface class defines its message
-///     ID type (using @ref comms::option::MsgIdType option) the
+///     ID type (using @ref comms::option::def::MsgIdType option) the
 ///     latter is returned, otherwise the default type (@b TDefaultType)
 ///     is reported.
 /// @tparam TMsg Message interface class (extended or typedef-ed @ref comms::Message)
@@ -573,9 +573,9 @@ using MessageIdType =
 /// @note Defined in "comms/Message.h"
 #define COMMS_MSG_TRANSPORT_FIELDS_ACCESS(...) \
     COMMS_EXPAND(COMMS_DEFINE_TRANSPORT_FIELD_ENUM(__VA_ARGS__)) \
-    COMMS_MSG_TRANSPORT_FIELDS_ACCESS_FUNC { \
+    decltype(auto) transportFields() { \
         auto& msgBase = comms::toMessage(*this); \
-        using MsgBase = typename std::decay<decltype(msgBase)>::type; \
+        using MsgBase = std::decay_t<decltype(msgBase)>; \
         static_assert(MsgBase::hasTransportFields(), \
             "Message interface class doesn't define extra transport fields."); \
         using TransportFieldsTuple = typename MsgBase::TransportFields; \
@@ -583,7 +583,7 @@ using MessageIdType =
             "Invalid number of names for transport fields tuple"); \
         return msgBase.transportFields(); \
     } \
-    COMMS_MSG_TRANSPORT_FIELDS_ACCESS_CONST_FUNC { \
+    decltype(auto) transportFields() const { \
         return comms::toMessage(*this).transportFields(); \
     } \
     COMMS_EXPAND(COMMS_DO_TRANSPORT_FIELD_ACC_FUNC(TransportFields, transportFields(), __VA_ARGS__))
@@ -724,19 +724,9 @@ using MessageIdType =
 /// @param[in] ... List of fields' names.
 /// @pre The macro #COMMS_MSG_TRANSPORT_FIELDS_ACCESS() needs to be used before
 ///     #COMMS_MSG_TRANSPORT_FIELD_ALIAS_ACCESS() to define convenience access functions.
-/// @see #COMMS_MSG_TRANSPORT_FIELD_ALIAS_ACCESS_NOTEMPLATE()
 /// @see #COMMS_MSG_TRANSPORT_FIELD_ALIAS()
 /// @note Defined in "comms/Message.h"
 #define COMMS_MSG_TRANSPORT_FIELD_ALIAS_ACCESS(f_, ...) COMMS_EXPAND(COMMS_DO_ALIAS(transportField_, f_, __VA_ARGS__))
-
-/// @brief Generate convinience alias access member functions for extra
-///     member transport fields in non template interface classes.
-/// @details Similar to #COMMS_MSG_TRANSPORT_FIELD_ALIAS, but
-///     needs to be used in @b non-template interface class to
-///     allow compilation with gcc-4.8
-/// @see #COMMS_MSG_TRANSPORT_FIELD_ALIAS_ACCESS()
-/// @note Defined in "comms/Message.h"
-#define COMMS_MSG_TRANSPORT_FIELD_ALIAS_ACCESS_NOTEMPLATE(f_, ...) COMMS_EXPAND(COMMS_DO_ALIAS_NOTEMPLATE(transportField_, f_, __VA_ARGS__))
 
 /// @brief Generate convinience alias access member functions for extra
 ///     member transport fields.
@@ -835,20 +825,7 @@ using MessageIdType =
 /// @param[in] ... List of fields' names.
 /// @pre The macro #COMMS_MSG_TRANSPORT_FIELDS_NAMES() needs to be used before
 ///     #COMMS_MSG_TRANSPORT_FIELD_ALIAS() to define convenience access functions.
-/// @see #COMMS_MSG_TRANSPORT_FIELD_ALIAS_ACCESS_NOTEMPLATE()
-/// @see #COMMS_MSG_TRANSPORT_FIELD_ALIAS_NOTEMPLATE()
 /// @note Defined in "comms/Message.h"
 #define COMMS_MSG_TRANSPORT_FIELD_ALIAS(f_, ...) \
     COMMS_EXPAND(COMMS_MSG_TRANSPORT_FIELD_ALIAS_ACCESS(f_, __VA_ARGS__)) \
-    COMMS_EXPAND(COMMS_DO_ALIAS_TYPEDEF(TransportField_, f_, __VA_ARGS__))
-
-/// @brief Generate convinience alias access member functions and type for extra
-///     member transport fields in non template interface classes.
-/// @details Similar to #COMMS_MSG_TRANSPORT_FIELD_ALIAS(), but
-///     needs to be used in @b non-template interface class to
-///     allow compilation with gcc-4.8
-/// @see #COMMS_MSG_TRANSPORT_FIELD_ALIAS()
-/// @note Defined in "comms/Message.h"
-#define COMMS_MSG_TRANSPORT_FIELD_ALIAS_NOTEMPLATE(f_, ...) \
-    COMMS_EXPAND(COMMS_MSG_TRANSPORT_FIELD_ALIAS_ACCESS_NOTEMPLATE(f_, __VA_ARGS__)) \
     COMMS_EXPAND(COMMS_DO_ALIAS_TYPEDEF(TransportField_, f_, __VA_ARGS__))

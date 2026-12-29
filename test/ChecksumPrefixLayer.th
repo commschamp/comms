@@ -36,35 +36,35 @@ public:
 private:
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::IdInfoInterface,
-        comms::option::BigEndian,
-        comms::option::ReadIterator<const char*>,
-        comms::option::WriteIterator<char*>,
-        comms::option::LengthInfoInterface
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::app::IdInfoInterface,
+        comms::option::def::BigEndian,
+        comms::option::app::ReadIterator<const char*>,
+        comms::option::app::WriteIterator<char*>,
+        comms::option::app::LengthInfoInterface
     > BeTraits;
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::IdInfoInterface,
-        comms::option::BigEndian,
-        comms::option::ReadIterator<const char*>,
-        comms::option::WriteIterator<std::back_insert_iterator<std::vector<char> > >,
-        comms::option::LengthInfoInterface
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::app::IdInfoInterface,
+        comms::option::def::BigEndian,
+        comms::option::app::ReadIterator<const char*>,
+        comms::option::app::WriteIterator<std::back_insert_iterator<std::vector<char> > >,
+        comms::option::app::LengthInfoInterface
     > BeBackInsertTraits;
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::IdInfoInterface,
-        comms::option::LittleEndian,
-        comms::option::ReadIterator<const char*>,
-        comms::option::WriteIterator<char*>,
-        comms::option::LengthInfoInterface
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::app::IdInfoInterface,
+        comms::option::def::LittleEndian,
+        comms::option::app::ReadIterator<const char*>,
+        comms::option::app::WriteIterator<char*>,
+        comms::option::app::LengthInfoInterface
     > LeTraits;
 
     typedef std::tuple<
-        comms::option::MsgIdType<MessageType>,
-        comms::option::BigEndian
+        comms::option::def::MsgIdType<MessageType>,
+        comms::option::def::BigEndian
     > NonPolymorphicBigEndianTraits;
 
     typedef TestMessageBase<BeTraits> BeMsgBase;
@@ -93,8 +93,8 @@ private:
         comms::field::IntValue<
             TField,
             unsigned,
-            comms::option::FixedLength<TSize>,
-            comms::option::DefaultNumValue<0xabcd>
+            comms::option::def::FixedLength<TSize>,
+            comms::option::def::DefaultNumValue<0xabcd>
         >;
 
     template <typename TField>
@@ -108,8 +108,8 @@ private:
         comms::field::IntValue<
             TField,
             unsigned,
-            comms::option::FixedLength<TSize>,
-            comms::option::NumValueSerOffset<static_cast<std::intmax_t>(TOffset)>
+            comms::option::def::FixedLength<TSize>,
+            comms::option::def::NumValueSerOffset<static_cast<std::intmax_t>(TOffset)>
         >;
 
     template <typename TField>
@@ -133,7 +133,7 @@ private:
         comms::field::EnumValue<
             TField,
             MessageType,
-            comms::option::FixedLength<TLen>
+            comms::option::def::FixedLength<TLen>
         >;
 
     template <typename TField>
@@ -173,17 +173,17 @@ private:
         BeVersionField1
     > ExtraVersionTransport;
 
-    template <typename TOptions = comms::option::EmptyOption>
+    template <typename TOptions = comms::option::app::EmptyOption>
     struct ExtraTransportMessageBase : public
         comms::Message<
             TOptions,
-            comms::option::ExtraTransportFields<ExtraVersionTransport>
+            comms::option::def::ExtraTransportFields<ExtraVersionTransport>
         >
     {
         using Base =
             comms::Message<
                 TOptions,
-                comms::option::ExtraTransportFields<ExtraVersionTransport>
+                comms::option::def::ExtraTransportFields<ExtraVersionTransport>
             >;
     public:
         COMMS_MSG_TRANSPORT_FIELDS_NAMES(version);

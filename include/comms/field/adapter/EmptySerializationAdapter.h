@@ -29,26 +29,6 @@ class EmptySerializationAdapter : public TBase
 {
     using BaseImpl = TBase;
 public:
-
-    using ValueType = typename BaseImpl::ValueType;
-
-    EmptySerializationAdapter() = default;
-
-    explicit EmptySerializationAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    explicit EmptySerializationAdapter(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
-    EmptySerializationAdapter(const EmptySerializationAdapter&) = default;
-    EmptySerializationAdapter(EmptySerializationAdapter&&) = default;
-    EmptySerializationAdapter& operator=(const EmptySerializationAdapter&) = default;
-    EmptySerializationAdapter& operator=(EmptySerializationAdapter&&) = default;
-
     static constexpr std::size_t length()
     {
         return 0U;

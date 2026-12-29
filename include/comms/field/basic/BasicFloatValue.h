@@ -30,7 +30,7 @@ namespace basic
 template <typename TFieldBase, typename T>
 class BasicFloatValue : public TFieldBase
 {
-    static_assert(std::is_floating_point<T>::value, "T must be floating point value");
+    static_assert(std::is_floating_point_v<T>, "T must be floating point value");
 
     using BaseImpl = TFieldBase;
 public:
@@ -41,12 +41,6 @@ public:
     using CommsTag = comms::field::tag::Float;
 
     BasicFloatValue() = default;
-
-    explicit BasicFloatValue(ValueType val)
-      : m_value(val)
-    {
-    }
-
     BasicFloatValue(const BasicFloatValue&) = default;
     BasicFloatValue(BasicFloatValue&&) = default;
     ~BasicFloatValue() noexcept = default;

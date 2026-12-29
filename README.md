@@ -3,9 +3,9 @@ This project contains the **COMMS Library**, which is a core component of the
 [CommsChampion Ecosystem](https://commschamp.github.io).
 It comes to help in developing binary communication protocols, with main focus on
 **embedded systems** with limited resources (including 
-bare-metal ones) and choosing **C++(11)** programming language to do so. 
+bare-metal ones) and choosing **C++(17)** programming language to do so. 
 
-**COMMS** is the **C++(11)** headers only, platform independent library, 
+**COMMS** is the **C++(17)** headers only, platform independent library, 
 which makes the implementation of a communication
 protocol to be an easy and relatively quick process. It provides all the necessary
 types and classes to make the definition of the custom messages, as well as
@@ -43,7 +43,7 @@ simplify protocol definition work, a separate toolset, called
 has been developed. It allows much easier and simpler definition of the protocol, 
 using schema files written in XML based domain specific language, called 
 [CommsDSL](https://github.com/commschamp/CommsDSL-Specification). The toolset
-will generate a C++11 code that defines the protocol using appropriate
+will generate a C++17 code that defines the protocol using appropriate
 **COMMS Library** classes and functions. Many binary protocols 
 may have nuances that are difficult to express in the existing schema language. 
 In order to still allow usage of the schema files for the protocol definition, the
@@ -56,9 +56,7 @@ As the result, manual implementation of binary communication protocols
 **from scratch** using 
 **COMMS Library** is not recommended and should be avoided. Please use
 **commsdsl2comms** code generator from 
-[commsdsl](https://github.com/commschamp/commsdsl) project, which also
-lists multiple available protocols (with usage examples) that can be used
-as reference.
+[commsdsl](https://github.com/commschamp/commsdsl) project.
 
 The [cc_tutorial](https://github.com/commschamp/cc_tutorial/) repository 
 contains a full tutorial how to use the **COMMS Library** in conjunction with 
@@ -89,13 +87,6 @@ found in [doc/BUILD.md](doc/BUILD.md) file.
 
 Instructions on how to use the **COMMS Library** in another CMake
 project can be found in [doc/CMake.md](doc/CMake.md) file.
-
-# Supported Compilers
-The **COMMS Library** requires proper C++11 (or later) support which
-is provided by the following compilers:
-- **GCC**: >=4.8
-- **Clang**: >=3.9
-- **MSVC**: >= 2015
 
 # Branching Model
 This repository will follow the 

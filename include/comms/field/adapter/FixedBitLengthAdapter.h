@@ -33,7 +33,7 @@ class FixedBitLengthAdapter : public TBase
 {
     using BaseImpl = TBase;
     using BaseSerialisedType = typename BaseImpl::SerialisedType;
-    using BaseUnsignedSerialisedType = typename std::make_unsigned<BaseSerialisedType>::type;
+    using BaseUnsignedSerialisedType = std::make_unsigned_t<BaseSerialisedType>;
 
     static const std::size_t BitLength = TLen;
     static const std::size_t Length =
@@ -51,23 +51,11 @@ public:
         typename comms::util::Conditional<
             (Length < sizeof(BaseSerialisedType))
         >::template Type<
-            typename comms::util::SizeToType<Length, std::is_signed<BaseSerialisedType>::value>::Type,
+            typename comms::util::SizeToType<Length, std::is_signed_v<BaseSerialisedType>>::Type,
             BaseSerialisedType
         >;
 
     using Endian = typename BaseImpl::Endian;
-
-    FixedBitLengthAdapter() = default;
-
-    explicit FixedBitLengthAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    FixedBitLengthAdapter(const FixedBitLengthAdapter&) = default;
-    FixedBitLengthAdapter(FixedBitLengthAdapter&&) = default;
-    FixedBitLengthAdapter& operator=(const FixedBitLengthAdapter&) = default;
-    FixedBitLengthAdapter& operator=(FixedBitLengthAdapter&&) = default;
 
     static constexpr std::size_t length()
     {
@@ -146,13 +134,13 @@ private:
     template <typename...>
     using HasSignTag =
         typename comms::util::LazyShallowConditional<
-            TSignExtend && std::is_signed<SerialisedType>::value
+            TSignExtend && std::is_signed_v<SerialisedType>
         >::template Type<
             SignedTag,
             UnsignedTag
         >;
 
-    using UnsignedSerialisedType = typename std::make_unsigned<SerialisedType>::type;
+    using UnsignedSerialisedType = std::make_unsigned_t<SerialisedType>;
 
     template <typename... TParams>
     static SerialisedType adjustToSerialised(BaseSerialisedType val, UnsignedTag<TParams...>)

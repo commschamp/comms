@@ -12,6 +12,7 @@
 
 #pragma once
 
+#include "comms/Assert.h"
 #include "comms/CompileControl.h"
 #include "comms/field/IntValue.h"
 #include "comms/frame/details/ChecksumLayerOptionsParser.h"
@@ -53,7 +54,7 @@ namespace frame
 ///     @ref comms::frame::checksum namespace (`comms/frame/checkum` folder).
 /// @tparam TNextLayer Next transport layer in frame.
 /// @tparam TOptions Extending functionality options. Supported options are:
-///     @li  @ref comms::option::ExtendingClass - Use this option to provide a class
+///     @li  @ref comms::option::def::ExtendingClass - Use this option to provide a class
 ///         name of the extending class, which can be used to extend existing functionality.
 ///         See also @ref page_custom_checksum_layer tutorial page.
 ///     @li @ref comms::option::def::FrameLayerVerifyBeforeRead - By default, the
@@ -64,6 +65,7 @@ namespace frame
 ///         prior to invocation of @b read operation in the wrapped layer(s).
 /// @headerfile comms/frame/ChecksumPrefixLayer.h
 /// @extends comms::frame::FrameLayerBase
+/// @see @ref comms::frame::isChecksumPrefixLayer()
 template <typename TField, typename TCalc, typename TNextLayer, typename... TOptions>
 class ChecksumPrefixLayer : public comms::frame::details::ChecksumPrefixLayerBase<TField, TCalc, TNextLayer, TOptions...>
 {
@@ -97,7 +99,7 @@ public:
     ChecksumPrefixLayer& operator=(ChecksumPrefixLayer&&) = default;
 
     /// @brief Compile time inquiry of whether this class was extended via
-    ///    @ref comms::option::ExtendingClass option.
+    ///    @ref comms::option::def::ExtendingClass option.
     static constexpr bool hasExtendingClass()
     {
         return ParsedOptionsInternal::HasExtendingClass;
@@ -149,14 +151,14 @@ public:
         TNextLayerReader&& nextLayerReader,
         TExtraValues... extraValues)
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
-        static_assert(std::is_same<typename std::iterator_traits<IterType>::iterator_category, std::random_access_iterator_tag>::value,
+        using IterType = std::decay_t<decltype(iter)>;
+        static_assert(std::is_same_v<typename std::iterator_traits<IterType>::iterator_category, std::random_access_iterator_tag>,
             "The read operation is expected to use random access iterator");
 
         auto* msgPtr = BaseImpl::toMsgPtr(msg);
         auto& thisObj = BaseImpl::thisLayer();
         auto beforeFieldReadIter = iter;
-        auto checksumEs = thisObj.readField(msgPtr, field, iter, size);
+        auto checksumEs = thisObj.doReadField(msgPtr, field, iter, size);
         if (checksumEs == ErrorStatus::NotEnoughData) {
             BaseImpl::updateMissingSize(field, size, extraValues...);
         }
@@ -220,7 +222,7 @@ public:
         std::size_t size,
         TNextLayerWriter&& nextLayerWriter) const
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using Tag = typename std::iterator_traits<IterType>::iterator_category;
 
         return writeInternal(field, msg, iter, size, std::forward<TNextLayerWriter>(nextLayerWriter), Tag());
@@ -253,7 +255,7 @@ public:
 
         using MsgPtr = typename BaseImpl::MsgPtr;
         static_assert(
-            !std::is_void<MsgPtr>::value,
+            !std::is_void_v<MsgPtr>,
             "Please use update() overload that accepts message object as its first parameter");
 
         auto* msgPtr = static_cast<typename MsgPtr::element_type*>(nullptr);
@@ -294,36 +296,6 @@ public:
     }
 
 protected:
-    /// @brief Read the checksum field.
-    /// @details The default implementation invokes @b read() operation of the
-    ///     passed field object. The function can be overriden by the extending class.
-    /// @param[in] msgPtr Pointer to message object (if available), can be nullptr.
-    /// @param[out] field Field object value of which needs to be populated
-    /// @param[in, out] iter Iterator used for reading, expected to be advanced
-    /// @param[in] len Length of the input buffer
-    /// @note May be static in the extending class
-    /// @deprecated Override @ref comms::frame::ChecksumLayer::doReadField() "doReadField()" instead
-    template <typename TMsg, typename TIter>
-    comms::ErrorStatus readField(const TMsg* msgPtr, Field& field, TIter& iter, std::size_t len)
-    {
-        return BaseImpl::thisLayer().doReadField(msgPtr, field, iter, len);
-    }
-
-    /// @brief Write the checksum field.
-    /// @details The default implementation invokes @b write() operation of the
-    ///     passed field object. The function can be overriden by the extending class.
-    /// @param[in] msgPtr Pointer to message object (if available), can be nullptr.
-    /// @param[out] field Field object value of which needs to be written
-    /// @param[in, out] iter Iterator used for writing, expected to be advanced
-    /// @param[in] len Length of the output buffer
-    /// @note May be static in the extending class, but needs to be const.
-    /// @deprecated Override @ref comms::frame::ChecksumLayer::doWriteField() "doWriteField()" instead
-    template <typename TMsg, typename TIter>
-    comms::ErrorStatus writeField(const TMsg* msgPtr, const Field& field, TIter& iter, std::size_t len) const
-    {
-        return BaseImpl::thisLayer().doWriteField(msgPtr, field, iter, len);
-    }
-
     /// @brief Calculate checksum.
     /// @details The default implementation invokes @b operator() of provided
     ///     calculation algorithm (@b TCalc template parameter).
@@ -336,9 +308,12 @@ protected:
     /// @return The checksum value.
     /// @note May be non-static in the extending class, but needs to be const.
     template <typename TMsg, typename TIter>
-    static auto calculateChecksum(const TMsg* msg, TIter& iter, std::size_t len, bool& checksumValid) -> decltype(TCalc()(iter, len))
+    static auto calculateChecksum(
+        [[maybe_unused]] const TMsg* msg,
+        TIter& iter,
+        std::size_t len,
+        bool& checksumValid) -> decltype(TCalc()(iter, len))
     {
-        static_cast<void>(msg);
         checksumValid = true;
         return TCalc()(iter, len);
     }
@@ -367,9 +342,8 @@ protected:
     /// @param[out] field Field, value of which needs to be populated
     /// @note May be non-static in the extending class. In case of non-static, must be const
     template <typename TChecksum, typename TMsg>
-    static void prepareFieldForWrite(TChecksum checksum, const TMsg* msg, Field& field)
+    static void prepareFieldForWrite(TChecksum checksum, [[maybe_unused]] const TMsg* msg, Field& field)
     {
-        static_cast<void>(msg);
         field.setValue(checksum);
     }
 
@@ -507,7 +481,7 @@ private:
         auto& thisObj = BaseImpl::thisLayer();
         auto checksumIter = iter;
         thisObj.prepareFieldForWrite(0U, &msg, field);
-        auto es = thisObj.writeField(&msg, field, iter, size);
+        auto es = thisObj.doWriteField(&msg, field, iter, size);
         if (es != comms::ErrorStatus::Success) {
             return es;
         }
@@ -537,8 +511,7 @@ private:
         }
 
         thisObj.prepareFieldForWrite(checksum, &msg, field);
-        auto checksumEs = thisObj.writeField(&msg, field, checksumIter, checksumLen);
-        static_cast<void>(checksumEs);
+        [[maybe_unused]] auto checksumEs = thisObj.doWriteField(&msg, field, checksumIter, checksumLen);
         COMMS_ASSERT(checksumEs == comms::ErrorStatus::Success);
         return es;
     }
@@ -553,7 +526,7 @@ private:
     {
         auto& thisObj = BaseImpl::thisLayer();
         thisObj.prepareFieldForWrite(0U, &msg, field);
-        auto es = thisObj.writeField(&msg, field, iter, size);
+        auto es = thisObj.doWriteField(&msg, field, iter, size);
         if (es != comms::ErrorStatus::Success) {
             return es;
         }
@@ -597,10 +570,9 @@ private:
         TIter checksumIter,
         TIter from,
         TIter to,
-        std::size_t size,
+        [[maybe_unused]] std::size_t size,
         Field& field) const
     {
-        static_cast<void>(size);
         COMMS_ASSERT(from <= to);
         auto& thisObj = BaseImpl::thisLayer();
         auto len = static_cast<std::size_t>(std::distance(from, to));
@@ -627,29 +599,30 @@ private:
     }
 };
 
-namespace details
-{
-template <typename T>
-struct ChecksumPrefixLayerCheckHelper
-{
-    static const bool Value = false;
-};
-
-template <typename TField, typename TCalc, typename TNextLayer, typename... TOptions>
-struct ChecksumPrefixLayerCheckHelper<ChecksumPrefixLayer<TField, TCalc, TNextLayer, TOptions...> >
-{
-    static const bool Value = true;
-};
-
-} // namespace details
-
 /// @brief Compile time check of whether the provided type is
-///     a variant of @ref ChecksumPrefixLayer
-/// @related ChecksumLayer
+///     a variant of @ref comms::frame::ChecksumPrefixLayer
 template <typename T>
 constexpr bool isChecksumPrefixLayer()
 {
-    return details::ChecksumPrefixLayerCheckHelper<T>::Value;
+    return std::is_base_of_v<comms::frame::details::ChecksumPrefixLayerDetectBase, T>;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::ChecksumPrefixLayer type
+///     in order to have access to its internal types and functions.
+/// @related comms::frame::ChecksumPrefixLayer
+template <typename TField, typename TCalc, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(ChecksumPrefixLayer<TField, TCalc, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::ChecksumPrefixLayer type
+///     in order to have access to its internal types and functions.
+/// @related comms::frame::ChecksumPrefixLayer
+template <typename TField, typename TCalc, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(const ChecksumPrefixLayer<TField, TCalc, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
 }
 
 }  // namespace frame

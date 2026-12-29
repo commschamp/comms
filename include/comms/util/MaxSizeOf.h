@@ -32,7 +32,7 @@ public:
     template <typename T>
     static std::size_t maxSizeOf(const T& val)
     {
-        using DecayedType = typename std::decay<decltype(val)>::type;
+        using DecayedType = std::decay_t<decltype(val)>;
         using Tag =
             typename comms::util::LazyShallowConditional<
                 comms::util::detect::hasMaxSizeFunc<DecayedType>()
@@ -58,9 +58,8 @@ private:
     }
 
     template <typename T, typename... TParams>
-    static std::size_t maxSizeOfInternal(const T& val, NoMaxSizeTag<>)
+    static std::size_t maxSizeOfInternal([[maybe_unused]] const T& val, NoMaxSizeTag<>)
     {
-        static_cast<void>(val);
         return std::numeric_limits<std::size_t>::max();
     }
 };

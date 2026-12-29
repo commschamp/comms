@@ -12,6 +12,7 @@
 
 #pragma once
 
+#include "comms/Assert.h"
 #include "comms/CompileControl.h"
 #include "comms/frame/details/SyncPrefixLayerBase.h"
 #include "comms/frame/details/SyncPrefixLayerOptionsParser.h"
@@ -42,7 +43,7 @@ namespace frame
 ///     to specify its default value to be equal to the expected "sync" value.
 /// @tparam TNextLayer Next transport layer in frame.
 /// @tparam TOptions Extending functionality options. Supported options are:
-///     @li  @ref comms::option::ExtendingClass - Use this option to provide a class
+///     @li  @ref comms::option::def::ExtendingClass - Use this option to provide a class
 ///         name of the extending class, which can be used to extend existing functionality.
 ///         See also @ref page_custom_sync_prefix_layer.
 ///     @li @ref comms::option::def::FrameLayerSeekField - By default, the
@@ -53,6 +54,7 @@ namespace frame
 ///         prior to invocation of @b read operation in the wrapped layer(s).
 /// @headerfile comms/frame/SyncPrefixLayer.h
 /// @extends comms::frame::FrameLayerBase
+/// @see @ref isSyncPrefixLayer()
 template <typename TField, typename TNextLayer, typename... TOptions>
 class SyncPrefixLayer : public comms::frame::details::SyncPrefixLayerBase<TField, TNextLayer, TOptions...>
 {
@@ -80,7 +82,7 @@ public:
     ~SyncPrefixLayer() noexcept = default;
 
     /// @brief Compile time inquiry of whether this class was extended via
-    ///    @ref comms::option::ExtendingClass option.
+    ///    @ref comms::option::def::ExtendingClass option.
     static constexpr bool hasExtendingClass()
     {
         return ParsedOptionsInternal::HasExtendingClass;
@@ -209,9 +211,8 @@ protected:
     /// @param[out] field Field, default value of which needs to be (re)populated
     /// @note May be non-static in the extending class, but must be const, use
     ///     mutable member data in case it needs to be updated.
-    static void prepareFieldForWrite(Field& field)
+    static void prepareFieldForWrite([[maybe_unused]] Field& field)
     {
-        static_cast<void>(field);
     }
 
 private:
@@ -237,8 +238,8 @@ private:
         SeekFieldTag<>,
         TExtraValues... extraValues)
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
-        static_assert(std::is_same<typename std::iterator_traits<IterType>::iterator_category, std::random_access_iterator_tag>::value,
+        using IterType = std::decay_t<decltype(iter)>;
+        static_assert(std::is_same_v<typename std::iterator_traits<IterType>::iterator_category, std::random_access_iterator_tag>,
             "The read operation is expected to use random access iterator");
 
         auto& thisObj = BaseImpl::thisLayer();
@@ -311,10 +312,8 @@ private:
     }
 
     template <typename TIter>
-    bool fieldEscapedInternal(TIter from, TIter to, NoEscapeTag<>)
+    bool fieldEscapedInternal([[maybe_unused]] TIter from, [[maybe_unused]] TIter to, NoEscapeTag<>)
     {
-        static_cast<void>(from);
-        static_cast<void>(to);
         return false;
     }
 
@@ -374,7 +373,7 @@ private:
     {
         using EscTag =
             typename comms::util::LazyShallowConditional<
-                std::is_same<EscField, void>::value
+                std::is_same_v<EscField, void>
             >::template Type<
                 NoEscapeTag,
                 EscapeSupportedTag
@@ -384,29 +383,30 @@ private:
     }
 };
 
-namespace details
-{
-template <typename T>
-struct SyncPrefixLayerCheckHelper
-{
-    static const bool Value = false;
-};
-
-template <typename TField, typename TNextLayer>
-struct SyncPrefixLayerCheckHelper<SyncPrefixLayer<TField, TNextLayer> >
-{
-    static const bool Value = true;
-};
-
-} // namespace details
-
 /// @brief Compile time check of whether the provided type is
-///     a variant of @ref SyncPrefixLayer
-/// @related SyncPrefixLayer
+///     a variant of @ref comms::frame::SyncPrefixLayer
 template <typename T>
 constexpr bool isSyncPrefixLayer()
 {
-    return details::SyncPrefixLayerCheckHelper<T>::Value;
+    return std::is_base_of_v<comms::frame::details::SyncPrefixLayerDetectBase, T>;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::SyncPrefixLayer type
+///     in order to have access to its internal types and functions.
+/// @relates comms::frame::SyncPrefixLayer
+template <typename TField, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(SyncPrefixLayer<TField, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
+}
+
+/// @brief Upcast type of the layer definition to its parent @ref comms::frame::SyncPrefixLayer type
+///     in order to have access to its internal types and functions.
+/// @relates comms::frame::SyncPrefixLayer
+template <typename TField, typename TNextLayer, typename... TOptions>
+inline auto toFrameLayerBase(const SyncPrefixLayer<TField, TNextLayer, TOptions...>& layer) -> decltype(layer)
+{
+    return layer;
 }
 
 }  // namespace frame

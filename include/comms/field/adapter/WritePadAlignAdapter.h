@@ -39,31 +39,12 @@ class WritePadAlignAdapter : public TBase
     static const bool WritePadInLength = TWritePadInLength;
 
 public:
-    using ValueType = typename BaseImpl::ValueType;
-
-    WritePadAlignAdapter() = default;
-
-    explicit WritePadAlignAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    explicit WritePadAlignAdapter(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
-    WritePadAlignAdapter(const WritePadAlignAdapter&) = default;
-    WritePadAlignAdapter(WritePadAlignAdapter&&) = default;
-    WritePadAlignAdapter& operator=(const WritePadAlignAdapter&) = default;
-    WritePadAlignAdapter& operator=(WritePadAlignAdapter&&) = default;
-
     template <typename TIter>
     ErrorStatus write(TIter& iter, std::size_t size) const
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using IterCategory = typename std::iterator_traits<IterType>::iterator_category;
-        static_assert(std::is_base_of<std::random_access_iterator_tag, IterCategory>::value,
+        static_assert(std::is_base_of_v<std::random_access_iterator_tag, IterCategory>,
             "Use random access iterators when using comms::option::def::WritePadAlign option");
 
         auto fromIter = iter;

@@ -100,11 +100,11 @@
 ///
 /// } // namespace my_protocol
 /// @endcode
-/// @b Note the existence of @b MsgIdType and @b MsgIdParamType. When the
+/// @b Note the existence of @ref comms::Message::MsgIdType "MsgIdType" and @ref comms::Message::MsgIdParamType "MsgIdParamType". When the
 /// type used for message ID is simple integral one or enum, these types
 /// are equal.
-/// However, if some other type is used, such as std::string, then @b MsgIdParamType
-/// is a const-reference to @b MsgIdType.
+/// However, if some other type is used, such as `std::string`, then @ref comms::Message::MsgIdParamType
+/// is a const-reference to @ref comms::Message::MsgIdType "MsgIdType".
 ///
 /// The message interface class may be extended with multiple options, which
 /// automatically add virtual functions, and hence create polymorphic behaviour
@@ -138,7 +138,7 @@
 ///
 /// @subsection page_use_prot_interface_id_retrieve Polymorphic Retrieval of Message ID
 /// When there is a need to be able to polymorphically retrieve message ID,
-/// the @ref comms::option::app::IdInfoInterface option needs to be used. Note, that this
+/// the @ref comms::option::app::IdInfoInterface option needs to be used. Note that this
 /// option requires presence of @ref comms::option::def::MsgIdType (which is expected to
 /// be used in protocol definition) to specify type
 /// of the message ID in order to work properly.
@@ -165,17 +165,18 @@
 /// }
 /// @endcode
 /// The usage of @ref comms::option::app::IdInfoInterface without @ref comms::option::def::MsgIdType
-/// will be ignored, and @b getId() as well as @b getIdImpl() member functions
+/// will be ignored, and @ref comms::Message::getId() "getId()" as well as
+/// @ref comms::Message::getIdImpl() "getIdImpl()" member functions
 /// won't be created.
 ///
-/// The @ref comms::Message interface class defines @ref comms::Message::hasGetId()
+/// The @ref comms::Message interface class defines @ref comms::Message::hasGetId() "hasGetId()"
 /// static constexpr member function, which may be used at compile time to
 /// determine whether the @ref comms::option::app::IdInfoInterface option has been used, i.e.
 /// the message interface class defines mentioned earlier
 /// functions.
 ///
 /// @subsection page_use_prot_interface_read Polymorphic Read of Payload (Deserialisation)
-/// If the implementation requires polymorphic read and process of input messages, the @b read()
+/// If the implementation requires polymorphic read and process of input messages, the @ref comms::Message::read() "read()"
 /// operation needs to be added to the interface. It is achieved by using
 /// @ref comms::option::app::ReadIterator option to provide a type of the iterator that
 /// is going to be used for reading:
@@ -210,11 +211,11 @@
 ///     }
 /// }
 /// @endcode
-/// Please @b note, that COMMS library doesn't impose any restrictions on
+/// Please @b note that COMMS library doesn't impose any restrictions on
 /// how the input data is collected and stored. It is a responsibility of the
 /// @b caller to allocate and maintain the input buffer, while providing only an
 /// iterator for read operation. @n
-/// Also @b note, that iterator is passed by reference, which allows advancing
+/// Also @b note that iterator is passed by reference, which allows advancing
 /// operator when read operation is performed. @n
 /// For example:
 /// @code
@@ -232,7 +233,7 @@
 ///     return bytesCount;
 /// }
 /// @endcode
-/// The @ref comms::Message interface class defines @ref comms::Message::hasRead()
+/// The @ref comms::Message interface class defines @ref comms::Message::hasRead() "hasRead()"
 /// static constexpr member function, which may be used at compile time to
 /// determine whether the @ref comms::option::app::ReadIterator option has been used, i.e.
 /// the message interface class defines mentioned earlier
@@ -240,7 +241,7 @@
 ///
 /// @subsection page_use_prot_interface_write Polymorphic Write of Payload (Serialisation)
 /// If the implementation requires polymorphic serialisation of the messages and sending them over I/O
-/// link, the @b write() operation needs to be added to the interface. It is
+/// link, the @ref comms::Message::write() "write()" operation needs to be added to the interface. It is
 /// achieved by using @ref comms::option::app::WriteIterator option to provide a type of
 /// the iterator that is going to be used for writing:
 /// @code
@@ -274,21 +275,21 @@
 ///     }
 /// }
 /// @endcode
-/// Please @b note, that COMMS library doesn't impose any restrictions on
+/// Please @b note that COMMS library doesn't impose any restrictions on
 /// storage type for the output buffer. It is a responsibility of the
 /// @b caller to allocate and maintain the output buffer, while providing only an
 /// iterator for write operation. In the example above the output buffer
-/// is chosen to be @b std::vector<std::uint8_t> and the write operation will
-/// be performed using @b push_back() calls on this vector (due to @b std::back_insert_iterator
-/// being chosen as @b WriteIterator).
+/// is chosen to be `std::vector<std::uint8_t>` and the write operation will
+/// be performed using `push_back()` calls on this vector (due to `std::back_insert_iterator`
+/// being chosen as @ref comms::Message::WriteIterator "WriteIterator").
 ///
-/// Also @b note, that iterator is passed by reference, which allows advancing
+/// Also @b note that iterator is passed by reference, which allows advancing
 /// operator when write operation is performed. In case the iterator is
 /// random-access one, the difference between the initial and its value
 /// after the write has been performed can be used to determine amount of
 /// bytes that have been written to the buffer.
 ///
-/// The @ref comms::Message interface class defines @ref comms::Message::hasWrite()
+/// The @ref comms::Message interface class defines @ref comms::Message::hasWrite() "hasWrite()"
 /// static constexpr member function, which may be used at compile time to
 /// determine whether the @ref comms::option::app::WriteIterator option has been used, i.e.
 /// the message interface class defines mentioned earlier
@@ -298,7 +299,7 @@
 /// Sometimes it may be needed to polymorphically retrieve the serialisation length of the message
 /// in order to be able to reserve or allocate enough space for output buffer.
 /// The @b COMMS library provides @ref comms::option::app::LengthInfoInterface option that
-/// adds @b length() member function to the interface.
+/// adds @ref comms::Message::length() "length()" member function to the interface.
 /// @code
 /// using MyMessage =
 ///     my_protocol::Message<
@@ -322,7 +323,7 @@
 ///     virtual std::size_t lengthImpl() const {...}; // Must be overridden in the derived class
 /// };
 /// @endcode
-/// The @ref comms::Message interface class defines @ref comms::Message::hasLength()
+/// The @ref comms::Message interface class defines @ref comms::Message::hasLength() "hasLength()"
 /// static constexpr member function, which may be used at compile time to
 /// determine whether the @ref comms::option::app::LengthInfoInterface option has been used, i.e.
 /// the message interface class defines mentioned earlier
@@ -331,7 +332,7 @@
 /// @subsection page_use_prot_interface_valid Polymorphic Validity Check
 /// Sometimes it may be needed to be able to check whether the message contents
 /// (fields) have valid values. The @b COMMS library provides comms::option::app::ValidCheckInterface
-/// option that adds @b valid() member function to the interface:
+/// option that adds @ref comms::Message::valid() "valid()" member function to the interface:
 /// @code
 /// using MyMessage =
 ///     my_protocol::Message<
@@ -358,7 +359,7 @@
 ///     }
 /// };
 /// @endcode
-/// The @ref comms::Message interface class defines @ref comms::Message::hasValid()
+/// The @ref comms::Message interface class defines @ref comms::Message::hasValid() "hasValid()"
 /// static constexpr member function, which may be used at compile time to
 /// determine whether the @ref comms::option::app::ValidCheckInterface option has been used, i.e.
 /// the message interface class defines mentioned earlier
@@ -368,10 +369,10 @@
 /// When new data arrives on I/O link, it's transport framing is going to
 /// be processed (described in detailed in @ref page_use_prot_transport section below).
 /// and new message object is going to be created. It's going to be returned
-/// as a smart pointer (std::unique_ptr) to the defined interface class (@b MyMessage).
+/// as a smart pointer (`std::unique_ptr`) to the defined interface class (@b MyMessage).
 /// The actual type of this message object needs to be recognised and message
 /// properly handled. Using simple
-/// switch statement on message ID (returned by @b getId() interface function)
+/// switch statement on message ID (returned by @ref comms::Message::getId() "getId()" interface function)
 /// can result in significant amount of boilerplate code, which grows and must
 /// be updated every time new message is added to the protocol.
 /// The @b COMMS library provides much better way
@@ -416,7 +417,7 @@
 /// More details about polymorphic dispatching and handling will be provided
 /// below in @ref page_use_prot_handling section.
 ///
-/// The @ref comms::Message interface class defines @ref comms::Message::hasDispatch()
+/// The @ref comms::Message interface class defines @ref comms::Message::hasDispatch() "hasDispatch()"
 /// static constexpr member function, which may be used at compile time to
 /// determine whether the @ref comms::option::app::Handler option has been used, i.e.
 /// the message interface class defines mentioned earlier
@@ -431,7 +432,7 @@
 /// the message contents may end up being in an inconsistent (or invalid) state.
 /// There may be a need to polymorphically normalise the state of the message object. The
 /// @b COMMS library provides @ref comms::option::app::RefreshInterface option, that adds
-/// @b refresh() member function to the message interface.
+/// @ref comms::Message::refresh() "refresh()" member function to the message interface.
 /// @code
 /// using MyMessage =
 ///     comms::Message<
@@ -458,14 +459,14 @@
 ///     }
 /// };
 /// @endcode
-/// Note, that the @ref comms::Message::refresh() "refresh()" member function returns boolean value, which
+/// Note that the @ref comms::Message::refresh() "refresh()" member function returns boolean value, which
 /// is expected to be @b true in case at least one of the internal fields has
 /// been updated, and @b false if message state remains unchanged. @n
-/// Also note, that interface provide default implementation of @b refreshImpl()
+/// Also note that interface provide default implementation of @ref comms::Message::refreshImpl() "refreshImpl()"
 /// virtual function. The message object that require proper "refresh" functionality
 /// may just override it with proper implementation.
 ///
-/// The @ref comms::Message interface class defines @ref comms::Message::hasRefresh()
+/// The @ref comms::Message interface class defines @ref comms::Message::hasRefresh() "hasRefresh()"
 /// static constexpr member function, which may be used at compile time to
 /// determine whether the @ref comms::option::app::RefreshInterface option has been used, i.e.
 /// the message interface class defines mentioned earlier
@@ -474,8 +475,7 @@
 /// @subsection page_use_prot_interface_name Polymorphic Message Name Retrieval
 /// Some applications may require knowledge about and report the name of the received / sent
 /// message. The @b COMMS library provides @ref comms::option::app::NameInterface
-/// option, that adds @b name() member function to the message interface
-/// (see @ref comms::Message::name()).
+/// option, that adds @ref comms::Message::name() "name()" member function to the message interface.
 /// @code
 /// using MyMessage =
 ///     comms::Message<
@@ -499,7 +499,7 @@
 ///     virtual const char* nameImpl() const = 0; // Must be overridden in the derived class
 /// };
 /// @endcode
-/// The @ref comms::Message interface class defines @ref comms::Message::hasName()
+/// The @ref comms::Message interface class defines @ref comms::Message::hasName() "hasName()"
 /// static constexpr member function, which may be used at compile time to
 /// determine whether the @ref comms::option::app::NameInterface option has been used, i.e.
 /// the message interface class defines mentioned earlier
@@ -553,8 +553,11 @@
 ///     >;
 /// @endcode
 /// The definition below gives a full interface of all
-/// the introduced functions: @b getId(), @b read(), @b write(), @b dispatch(),
-/// @b length(), @b valid(), @b refresh(), and @b name().
+/// the introduced functions: @ref comms::Message::getId() "getId()",
+/// @ref comms::Message::read() "read()", @ref comms::Message::write() "write()",
+/// @ref comms::Message::dispatch() "dispatch()", @ref comms::Message::length() "length()",
+/// @ref comms::Message::valid() "valid()", @ref comms::Message::refresh "refresh()",
+/// and @ref comms::Message::name() "name()".
 /// @code
 /// using MyMessage = my_protocol::Message<
 ///     comms::option::app::IdInfoInterface, // Add an ability to retrieve message ID value
@@ -613,11 +616,11 @@
 /// used to implement polymorphic behavior. These function has the same name as
 /// described earlier interface, but start with @b do* prefix.
 ///
-/// @li @b doRead() - implements message read functionality (see @ref comms::MessageBase::doRead())
-/// @li @b doWrite() - implements message write functionality (see @ref comms::MessageBase::doWrite())
-/// @li @b doLength() - implements message serialisation length calculation (see @ref comms::MessageBase::doLength())
-/// @li @b doValid() - implements message contents validity check (see @ref comms::MessageBase::doValid())
-/// @li @b doRefresh() - implements bringing message to a consistent state (see @ref comms::MessageBase::doRefresh())
+/// @li @ref comms::MessageBase::doRead() "doRead()" - implements message read functionality
+/// @li @ref comms::MessageBase::doWrite() "doWrite()" - implements message write functionality
+/// @li @ref comms::MessageBase::doLength() "doLength()" - implements message serialisation length calculation
+/// @li @ref comms::MessageBase::doValid() "doValid()" - implements message contents validity check
+/// @li @ref comms::MessageBase::doRefresh() "doRefresh()" - implements bringing message to a consistent state
 /// @li @b doName() - implements retrieval of the message name.
 ///
 /// Based on the requested polymorphic functionality, the @b comms::MessageBase
@@ -681,13 +684,12 @@
 ///     ...
 /// }
 /// @endcode
-/// Every message has zero or more fields, which are stored in @b std::tuple
+/// Every message has zero or more fields, which are stored in `std::tuple`
 /// as private members of @ref comms::MessageBase. The access to the fields
-/// can be obtained using @b fields() member function (see @ref comms::MessageBase::fields()).
+/// can be obtained using @ref comms::MessageBase::fields() "fields()" member function.
 ///
 /// However, every message that has at least one field is expected to use
-/// #COMMS_MSG_FIELDS_NAMES() (or #COMMS_MSG_FIELDS_ACCESS() in
-/// older versions) macro to provide names to inner fields.
+/// #COMMS_MSG_FIELDS_NAMES() macro to provide names to inner fields.
 /// @code
 /// namespace my_protocol
 /// {
@@ -738,37 +740,37 @@
 ///     }
 ///
 ///     // Access the "value1" field
-///     auto field_value1() -> decltype(std::get<FieldIdx_value1>(fields()))
+///     decltype(auto) field_value1()
 ///     {
 ///         return std::get<FieldIdx_value1>(fields());
 ///     }
 ///
 ///     // Access the "value1" field (const variant)
-///     auto field_value1() const -> decltype(std::get<FieldIdx_value1>(fields()))
+///     decltype(auto) field_value1() const
 ///     {
 ///         return std::get<FieldIdx_value1>(fields());
 ///     }
 ///
 ///     // Access the "value2" field
-///     auto field_value2() -> decltype(std::get<FieldIdx_value2>(fields()))
+///     decltype(auto) field_value2()
 ///     {
 ///         return std::get<FieldIdx_value2>(fields());
 ///     }
 ///
 ///     // Access the "value2" field (const variant)
-///     auto field_value2() const -> decltype(std::get<FieldIdx_value2>(fields()))
+///     decltype(auto) field_value2() const
 ///     {
 ///         return std::get<FieldIdx_value2>(fields());
 ///     }
 ///
 ///     // Access the "value3" field
-///     auto field_value3() -> decltype(std::get<FieldIdx_value3>(fields()))
+///     decltype(auto) field_value3()
 ///     {
 ///         return std::get<FieldIdx_value3>(fields());
 ///     }
 ///
 ///     // Access the "value3" field (const variant)
-///     auto field_value3() const -> decltype(std::get<FieldIdx_value3>(fields()))
+///     decltype(auto) field_value3() const
 ///     {
 ///         return std::get<FieldIdx_value3>(fields());
 ///     }
@@ -872,7 +874,7 @@
 /// abstractions do not have polymorphic behaviour.
 ///
 /// The most important member function to a client application is @b value().
-/// It allows access to the stored value. Note, that the stored value is accessed
+/// It allows access to the stored value. Note that the stored value is accessed
 /// by reference. It allows both get and set operations:
 /// @code
 /// auto myFieldValue = myField.value();
@@ -896,7 +898,7 @@
 ///
 /// @subsection page_use_prot_fields_int_value Integral Value Fields
 /// Integral value fields are defined using @ref comms::field::IntValue class.
-/// Its inner @b ValueType type is the same as second template parameter. Most
+/// Its inner @ref comms::field::IntValue::ValueType "ValueType" type is the same as second template parameter. Most
 /// integral value fields are defined and used "as-is"
 /// @code
 /// // base class for all the fields, usually defined by the protocol definition library
@@ -927,7 +929,7 @@
 ///         comms::option::def::NumValueSerOffset<-2000>
 ///     >;
 /// @endcode
-/// @b NOTE, that while serialisation takes only 1 byte, the client application
+/// @b NOTE that while serialisation takes only 1 byte, the client application
 /// will use full year number without worrying about added / removed offset
 /// @code
 /// YearField field;
@@ -948,7 +950,7 @@
 ///     >;
 /// @endcode
 /// The inner value of such field is integral one. However, there are
-/// @ref comms::field::IntValue::getScaled() and @ref comms::field::IntValue::setScaled()
+/// @ref comms::field::IntValue::getScaled() "getScaled()" and @ref comms::field::IntValue::setScaled() "setScaled()"
 /// member functions that allow get and set original floating point value without
 /// worrying what math operation needs to be performed.
 /// @code
@@ -982,7 +984,7 @@
 /// std::cout << "Distance in mm" << comms::units::getMillimeters<double>(field); // prints 1234.5
 /// std::cout << "Distance in cm" << comms::units::getCentimeters<double>(field); // prints 123.45
 /// @endcode
-/// @b NOTE, that @b COMMS library is about the communication protocols and not
+/// @b NOTE that @b COMMS library is about the communication protocols and not
 /// about unit conversions. The unit conversion functionality is quite basic and
 /// limited. If there is a need to use third party unit conversion library, it
 /// could be wise to @b static_assert on assumption for origin units.
@@ -1013,7 +1015,7 @@
 /// @subsection page_use_prot_fields_enum_value Enum Value Fields
 /// The @b enum values are defined using @ref comms::field::EnumValue class. It
 /// is very similar to @ref page_use_prot_fields_int_value. The main difference,
-/// that second template parameter as well as inner @b ValueType type is @b enum.
+/// that second template parameter as well as inner @ref comms::field::EnumValue::ValueType "ValueType" type is @b enum.
 /// The @b enum can be scoped (enum class) or regular (just enum).
 /// @code
 /// enum class SomeEnumVal : std::uint8_t
@@ -1036,7 +1038,7 @@
 /// assert(field.value() == SomeEnumVal::Val3); // initialised by default to Val3;
 /// field.value() = SomeEnumVal::Val2;
 /// @endcode
-/// Note, that underlying type of the enum dictates default serialisation length.
+/// Note that underlying type of the enum dictates default serialisation length.
 ///
 /// @subsection page_use_prot_fields_bitmask_value Bitmask Value Fields
 /// Bitmasks (or bitsets) are also numeric values where every bit has separate,
@@ -1054,13 +1056,13 @@
 /// };
 /// @endcode
 /// The field definition will use @ref comms::option::def::FixedLength option in
-/// order to specify its serialisation length. The inner @b ValueType type will
+/// order to specify its serialisation length. The inner @ref comms::field::BitmaskValue::ValueType "ValueType" type will
 /// be calculated automatically and defined as one of the unsigned types:
-/// @b std::uint8_t, @b std::uint16_t, @b std::uint32_t, or @b std::uint64_t.
+/// `std::uint8_t`, `std::uint16_t`, `std::uint32_t`, or `std::uint64_t`.
 /// The usage of @ref comms::option::def::BitmaskReservedBits option will mark
-/// certain bits as "reserved". It influences only validity check functionality
-/// (see @ref comms::field::BitmaskValue::valid()). If any of the reserved bits
-/// doesn't have an expected value, the call to @b valid() member function will
+/// certain bits as "reserved". It influences only validity check functionality.
+/// If any of the reserved bits doesn't have an expected value, the call to
+/// @ref comms::field::BitmaskValue::valid() "valid()" member function will
 /// return @b false.
 ///
 /// The bitmask field definition is also expected to use #COMMS_BITMASK_BITS()
@@ -1112,8 +1114,8 @@
 /// }
 /// @endcode
 /// The generated convenience access functions use existing
-/// @ref comms::field::BitmaskValue::getBitValue() and
-/// @ref comms::field::BitmaskValue::setBitValue() member functions.
+/// @ref comms::field::BitmaskValue::getBitValue() "getBitValue()" and
+/// @ref comms::field::BitmaskValue::setBitValue() "setBitValue()" member functions.
 ///
 /// It is also possible to set multiple bits at the same time by accessing
 /// the stored value directly
@@ -1185,8 +1187,8 @@
 /// }
 /// @endcode
 /// All the member fields of the @ref comms::field::Bitfield are stored internally
-/// as @b std::tuple, as the result the inner @b ValueType of such field is
-/// @b std::tuple of all member fields and call to @ref comms::field::Bitfield::value()
+/// as `std::tuple`, as the result the inner @ref comms::field::Bitfield::ValueType "ValueType" of such field is
+/// `std::tuple` of all member fields and call to @ref comms::field::Bitfield::value() "value()"
 /// member function will give an access to it.
 ///
 /// The field definition is expected to use #COMMS_FIELD_MEMBERS_NAMES() macro,
@@ -1216,25 +1218,25 @@
 ///     };
 ///
 ///     // Accessor to "baud" field
-///     auto field_baud() -> decltype(std::get<FieldIdx_baud>(value()))
+///     decltype(auto) field_baud()
 ///     {
 ///         return std::get<FieldIdx_baud>(value());
 ///     }
 ///
 ///     // Accessor to const "baud" field
-///     auto field_baud() const -> decltype(std::get<FieldIdx_baud>(value()))
+///     decltype(auto) field_baud() const
 ///     {
 ///         return std::get<FieldIdx_baud>(value());
 ///     }
 ///
 ///     // Accessor to "parity" field
-///     auto field_parity() -> decltype(std::get<FieldIdx_parity>(value()))
+///     decltype(auto) field_parity()
 ///     {
 ///         return std::get<FieldIdx_parity>(value());
 ///     }
 ///
 ///     // Accessor to const "parity" field
-///     auto field_parity() const -> decltype(std::get<FieldIdx_parity>(value()))
+///     decltype(auto) field_parity() const
 ///     {
 ///         return std::get<FieldIdx_parity>(value());
 ///     }
@@ -1284,8 +1286,8 @@
 ///     COMMS_FIELD_MEMBERS_NAMES(member1, member2, member3);
 /// };
 /// @endcode
-/// Just like with @ref page_use_prot_fields_bitfield, the inner @b ValueType type
-/// of such field is a @b std::tuple of member fields, and usage of
+/// Just like with @ref page_use_prot_fields_bitfield, the inner @ref comms::field::Bundle::ValueType "ValueType" type
+/// of such field is a `std::tuple` of member fields, and usage of
 /// #COMMS_FIELD_MEMBERS_NAMES() has exactly the same effect, i.e. generates
 /// inner @b FieldIdx enum and convenience access member functions:
 /// @code
@@ -1350,16 +1352,16 @@
 ///         MyBundle // Complex bundle field, defined in previous section
 ///     >;
 /// @endcode
-/// The @b default storage type (inner @b ValueType type) of these fields is
-/// @b std::vector of specified type, i.e. it is @b std::vector<std::uint8_t>
-/// in case of @b MySimpleList and @b std::vector<MyBundle> in case of
+/// The @b default storage type (inner @ref comms::field::ArrayList::ValueType "ValueType" type) of these fields is
+/// `std::vector` of specified type, i.e. it is `std::vector<std::uint8_t>`
+/// in case of @b MySimpleList and `std::vector<MyBundle>` in case of
 /// @b MyComplexList. Such default storage type may be unsuitable to certain
 /// applications, especially for bare-metal ones. The @b COMMS library allows
 /// changing it using extra options. The protocol definition is expected to
 /// provide a way to pass extra options to such fields. It is explained in
 /// @ref page_use_prot_fields_customisation section below in more details.
 ///
-/// Please pay attention, that in case of non-raw data lists, the inner @b std::vector
+/// Please pay attention that in case of non-raw data lists, the inner `std::vector`
 /// contains fields, not values. As the result access to the stored values
 /// may require a bit of extra function calls:
 /// @code
@@ -1464,8 +1466,8 @@
 /// ExistingOptField field;
 /// assert(field.doesExist());
 /// @endcode
-/// @b NOTE, that inner @b ValueType of such field is wrapped actual field and
-/// both @ref comms::field::Optional::value() and @ref comms::field::Optional::field()
+/// @b NOTE that inner @ref comms::field::Optional::ValueType "ValueType" of such field is wrapped actual field and
+/// both @ref comms::field::Optional::value() "value()" and @ref comms::field::Optional::field() "field()"
 /// member functions allow to access it. For example:
 /// @code
 /// OptField field;
@@ -1581,7 +1583,7 @@
 /// be used directly. Instead, the  protocol definition is expected to
 /// use #COMMS_VARIANT_MEMBERS_NAMES() macro, which generates
 /// appropriate access and conversion wrapper functions around
-/// @ref comms::field::Variant::initField() and @ref comms::field::Variant::accessField().
+/// @ref comms::field::Variant::initField() "initField()" and @ref comms::field::Variant::accessField() "accessField()".
 ///
 /// The usage of #COMMS_VARIANT_MEMBERS_NAMES() in the above is
 /// equivalent to having the following member types and functions defined
@@ -1598,59 +1600,77 @@
 ///
 ///     // Initialize internal storage as "prop1"
 ///     template <typename... TArgs>
-///     auto initField_prop1(TArgs&&... args) -> decltype(initField<FieldIdx_prop1>(std::forward<TArgs>(args)...))
+///     decltype(auto) initField_prop1(TArgs&&... args)
 ///     {
 ///         return initField<FieldIdx_prop1>(std::forward<TArgs>(args)...)
 ///     }
 ///
 ///     // Access internal storage already initialized as "prop1"
-///     auto accessField_prop1() -> decltype(accessField<FieldIdx_prop1>())
+///     decltype(auto) accessField_prop1()
 ///     {
 ///         return accessField<FieldIdx_prop1>();
 ///     }
 ///
 ///     // Access internal storage already initialized as "prop1" (const variant)
-///     auto accessField_prop1() const -> decltype(accessField<FieldIdx_prop1>())
+///     decltype(auto) accessField_prop1() const
 ///     {
 ///         return accessField<FieldIdx_prop1>();
 ///     }
 ///
+///     // De-initialize internal storage currently initialized as "prop1"
+///     void deinitField_prop1()
+///     {
+///         rerturn deinitField<FieldIdx_prop1>();
+///     }
+///
 ///     // Initialize internal storage as "prop2"
 ///     template <typename... TArgs>
-///     auto initField_prop2(TArgs&&... args) -> decltype(initField<FieldIdx_prop2>(std::forward<TArgs>(args)...))
+///     decltype(auto) initField_prop2(TArgs&&... args)
 ///     {
 ///         return initField<FieldIdx_prop2>(std::forward<TArgs>(args)...)
 ///     }
 ///
 ///     // Access internal storage already initialized as "prop2"
-///     auto accessField_prop2() -> decltype(accessField<FieldIdx_prop2>())
+///     decltype(auto) accessField_prop2()
 ///     {
 ///         return accessField<FieldIdx_prop2>();
 ///     }
 ///
 ///     // Access internal storage already initialized as "prop2" (const variant)
-///     auto accessField_prop2() const -> decltype(accessField<FieldIdx_prop2>())
+///     decltype(auto) accessField_prop2() const
 ///     {
 ///         return accessField<FieldIdx_prop2>();
 ///     }
 ///
+///     // De-initialize internal storage currently initialized as "prop2"
+///     void deinitField_prop2()
+///     {
+///         rerturn deinitField<FieldIdx_prop2>();
+///     }
+///
 ///     // Initialize internal storage as "prop3"
 ///     template <typename... TArgs>
-///     auto initField_prop3(TArgs&&... args) -> decltype(initField<FieldIdx_prop3>(std::forward<TArgs>(args)...))
+///     decltype(auto) initField_prop3(TArgs&&... args)
 ///     {
 ///         return initField<FieldIdx_prop3>(std::forward<TArgs>(args)...)
 ///     }
 ///
 ///     // Access internal storage already initialized as "prop3"
-///     auto accessField_prop3() -> decltype(accessField<FieldIdx_prop3>())
+///     decltype(auto) accessField_prop3()
 ///     {
 ///         return accessField<FieldIdx_prop3>();
 ///     }
 ///
 ///     // Access internal storage already initialized as "prop3" (const variant)
-///     auto accessField_prop3() const -> decltype(accessField<FieldIdx_prop3>())
+///     decltype(auto) accessField_prop3() const
 ///     {
 ///         return accessField<FieldIdx_prop3>();
+///     }
+///
+///     // De-initialize internal storage currently initialized as "prop3"
+///     void deinitField_prop3()
+///     {
+///         rerturn deinitField<FieldIdx_prop3>();
 ///     }
 ///
 ///     // Types of used fields
@@ -1659,7 +1679,7 @@
 ///     using Field_prop3 = ... /* implementation dependent field type */
 /// };
 /// @endcode
-/// @b NOTE, that the provided names have propagated into definition of @b FieldIdx
+/// @b NOTE that the provided names have propagated into definition of @b FieldIdx
 /// enum, all @b initField_* and @b accessField_* functions, as well as
 /// inner @b Field_* types.
 ///
@@ -1678,17 +1698,17 @@
 /// auto& prop1ValField = prop1.field_val(); // Access the "value" field of the bundle
 /// prop1ValField.value() = 0xff; // Update the property value
 /// @endcode
-/// or use @ref comms::field::Variant::initField() member function and generated
+/// or use @ref comms::field::Variant::initField() "initField()" member function and generated
 /// @b FieldIdx enum as compile time access index:
 /// @code
 /// auto& prop1 = var.initField<MyVariant::FieldIdx_prop1>();
 /// @endcode
-/// It is possible to re-initialize the field as something else, the previous
-/// definition will be properly destructed.
+/// In order to re-initialize the field as something else it needs to be explicitly de-initialized.
 /// @code
 /// MyVariant var; // Created in "invalid" state
 /// auto& prop1 = var.initField_prop1(); // Initialize as Property1 (constructor of prop1 is called)
-/// auto& prop2 = var.initField_prop2(); // Destruct Property1 and initialize as Property2
+/// var.deinitField_prop1();             // Destruct Property1
+/// auto& prop2 = var.initField_prop2(); // Initialize as Property2
 /// @endcode
 /// If the variant field has been initialized before, but there is a need to
 /// access the real type (also known at compile time), use
@@ -1701,14 +1721,14 @@
 ///     prop1ValField.value() = 0xff; // Update the property value
 /// }
 /// @endcode
-/// or use @ref comms::field::Variant::accessField() member function and generated
+/// or use @ref comms::field::Variant::accessField() "accessField()" member function and generated
 /// @b FieldIdx enum as compile time access index:
 /// @code
 /// auto& prop1 = var.accessField<MyVariant::FieldIdx_prop1>();
 /// @endcode
 /// There are cases (such as handling field after "read" operation), when actual type of the
 /// @b Variant field is known at run-time. The most straightforward way is to
-/// inquire the actual type index using comms::field::Variant::currentField()
+/// inquire the actual type index using @ref comms::field::Variant::currentField() "currentField()"
 /// function and then use a `switch` statement and handle every case accordingly.
 /// @code
 /// void handleMyVariant(const MyVariant& var)
@@ -1735,7 +1755,7 @@
 /// manual (error-prone) "casting" to appropriate field type.
 /// The @b COMMS library provides a built-in way to perform relatively efficient (O(log(n))
 /// way of dispatching the actual field to its appropriate handling function by
-/// using comms::field::Variant::currentFieldExec() member function. It expects
+/// using @ref comms::field::Variant::currentFieldExec() "currentFieldExec()" member function. It expects
 /// to receive a handling object which can handle all of the available inner types:
 /// @code
 /// struct MyVariantHandler
@@ -1755,7 +1775,7 @@
 ///     var.currentFieldExec(MyVariantHandler());
 /// }
 /// @endcode
-/// @b NOTE, that every @b operator() function receives a compile time index
+/// @b NOTE that every @b operator() function receives a compile time index
 /// of the handed field within a containing tuple. If it's not needed when
 /// handling the member field, just ignore it or static_assert on its value if
 /// the index's value is known.
@@ -1816,15 +1836,15 @@
 /// @endcode
 /// In case the @b val field of the @b prop3 gets updated, the value of @b length
 /// field is not valid any more. There is a need to bring it into a consistent state
-/// by calling @b refresh() member function.
+/// by calling @ref comms::field::Variant::refresh() "refresh()" member function.
 /// @code
 /// prop3.field_val().value() = "hello";
 /// prop3.refresh();
 /// assert(prop3.field_length().value() == 5U);
 /// @endcode
-/// Note, that there is no need to call @b refresh() after every update of a variant
+/// Note that there is no need to call @ref comms::field::Variant::refresh() "refresh()" after every update of a variant
 /// field. Usually such updates are done as preparation of the message to be sent. It
-/// is sufficient to call @b doRefresh() member function of the message object at
+/// is sufficient to call @ref comms::MessageBase::doRefresh() "doRefresh()" member function of the message object at
 /// the end of the update.
 /// @code
 /// SomeMessage msg;
@@ -1945,7 +1965,7 @@
 /// using MyMessage1 = my_protocol::Message1<MyMessage, MyOptions>;
 /// @endcode
 /// If there is a need to pass more than one extra option to a field, these
-/// options can be bundled together is @b std::tuple.
+/// options can be bundled together is `std::tuple`.
 /// @code
 /// struct MyOptions : public my_protocol::DefaultOptions
 /// {
@@ -1960,9 +1980,9 @@
 /// @endcode
 ///
 /// @subsubsection page_use_prot_fields_customisation_seq Customisation for Lists and Strings
-/// As was already mentioned earlier the default storage type (@b ValueType) of
-/// @ref page_use_prot_fields_array_list is @b std::vector, while default
-/// storage type for @ref page_use_prot_fields_string is @b std::string. These
+/// As was already mentioned earlier the default storage type (@ref comms::field::ArrayList::ValueType "ValueType") of
+/// @ref page_use_prot_fields_array_list is `std::vector`, while default
+/// storage type for @ref page_use_prot_fields_string is `std::string`. These
 /// types are suitable for most of C++ applications, but may be unsuitable for
 /// bare-metal embedded platforms. That why the protocol definition @b must allow
 /// additional customisation of such fields.
@@ -1973,9 +1993,9 @@
 /// @ref comms::field::ArrayList or @ref comms::field::String, it changes the
 /// default storage type to be @ref comms::util::StaticVector or
 /// @ref comms::util::StaticString respectively. These types expose the same
-/// public API as @b std::vector or @b std::string, but use pre-allocated
+/// public API as `std::vector` or `std::string`, but use pre-allocated
 /// storage area (as their private member) to store the elements / characters.
-/// Note, that the @ref comms::option::app::FixedSizeStorage option has a template
+/// Note that the @ref comms::option::app::FixedSizeStorage option has a template
 /// parameter, which specify number of elements (not necessarily bytes) to be
 /// stored. If the field definition already uses @ref comms::option::def::SequenceFixedSize
 /// option to specify that number of elements is fixed, there is
@@ -1984,7 +2004,7 @@
 /// or @ref comms::util::StaticString to be storage types, but does not
 /// require repeating specification of storage area size.
 /// For example, if message type is defined to use provided @b DefaultOptions, then
-/// the storage type of @b field3 will be @b std::string
+/// the storage type of @b field3 will be `std::string`
 /// @code
 /// using MyMessage1 = my_protocol::Message1<MyMessage>;
 /// MyMessage1 msg;
@@ -1997,7 +2017,7 @@
 /// MyMessage1 msg;
 /// comms::util::StaticString<32>& field3Str = msg.field_value3().value();
 /// @endcode
-/// NOTE, that using default @b std::vector / @b std::string or provided
+/// NOTE that using default `std::vector` / `std::string` or provided
 /// @ref comms::util::StaticVector / @ref comms::util::StaticString will involve
 /// copying of the data to these storage areas during the @b read operation. If
 /// the input buffer is contiguous, i.e the pointer to the last element is @b always
@@ -2010,9 +2030,9 @@
 /// library version then
 /// @ref comms::util::ArrayView and/or @ref comms::util::StringView will be used instead.
 ///
-/// @b NOTE, that
+/// @b NOTE that
 /// passing @ref comms::option::app::OrigDataView option to @ref comms::field::ArrayList
-/// is possible only if it is list of raw data (@b std::uint8_t is used as element type).
+/// is possible only if it is list of raw data (`std::uint8_t` is used as element type).
 /// @code
 /// struct MyOptions : public my_protocol::DefaultOptions
 /// {
@@ -2026,7 +2046,7 @@
 /// };
 /// @endcode
 ///
-/// If default standard @b std::vector / @b std::string or all the provided
+/// If default standard `std::vector` / `std::string` or all the provided
 /// by the @b COMMS library storage type are
 /// not good enough, it is possible to specify custom storage type
 /// using @ref comms::option::app::CustomStorageType option. For example:
@@ -2182,7 +2202,7 @@
 /// case of the field definition being changed, the cast below must also be changed.
 /// Such boilerplate code can be avoided by using extra compile time type manipulations:
 /// @code
-/// field.value() = static_cast<typename std::decay<decltype(field.value())>::type>(someValue);
+/// field.value() = static_cast<std::decay_t<decltype(field.value())>>(someValue);
 /// @endcode
 /// However, it's too much typing to do and quite inconvenient for the developer.
 /// The @b COMMS library provides @ref comms::cast_assign() stand alone
@@ -2214,7 +2234,7 @@
 /// ... // Set values of field1 and field2
 /// field2 = comms::field_cast<MyBitfield>(field1);
 /// @endcode
-/// @b NOTE, that casting and assignment is performed on the field objects
+/// @b NOTE that casting and assignment is performed on the field objects
 /// themselves, not their stored values.
 ///
 /// @section page_use_prot_transport Transport Framing
@@ -2247,27 +2267,27 @@
 /// The first template parameter (@b TMessage) is common message interface class described
 /// earlier in @ref page_use_prot_interface section.
 ///
-/// The second template parameter (@b TInputMessages) is @b std::tuple of input
+/// The second template parameter (@b TInputMessages) is `std::tuple` of input
 /// messages that @b read operation is expected to recognise. The message classes
 /// must be sorted by the ascending order of message IDs. The protocol definition
 /// is also expected to define @b AllMessages tuple which lists all the protocol
 /// messages, which can be used as reference.
 ///
 /// The third template parameter (@b TAllocationOptions) is extra option(s)
-/// (bundled in @b std::tuple if more than one) to be passed to
+/// (bundled in `std::tuple` if more than one) to be passed to
 /// @ref comms::frame::MsgIdLayer class which is responsible for message
 /// allocation. By default the message object is dynamically allocated, it is
 /// possible to modify such behaviour by using @ref comms::option::app::InPlaceAllocation
 /// option. It will be explained in more details further below.
 ///
-/// @b NOTE, that @b Frame definition is actually an alias to one
+/// @b NOTE that @b Frame definition is actually an alias to one
 /// of the classes from @ref comms::frame namespace. To get a detailed
 /// information on available public API please reference to one of them, for
 /// example @ref comms::frame::SyncPrefixLayer.
 ///
 /// It may also happen, that the extra options (@b TAllocationOptions)
 /// are defined inside the recommended @b DefaultOptions structure and be
-/// passed to the layers definitions themselves. Such approach is undertaken by
+/// passed to the layers definitions themselves. Such approach is taken by
 /// the **commsdsl2comms** code generator application from the
 /// <a href="https://github.com/commschamp/commsdsl">commsdsl</a> project.
 /// @code
@@ -2334,7 +2354,7 @@
 /// @ref comms::processAllWithDispatchViaDispatcher() function instead, which
 /// uses @ref comms::MsgDispatcher to force a particular way of dispatching.
 /// @code
-/// using MyDispatcher = comms::MsgDispatcher<comms::option::ForceDispatchStaticBinSearch>
+/// using MyDispatcher = comms::MsgDispatcher<comms::option::app::ForceDispatchStaticBinSearch>
 /// std::size_t consumed =
 ///     comms::processAllWithDispatchViaDispatcher<MyDispatcher>(buf, bufLen, frame, handler);
 /// @endcode
@@ -2362,7 +2382,7 @@
 ///     ...
 /// }
 /// @endcode
-/// @b NOTE, that in such case there is @b no need for either @ref page_use_prot_interface_read
+/// @b NOTE that in such case there is @b no need for either @ref page_use_prot_interface_read
 /// or @ref page_use_prot_interface_handle. In fact, no virtual function call
 /// is used in the code above.
 ///
@@ -2373,11 +2393,11 @@
 /// which may be passed as third template parameter (@b TAllocationOptions)
 /// to @b Frame type definition. It statically allocates (in private data
 /// members) storage area, that is capable to store any message object from
-/// the @b std::tuple passed as second parameter to @b Frame type
+/// the `std::tuple` passed as second parameter to @b Frame type
 /// definition. The message allocation is performed using "placement new" operator,
 /// which means only one message object can be allocated at a time. The
 /// smart pointer holding the message (@ref comms::frame::FrameLayerBase::MsgPtr "MsgPtr") is still
-/// @b std::unique_ptr, but with custom deleter.
+/// `std::unique_ptr`, but with custom deleter.
 ///
 /// In case the @ref page_use_prot_interface "Message Interface" class does
 /// not define any virtual function (which results in lack of virtual
@@ -2421,7 +2441,7 @@
 ///         comms::option::app::SupportGenericMessage<MyGenericMessage>
 ///     >;
 /// @endcode
-/// @b NOTE, that @ref comms::GenericMessage has only single field, which
+/// @b NOTE that @ref comms::GenericMessage has only single field, which
 /// is a list of raw data (@ref comms::field::ArrayList). The @b read operation
 /// of such field will result in copying the data from input buffer to
 /// internal storage of this field. The @ref comms::GenericMessage
@@ -2434,9 +2454,9 @@
 /// using MyGenericMessage = comms::GenericMessage<MyMessage, comms::option::app::OrigDataView>;
 /// @endcode
 ///
-/// Also @b note, that it is possible to combine usage of @ref comms::option::app::InPlaceAllocation
+/// Also @b note that it is possible to combine usage of @ref comms::option::app::InPlaceAllocation
 /// and @ref comms::option::app::SupportGenericMessage as the third template parameter to
-/// @b Frame type definition using @b std::tuple bundling.
+/// @b Frame type definition using `std::tuple` bundling.
 /// @code
 /// using MyFrame =
 ///     my_protocol::Frame<
@@ -2474,13 +2494,13 @@
 /// to write the required value right away. However, if not provided the dummy
 /// value (@b 0) will be written at first, then after the write operation is complete,
 /// the number of written bytes will be calculated and the previously written
-/// dummy value updated accordingly. @b NOTE, that such update is possible only
+/// dummy value updated accordingly. @b NOTE that such update is possible only
 /// if iterator used for writing is random-access one. Otherwise, such update won't be
 /// possible. In this case @ref comms::ErrorStatus::UpdateRequired error status
 /// will be returned. It means that the write operation is incomplete, there
-/// is a need to perform @b update() call with random-access iterator.
+/// is a need to perform @ref comms::frame::FrameLayerBase::update() "update()" call with random-access iterator.
 /// For example, let's assume the @ref page_use_prot_interface_length is
-/// not supported and <b>std::back_insert_iterator\<std::vector\<std::uint8\> \></b>
+/// not supported and `std::back_insert_iterator<std::vector<std::uint8>>`
 /// is passed to @b MyMessage with @ref comms::option::app::WriteIterator option.
 /// the message object to perform polymorphic write
 /// @code
@@ -2504,14 +2524,14 @@
 /// error status may occur when transport framing contains checksum value and
 /// output (not random-access) iterator is used. The checksum calculation requires
 /// going over the written data to calculate the value. However, it won't be
-/// possible to do right away, the @b update() call must follow.
+/// possible to do right away, the @ref comms::frame::FrameLayerBase::update() "update()" call must follow.
 ///
-/// There may be cases when @b update() operation also requires knowledge about
+/// There may be cases when @ref comms::frame::FrameLayerBase::update() "update()" operation also requires knowledge about
 /// message object being written. For example when remaining size information
 /// shares the same bytes with some extra flags, which can be retrieved from the message object being written.
 /// To support such cases there is also overloaded
 /// @ref comms::frame::FrameLayerBase::update() "update()" member
-/// function which also receives reference to message object/
+/// function which also receives reference to message object
 /// @code
 /// if (es == comms::ErrorStatus::UpdateRequired) {
 ///     auto updateIter = &outBuf[0];
@@ -2536,15 +2556,15 @@
 /// @endcode
 /// Such implementation does not require any polymorphic behaviour from the
 /// message object being sent, it takes all the required information from the
-/// direct calls to non-virtual @b doGetId() (see @ref comms::MessageBase::doGetId()) and
-/// @b doLength() (see @ref comms::MessageBase::doLength()). The payload write is also performed using
-/// direct call to @b doWrite() (see @ref comms::MessageBase::doWrite()).
+/// direct calls to non-virtual @ref comms::MessageBase::doGetId() "doGetId()" and
+/// @ref comms::MessageBase::doLength() "doLength()". The payload write is also performed using
+/// direct call to @ref comms::MessageBase::doWrite() "doWrite()".
 ///
 /// @subsection page_use_prot_transport_caching Access to Processed Frame Fields
-/// All the examples above do not store the read/written transport fields
+/// All the examples above do not store the read/written transport (frame) fields
 /// anywhere. In most cases it is not needed. However, if need arises they can
 /// be cached during the read/write operations and accessed later. The @b Frame
-/// also defines @b AllFields type which is @b std::tuple of all the fields used by all the
+/// also defines @ref comms::frame::FrameLayerBase::AllFields "AllFields" type which is `std::tuple` of all the fields used by all the
 /// layer classes. @n
 /// Also, the @b Frame defines
 /// @ref comms::frame::FrameLayerBase::readFieldsCached() "readFieldsCached()"
@@ -2563,7 +2583,7 @@
 /// (see @ref comms::frame::MsgDataLayer) uses @ref comms::field::ArrayList
 /// to define a field that will store the payload when "caching" operations are
 /// performed.
-/// In case the the input / output buffer outlives the @b AllFields
+/// In case the the input / output buffer outlives the @ref comms::frame::FrameLayerBase::AllFields "AllFields"
 /// object, consider passing @ref comms::option::app::OrigDataView option as the
 /// fourth template parameter to @b Frame definition, which will pass it to
 /// to the field containing the message payload raw data. Otherwise, the
@@ -2573,8 +2593,8 @@
 /// As was mentioned earlier, the frame is defined using so called
 /// @b layer classes (defined in @ref comms::frame namespace) by wrapping
 /// one another. Access to the appropriate layer may be obtained using a
-/// sequence of calls to @b nextLayer() member functions (see
-/// @ref comms::frame::FrameLayerBase::nextLayer()). Alternatively, the frame
+/// sequence of calls to @ref comms::frame::FrameLayerBase::nextLayer() "nextLayer()" member functions.
+/// Alternatively, the frame
 /// definition is also expected to use #COMMS_FRAME_LAYERS_ACCESS()
 /// macro to generate a convenience access functions. For example
 /// @code
@@ -2639,7 +2659,7 @@
 /// @endcode
 /// Then the access to the appropriate layer as as simple as calling appropriate
 /// @b layer_*() member function. Once the access is obtained, it is possible to
-/// call @b accessCachedField() (see @ref comms::frame::FrameLayerBase::accessCachedField())
+/// call @ref comms::frame::FrameLayerBase::accessCachedField() "accessCachedField()"
 /// member function to get an access to appropriate field. For example:
 /// @code
 /// MyFrame frame; // Frame object
@@ -2654,7 +2674,7 @@
 /// std::cout << "ID = " << frame.layer_id().accessCachedField(fields).value() << '\n';
 /// std::cout << "CHECKSUM = " << frame.layer_checksum().accessCachedField(fields).value() << std::endl;
 /// @endcode
-/// Version @b v2.0 the @b COMMS library has introduced additional way to retrieve
+/// The @b COMMS library has additional way to retrieve
 /// values from stripped message framing. There are several functions listed
 /// below that can be used to pass extra variadic arguments to the "read" functions
 /// of the frame (see @ref comms::frame::FrameLayerBase::read() "read()"
@@ -2712,7 +2732,7 @@
 /// The @b COMMS library has a built-in efficient (O(1)) dispatch mechanism, which
 /// uses "Double Dispatch" idiom. The @ref page_use_prot_interface_handle
 /// section above described using @b comms::option::app::Handler option, which
-/// adds polymorphic @b dispatch() member function to the common interface class
+/// adds polymorphic @ref comms::Message::dispatch() "dispatch()" member function to the common interface class
 /// (@b MyMessage). The provided handling class (@b MyHandler) is expected
 /// to define @b handle() member function for every message class it is expected to
 /// handle.
@@ -2748,7 +2768,7 @@
 /// msg2->dispatch(handler); // invokes handle(MyMessage&)
 /// @endcode
 ///
-/// @b NOTE, that @b MyMessage class is only forward declared when
+/// @b NOTE that @b MyMessage class is only forward declared when
 /// @ref page_use_prot_interface (@b MyMessage), but needs to be properly
 /// defined (included if in separate file) when defining @ref page_use_prot_transport.
 ///
@@ -2803,7 +2823,7 @@
 /// parameters. The first one is a common interface class for all the handled messages
 /// (@b MyMessage). The second template parameter is
 /// all the types of all the custom messages the handler is supposed to handle,
-/// bundled into std::tuple. Remember defining a bundle of messages (@b MyInputMessages) that need
+/// bundled into `std::tuple`. Remember defining a bundle of messages (@b MyInputMessages) that need
 /// to be recognised during @ref page_use_prot_transport_read? It's probably
 /// a good place to reuse it or define a new tuple if there is a mismatch.
 /// @code
@@ -2888,7 +2908,7 @@
 /// third template parameter (which defaults to @b void), can be used to
 /// specify the return type of handling functions.
 ///
-/// @b NOTE, since version @b v1.1 the @b COMMS library supports other
+/// @b NOTE that the @b COMMS library supports other
 /// ways to dispatch a message object to its handling function in addition
 /// to one described above. Please read @ref page_dispatch page for more details.
 ///
@@ -2901,9 +2921,7 @@
 /// Such extra information is stored in the message object itself. If this is
 /// the case, the protocol definition is expected to use
 /// @ref comms::option::def::ExtraTransportFields option in addition to specifying
-/// serialisation endian and message ID type (described in @ref
-/// page_use_prot_interface).
-/// (see @ref page_field_tutorial) and bundled in @b std::tuple:
+/// serialisation endian and message ID type when @ref page_use_prot_interface.
 /// @code
 /// namespace my_protocol
 /// {
@@ -2970,13 +2988,13 @@
 ///     };
 ///
 ///     // Access the "version" extra transport field
-///     auto transportField_version() -> decltype(std::get<TransportFieldIdx_version>(transportFields()))
+///     decltype(auto) transportField_version()
 ///     {
 ///         return std::get<TransportFieldIdx_version>(transportFields());
 ///     }
 ///
 ///     // Access the "version" extra transport field (const version)
-///     auto transportField_version() const -> decltype(std::get<TransportFieldIdx_version>(transportFields()))
+///     decltype(auto) transportField_version() const
 ///     {
 ///         return std::get<TransportFieldIdx_version>(transportFields());
 ///     }
@@ -2990,7 +3008,7 @@
 ///
 /// } // namespace my_protocol
 /// @endcode
-/// For reference see also description of @ref comms::Message::transportFields()
+/// For reference see also description of @ref comms::Message::transportFields() "transportFields()"
 /// member function.
 ///
 /// Access to the version information given a reference to message object may
@@ -3004,12 +3022,12 @@
 ///     ... // do something with version information
 /// }
 /// @endcode
-/// @b NOTE, that the defined "extra transport fields" are there to attach
+/// @b NOTE that the defined "extra transport fields" are there to attach
 /// some extra information, delivered as part of transport framing, to message
 /// object itself. These fields are @b NOT getting serialised / deserialised when message
 /// object (payload) being read / written.
 ///
-/// The @ref comms::Message interface class defines @ref comms::Message::hasTransportFields()
+/// The @ref comms::Message interface class defines @ref comms::Message::hasTransportFields() "hasTransportFields()"
 /// static constexpr member function, which may be used at compile time to
 /// determine whether the @ref comms::option::def::ExtraTransportFields option has been used, i.e.
 /// the message interface class defines mentioned earlier
@@ -3051,8 +3069,8 @@
 /// } // namespace my_protocol
 /// @endcode
 /// Usage of @ref comms::option::def::VersionInExtraTransportFields option generates
-/// inner @b VersionType type (see @ref comms::Message::VersionType) as well
-/// as @b version() access functions (see @ref comms::Message::version()) for direct
+/// inner @ref comms::Message::VersionType "VersionType" type as well
+/// as @ref comms::Message::version() "version()" access functions for direct
 /// access to it. It is equivalent to having the following functions defined:
 /// @code
 /// namespace my_protocol
@@ -3074,11 +3092,10 @@
 ///
 /// } // namespace my_protocol
 /// @endcode
-/// @b NOTE, that updating the version information only modifies the value
+/// @b NOTE that updating the version information only modifies the value
 /// of the relevant transport fields itself. The message contents are not
-/// being updated. There is a need to invoke @b doFieldsVersionUpdate() member
-/// function (see @ref comms::MessageBase::doFieldsVersionUpdate()),
-/// which will do the job of updating message
+/// being updated. There is a need to invoke @ref comms::MessageBase::doFieldsVersionUpdate() "doFieldsVersionUpdate()"
+/// member function, which will do the job of updating message
 /// contents accordingly.
 /// @code
 /// using MyMessage1 = my_protocol::MyMessage<...>;
@@ -3086,7 +3103,8 @@
 /// msg.version() = 5U; // Update the version
 /// msg.doFieldsVersionUpdate(); // Update the message contents that depend on version
 /// @endcode
-/// The @b refresh functionality (direct or polymorphic) also contains update
+/// The @b refresh functionality (@ref comms::MessageBase::doRefresh() "direct" or
+/// @ref comms::Message::refresh() "polymorphic") also contains update
 /// of the fields' version, which can be used instead.
 /// @code
 /// void updateVersion(MyMessage& msg)
@@ -3102,8 +3120,8 @@
 /// the way how other messages being deserialised and/or handled. Usually it is
 /// some kind of @b CONNECT message. Such scenario is implemented in the
 /// very similar way to @ref page_use_prot_extra_transport. The frame
-/// is still defined using @ref comms::frame::TransportValueLayer but with @ref
-/// comms::option::def::PseudoValue option. Such layer contains the "pseudo" field in
+/// is still defined using @ref comms::frame::TransportValueLayer but with
+/// @ref comms::option::def::PseudoValue option. Such layer contains the "pseudo" field in
 /// its internal data members and pretends to read it during @b read operation.
 ///
 /// Let's assume the protocol framing is defined to be
@@ -3136,17 +3154,16 @@
 /// } // namespace my_protocol
 /// @endcode
 /// Then after reception and handling of the mentioned @b CONNECT message, the
-/// stored pseudo version field may be accessed using @b pseudoField() member
-/// function of @ref comms::frame::TransportValueLayer layer (see @ref
-/// comms::frame::TransportValueLayer::pseudoField()) and updated with
+/// stored pseudo version field may be accessed using @ref comms::frame::TransportValueLayer::pseudoField "pseudoField()" member
+/// function of @ref comms::frame::TransportValueLayer layer and updated with
 /// reported value.
 /// @code
 /// MyFrame frame; // Frame object
 /// frame.layer_version().pseudoField().value() = connectMsg.field_version().value();
 /// @endcode
 /// From now on every received message will have appropriate extra transport field
-/// updated accordingly right after receiving of the message and before its @b
-/// read operation being performed.
+/// updated accordingly right after receiving of the message and before its
+/// @b read operation being performed.
 ///
 /// @section page_use_prot_msg_customisation Application Specific Customisation of Messages
 /// When most of the messages are uni-directional, i.e. are either only sent or
@@ -3281,7 +3298,7 @@
 ///     }
 /// };
 /// @endcode
-/// Don't forget to bundle newly defined messages in @b std::tuple and pass
+/// Don't forget to bundle newly defined messages in `std::tuple` and pass
 /// them to @ref page_use_prot_transport definition or @ref page_use_prot_handling_generic
 /// when needed.
 /// @code

@@ -1,5 +1,5 @@
 //
-// Copyright 2015 - 2026 (C). Alex Robenko. All rights reserved.
+// Copyright 2026 - 2026 (C). Alex Robenko. All rights reserved.
 //
 // SPDX-License-Identifier: MPL-2.0
 //
@@ -7,10 +7,21 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-/// @file
-/// @brief Contained definition of field_cast() function. Now deprecated, use "comms/cast.h" instead.
-
 #pragma once
 
-#include "comms/cast.h"
+namespace comms
+{
 
+namespace frame
+{
+
+namespace details
+{
+
+struct MsgDataLayerBase {};
+
+} // namespace details
+
+} // namespace frame
+
+} // namespace comms

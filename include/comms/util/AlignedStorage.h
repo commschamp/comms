@@ -24,13 +24,22 @@ namespace util
 
 #if COMMS_IS_CPP23
 
+template<std::size_t TSize, std::size_t TAlign>
+struct AlignedStorageT
+{
+    struct Type
+    {
+        alignas(TAlign) std::uint8_t data[TSize];
+    };
+};
+
 template <std::size_t TSize, std::size_t TAlign>
-using AlignedStorage = std::uint8_t[TSize];
+using AlignedStorage = typename AlignedStorageT<TSize, TAlign>::Type;
 
 #else // #if COMMS_IS_CPP23
 
 template <std::size_t TSize, std::size_t TAlign>
-using AlignedStorage = typename std::aligned_storage<TSize, TAlign>::type;
+using AlignedStorage = std::aligned_storage_t<TSize, TAlign>;
 
 #endif // #if COMMS_IS_CPP23
 

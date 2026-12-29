@@ -524,7 +524,7 @@ protected:
     {
         using Tag =
             typename comms::util::LazyShallowConditional<
-                std::is_same<TActual, void>::value
+                std::is_same_v<TActual, void>
             >::template Type<
                 NoActual,
                 HasActual
@@ -573,7 +573,7 @@ protected:
     {
         using Tag =
             typename comms::util::LazyShallowConditional<
-                std::is_same<TActual, void>::value
+                std::is_same_v<TActual, void>
             >::template Type<
                 NoActual,
                 HasActual
@@ -620,7 +620,7 @@ protected:
     {
         using Tag =
             typename comms::util::LazyShallowConditional<
-                std::is_same<TActual, void>::value
+                std::is_same_v<TActual, void>
             >::template Type<
                 NoActual,
                 HasActual
@@ -661,7 +661,7 @@ protected:
     {
         using Tag =
             typename comms::util::LazyShallowConditional<
-                std::is_same<TActual, void>::value
+                std::is_same_v<TActual, void>
             >::template Type<
                 NoActual,
                 HasActual
@@ -738,7 +738,7 @@ private:
     {
         using Tag =
             typename comms::util::LazyShallowConditional<
-                std::is_same<TActual, void>::value
+                std::is_same_v<TActual, void>
             >::template Type<
                 NoActual,
                 HasActual
@@ -759,7 +759,7 @@ protected:
     {
         using Tag =
             typename comms::util::LazyShallowConditional<
-                std::is_same<TActual, void>::value
+                std::is_same_v<TActual, void>
             >::template Type<
                 NoDowncast,
                 Downcast
@@ -795,9 +795,9 @@ class MessageImplDispatchBase : public TBase
     using BaseImpl = TBase;
 protected:
     ~MessageImplDispatchBase() noexcept = default;
-    virtual typename TBase::DispatchRetType dispatchImpl(typename TBase::Handler& handler) override
+    virtual auto dispatchImpl(typename TBase::Handler& handler) -> decltype(std::declval<BaseImpl>().dispatch(handler)) override
     {
-        static_assert(std::is_base_of<TBase, TActual>::value,
+        static_assert(std::is_base_of_v<TBase, TActual>,
             "TActual is not derived class");
         return handler.handle(static_cast<TActual&>(*this));
     }
@@ -832,7 +832,7 @@ protected:
     {
         using Tag =
             typename comms::util::LazyShallowConditional<
-                std::is_same<TActual, void>::value
+                std::is_same_v<TActual, void>
             >::template Type<
                 NoDowncastTag,
                 DowncastTag
@@ -870,8 +870,7 @@ protected:
     virtual typename TBase::MsgIdParamType getIdImpl() const override
     {
         static const typename TBase::MsgIdType MsgId = typename TBase::MsgIdType();
-        static constexpr bool The_message_id_is_not_supposed_to_be_retrieved = false;
-        static_cast<void>(The_message_id_is_not_supposed_to_be_retrieved);
+        [[maybe_unused]] static constexpr bool The_message_id_is_not_supposed_to_be_retrieved = false;
         COMMS_ASSERT(The_message_id_is_not_supposed_to_be_retrieved);
         return MsgId;
     }
@@ -903,9 +902,9 @@ public:
     template <typename TIter>
     comms::ErrorStatus doRead(TIter& iter, std::size_t size)
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using IterCategory = typename std::iterator_traits<IterType>::iterator_category;
-        static_assert(std::is_base_of<std::random_access_iterator_tag, IterCategory>::value,
+        static_assert(std::is_base_of_v<std::random_access_iterator_tag, IterCategory>,
             "Use random access iterators when using comms::option::def::ReadAlign option");
 
         while (0U < size) {
@@ -935,9 +934,9 @@ public:
     template <typename TIter>
     comms::ErrorStatus doWrite(TIter& iter, std::size_t size) const
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using IterCategory = typename std::iterator_traits<IterType>::iterator_category;
-        static_assert(std::is_base_of<std::random_access_iterator_tag, IterCategory>::value,
+        static_assert(std::is_base_of_v<std::random_access_iterator_tag, IterCategory>,
             "Use random access iterators when using comms::option::def::WritePadAlign option");
 
         auto fromIter = iter;

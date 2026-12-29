@@ -51,6 +51,7 @@ namespace util
 ///          assignment operator, it supports only move semantics.
 /// @tparam TFunc Functor object type.
 /// @headerfile comms/util/ScopeGuard.h
+/// @see @ref comms::util::makeScopeGuard()
 template <typename TFunc>
 class ScopeGuard
 {
@@ -107,7 +108,7 @@ public:
     }
 
 private:
-    typename std::remove_reference<TFunc>::type m_func;
+    std::remove_reference_t<TFunc> m_func;
     bool m_engaged;
 };
 
@@ -116,7 +117,8 @@ private:
 ///          For example:
 ///          @code
 ///          auto guard =
-///              comms::util::makeScopeGuard([&argByRef, argByValue]()
+///              comms::util::makeScopeGuard(
+///                  [&argByRef, argByValue]()
 ///                  {
 ///                      ...// Some code here
 ///                  });
@@ -124,8 +126,7 @@ private:
 /// @tparam TFunctor Functor type, should be deduced automatically based on
 ///         provided argument.
 /// @param[in] func Functor
-/// @return Scope guard.
-/// @related ScopeGuard
+/// @return @ref comms::util::ScopeGuard object.
 template <typename TFunctor>
 ScopeGuard<TFunctor> makeScopeGuard(TFunctor&& func)
 {
@@ -144,20 +145,14 @@ ScopeGuard<TFunctor> makeScopeGuard(TFunctor&& func)
 ///          Note that all the bound parameters are passed by value, if there
 ///          is any need to bind function with reference to some object,
 ///          use "std::ref()" or "std::cref()" for const reference.
-///          Also note that this function uses variadic template arguments which
-///          were introduced in C++11. Please make sure that you compiler
-///          supports it.
 /// @tparam TFunc Pointer to function type.
 /// @tparam TParams Types of other arguments.
 /// @param[in] func Functor
 /// @param[in] args Function arguments
-/// @return Scope guard.
-/// @related ScopeGuard
+/// @return @ref comms::util::ScopeGuard object.
 template <typename TFunc,
           typename... TParams>
-auto makeScopeGuard(TFunc&& func, TParams... args) ->
-ScopeGuard<decltype(std::bind(std::forward<TFunc>(func),
-                    std::forward<TParams>(args)...))>
+decltype(auto) makeScopeGuard(TFunc&& func, TParams... args)
 {
     auto bindObj = std::bind(std::forward<TFunc>(func), std::forward<TParams>(args)...);
     return ScopeGuard<decltype(bindObj)>(std::move(bindObj));

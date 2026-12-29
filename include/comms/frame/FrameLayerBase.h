@@ -81,13 +81,14 @@ public:
     ///     wrapped in std::tuple.
     /// @details The @ref Field type is prepended to the @ref AllFields type
     ///     of the @ref NextLayer and reported as @ref AllFields of this one.
-    using AllFields = typename std::decay<
-        decltype(
-            std::tuple_cat(
-                std::declval<std::tuple<Field> >(),
-                std::declval<typename TNextLayer::AllFields>())
-            )
-        >::type;
+    using AllFields =
+        std::decay_t<
+            decltype(
+                std::tuple_cat(
+                    std::declval<std::tuple<Field> >(),
+                    std::declval<typename TNextLayer::AllFields>())
+                )
+        >;
 
     /// @brief All supported messages.
     /// @details Same as NextLayer::AllMessages or void if such doesn't exist.
@@ -232,7 +233,7 @@ public:
                 NormalReadTag
             >;
 
-        static_assert(std::is_same<Tag, NormalReadTag<> >::value || canSplitRead(),
+        static_assert(std::is_same_v<Tag, NormalReadTag<> > || canSplitRead(),
             "Read split is disallowed by at least one of the inner layers");
         return readInternal(msg, iter, size, Tag(), extraValues...);
     }
@@ -347,7 +348,7 @@ public:
         std::size_t size,
         TExtraValues... extraValues)
     {
-        using AllFieldsDecayed = typename std::decay<TAllFields>::type;
+        using AllFieldsDecayed = std::decay_t<TAllFields>;
         static_assert(util::tupleIsTailOf<AllFields, AllFieldsDecayed>(), "Passed tuple is wrong.");
         static const std::size_t Idx =
             std::tuple_size<AllFieldsDecayed>::value -
@@ -398,7 +399,7 @@ public:
         std::size_t size,
         TExtraValues... extraValues)
     {
-        using AllFieldsDecayed = typename std::decay<TAllFields>::type;
+        using AllFieldsDecayed = std::decay_t<TAllFields>;
         static_assert(util::tupleIsTailOf<AllFields, AllFieldsDecayed>(), "Passed tuple is wrong.");
         static const std::size_t Idx =
             std::tuple_size<AllFieldsDecayed>::value -
@@ -526,7 +527,7 @@ public:
         TIter& iter,
         std::size_t size) const
     {
-        using AllFieldsDecayed = typename std::decay<TAllFields>::type;
+        using AllFieldsDecayed = std::decay_t<TAllFields>;
         static_assert(util::tupleIsTailOf<AllFields, AllFieldsDecayed>(), "Passed tuple is wrong.");
         static const std::size_t Idx =
             std::tuple_size<AllFieldsDecayed>::value -
@@ -651,7 +652,7 @@ public:
         TIter& iter,
         std::size_t size) const
     {
-        using AllFieldsDecayed = typename std::decay<TAllFields>::type;
+        using AllFieldsDecayed = std::decay_t<TAllFields>;
         static_assert(util::tupleIsTailOf<AllFields, AllFieldsDecayed>(), "Passed tuple is wrong.");
         static const std::size_t Idx =
             std::tuple_size<AllFieldsDecayed>::value -
@@ -687,7 +688,7 @@ public:
         TIter& iter,
         std::size_t size) const
     {
-        using AllFieldsDecayed = typename std::decay<TAllFields>::type;
+        using AllFieldsDecayed = std::decay_t<TAllFields>;
         static_assert(util::tupleIsTailOf<AllFields, AllFieldsDecayed>(), "Passed tuple is wrong.");
         static const std::size_t Idx =
             std::tuple_size<AllFieldsDecayed>::value -
@@ -788,9 +789,9 @@ public:
     /// @return Reference to requested field.
     template <typename TAllFields>
     static auto accessCachedField(TAllFields& allFields) ->
-        decltype(std::get<std::tuple_size<typename std::decay<TAllFields>::type>::value - std::tuple_size<AllFields>::value>(allFields))
+        decltype(std::get<std::tuple_size<std::decay_t<TAllFields>>::value - std::tuple_size<AllFields>::value>(allFields))
     {
-        using AllFieldsDecayed = typename std::decay<TAllFields>::type;
+        using AllFieldsDecayed = std::decay_t<TAllFields>;
         static_assert(util::tupleIsTailOf<AllFields, AllFieldsDecayed>(), "Passed tuple is wrong.");
         static const std::size_t Idx =
             std::tuple_size<AllFieldsDecayed>::value -
@@ -809,9 +810,8 @@ protected:
     /// @param[in] len Length of the input buffer
     /// @note May be non-static in the extending class
     template <typename TMsg, typename TIter>
-    static comms::ErrorStatus doReadField(const TMsg* msgPtr, Field& field, TIter& iter, std::size_t len)
+    static comms::ErrorStatus doReadField([[maybe_unused]] const TMsg* msgPtr, Field& field, TIter& iter, std::size_t len)
     {
-        static_cast<void>(msgPtr);
         return field.read(iter, len);
     }
 
@@ -824,9 +824,8 @@ protected:
     /// @param[in] len Length of the output buffer
     /// @note May be non-static in the extending class, but needs to be const.
     template <typename TMsg, typename TIter>
-    static comms::ErrorStatus doWriteField(const TMsg* msgPtr, const Field& field, TIter& iter, std::size_t len)
+    static comms::ErrorStatus doWriteField([[maybe_unused]] const TMsg* msgPtr, const Field& field, TIter& iter, std::size_t len)
     {
-        static_cast<void>(msgPtr);
         return field.write(iter, len);
     }
 
@@ -846,7 +845,7 @@ protected:
     template <typename TMsg>
     static void resetMsg(TMsg& msg)
     {
-        resetMsgInternal(msg, MsgTypeTag<typename std::decay<decltype(msg)>::type>());
+        resetMsgInternal(msg, MsgTypeTag<std::decay_t<decltype(msg)>>());
     }
 
 private:
@@ -866,13 +865,13 @@ private:
         >;
 
     template <typename TMsg, typename... TParams>
-    static auto toMsgPtrInternal(TMsg& msg, MessageObjTag<TParams...>) -> decltype(&msg)
+    static decltype(auto) toMsgPtrInternal(TMsg& msg, MessageObjTag<TParams...>)
     {
         return &msg;
     }
 
     template <typename TMsg, typename... TParams>
-    static auto toMsgPtrInternal(TMsg& msg, SmartPtrTag<TParams...>) -> decltype(msg.get())
+    static decltype(auto) toMsgPtrInternal(TMsg& msg, SmartPtrTag<TParams...>)
     {
         return msg.get();
     }
@@ -883,9 +882,9 @@ protected:
     ///     to the real object
     /// @see @ref isMessageObjRef().
     template <typename TMsg>
-    static auto toMsgPtr(TMsg& msg) -> decltype(toMsgPtrInternal(msg, MsgTypeTag<typename std::decay<decltype(msg)>::type>()))
+    static decltype(auto) toMsgPtr(TMsg& msg)
     {
-        return toMsgPtrInternal(msg, MsgTypeTag<typename std::decay<decltype(msg)>::type>());
+        return toMsgPtrInternal(msg, MsgTypeTag<std::decay_t<decltype(msg)>>());
     }
 
     /// @brief Update the missing size information if such is requested.
@@ -978,9 +977,9 @@ protected:
 
         auto& field = std::get<TIdx>(allFields);
 
-        using FieldType = typename std::decay<decltype(field)>::type;
+        using FieldType = std::decay_t<decltype(field)>;
         static_assert(
-            std::is_same<Field, FieldType>::value,
+            std::is_same_v<Field, FieldType>,
             "Field has wrong type");
 
         return field;
@@ -1363,15 +1362,12 @@ private:
         msg.reset();
     }
 
-    static void updateMissingSizeInternal(std::size_t size)
+    static void updateMissingSizeInternal([[maybe_unused]] std::size_t size)
     {
-        static_cast<void>(size);
     }
 
-    static void updateMissingSizeInternal(const Field& field, std::size_t size)
+    static void updateMissingSizeInternal([[maybe_unused]] const Field& field, [[maybe_unused]] std::size_t size)
     {
-        static_cast<void>(field);
-        static_cast<void>(size);
     }
 
     template <typename... TExtraValues>
@@ -1393,7 +1389,7 @@ private:
         TExtraValues... extraValues) const
     {
         static_assert(
-            details::isMissingSizeRetriever<typename std::decay<decltype(retriever)>::type>(),
+            details::isMissingSizeRetriever<std::decay_t<decltype(retriever)>>(),
             "Must be missing size retriever");
         auto totalLen = field.length() + m_nextLayer.length();
         COMMS_ASSERT(size <= totalLen);
@@ -1404,12 +1400,11 @@ private:
     template <typename T, typename... TExtraValues>
     void updateMissingSizeInternal(
         std::size_t size,
-        T retriever,
+        [[maybe_unused]] T retriever,
         TExtraValues... extraValues) const
     {
-        static_cast<void>(retriever);
         static_assert(
-            !details::isMissingSizeRetriever<typename std::decay<decltype(retriever)>::type>(),
+            !details::isMissingSizeRetriever<std::decay_t<decltype(retriever)>>(),
             "Mustn't be missing size retriever");
         updateMissingSizeInternal(size, extraValues...);
     }
@@ -1418,19 +1413,17 @@ private:
     void updateMissingSizeInternal(
         const Field& field,
         std::size_t size,
-        T retriever,
+        [[maybe_unused]] T retriever,
         TExtraValues... extraValues) const
     {
-        static_cast<void>(retriever);
         static_assert(
-            !details::isMissingSizeRetriever<typename std::decay<decltype(retriever)>::type>(),
+            !details::isMissingSizeRetriever<std::decay_t<decltype(retriever)>>(),
             "Mustn't be missing size retriever");
         updateMissingSizeInternal(field, size, extraValues...);
     }
 
-    static void setMissingSizeInternal(std::size_t val)
+    static void setMissingSizeInternal([[maybe_unused]] std::size_t val)
     {
-        static_cast<void>(val);
     }
 
     template <typename... TExtraValues>
@@ -1446,20 +1439,18 @@ private:
     template <typename T, typename... TExtraValues>
     static void setMissingSizeInternal(
         std::size_t val,
-        T retriever,
+        [[maybe_unused]] T retriever,
         TExtraValues... extraValues)
     {
-        static_cast<void>(retriever);
         static_assert(
-            !details::isMissingSizeRetriever<typename std::decay<decltype(retriever)>::type>(),
+            !details::isMissingSizeRetriever<std::decay_t<decltype(retriever)>>(),
             "Mustn't be missing size retriever");
         setMissingSizeInternal(val, extraValues...);
     }
 
     template <typename TId>
-    static void setMsgIdInternal(TId val)
+    static void setMsgIdInternal([[maybe_unused]] TId val)
     {
-        static_cast<void>(val);
     }
 
     template <typename TId, typename U, typename... TExtraValues>
@@ -1475,19 +1466,17 @@ private:
     template <typename TId, typename T, typename... TExtraValues>
     static void setMsgIdInternal(
         TId val,
-        T retriever,
+        [[maybe_unused]] T retriever,
         TExtraValues... extraValues)
     {
-        static_cast<void>(retriever);
         static_assert(
-            !details::isMsgIdRetriever<typename std::decay<decltype(retriever)>::type>(),
+            !details::isMsgIdRetriever<std::decay_t<decltype(retriever)>>(),
             "Mustn't be message id retriever");
         setMsgIdInternal(val, extraValues...);
     }
 
-    static void setMsgIndexInternal(std::size_t val)
+    static void setMsgIndexInternal([[maybe_unused]] std::size_t val)
     {
-        static_cast<void>(val);
     }
 
     template <typename... TExtraValues>
@@ -1503,12 +1492,11 @@ private:
     template <typename T, typename... TExtraValues>
     static void setMsgIndexInternal(
         std::size_t val,
-        T retriever,
+        [[maybe_unused]] T retriever,
         TExtraValues... extraValues)
     {
-        static_cast<void>(retriever);
         static_assert(
-            !details::isMsgIndexRetriever<typename std::decay<decltype(retriever)>::type>(),
+            !details::isMsgIndexRetriever<std::decay_t<decltype(retriever)>>(),
             "Mustn't be missing size retriever");
         setMsgIndexInternal(val, extraValues...);
     }
@@ -1519,27 +1507,18 @@ private:
 
 /// @brief Upcast protocol layer in order to have
 ///     access to its internal types.
-template <
-    typename TField,
-    typename TNextLayer,
-    typename TDerived,
-    typename...  TOptions>
-FrameLayerBase<TField, TNextLayer, TDerived, TOptions...>&
-toFrameLayerBase(FrameLayerBase<TField, TNextLayer, TDerived, TOptions...>& layer)
+/// @related comms::frame::FrameLayerBase
+template <typename TField, typename TNextLayer, typename TDerived, typename...  TOptions>
+auto toFrameLayerBase(FrameLayerBase<TField, TNextLayer, TDerived, TOptions...>& layer) -> decltype(layer)
 {
     return layer;
 }
 
 /// @brief Upcast protocol layer in order to have
 ///     access to its internal types.
-template <
-    typename TField,
-    typename TNextLayer,
-    typename TDerived,
-    typename...  TOptions>
-constexpr
-const FrameLayerBase<TField, TNextLayer, TDerived, TOptions...>&
-toFrameLayerBase(const FrameLayerBase<TField, TNextLayer, TDerived, TOptions...>& layer)
+/// @related comms::frame::FrameLayerBase
+template <typename TField, typename TNextLayer, typename TDerived, typename...  TOptions>
+auto toFrameLayerBase(const FrameLayerBase<TField, TNextLayer, TDerived, TOptions...>& layer) -> decltype(layer)
 {
     return layer;
 }

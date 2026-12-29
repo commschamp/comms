@@ -56,14 +56,14 @@ public:
 
     template <typename TAll>
     using AllMessages =
-        typename std::decay<
+        std::decay_t<
             decltype(
                 std::tuple_cat(
                     std::declval<TAll>(),
                     std::declval<std::tuple<GenericMessage> >()
                 )
             )
-        >::type;
+        >;
 };
 
 template <typename T, typename... TOptions>

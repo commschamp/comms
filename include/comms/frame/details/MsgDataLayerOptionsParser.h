@@ -29,7 +29,7 @@ class MsgDataLayerField : public
     comms::field::ArrayList<
         comms::Field<comms::option::def::BigEndian>,
         std::uint8_t,
-        comms::option::HasName
+        comms::option::def::HasName
     >
 {
 public:

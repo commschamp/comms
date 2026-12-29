@@ -35,25 +35,8 @@ public:
     using ValueType = typename BaseImpl::ValueType;
 
     static_assert(
-        std::is_integral<ValueType>::value || std::is_enum<ValueType>::value || std::is_floating_point<ValueType>::value,
+        std::is_integral_v<ValueType> || std::is_enum_v<ValueType> || std::is_floating_point_v<ValueType>,
         "Only numeric fields are supported for multi range validation.");
-
-    NumValueMultiRangeValidatorAdapter() = default;
-
-    explicit NumValueMultiRangeValidatorAdapter(const ValueType& val)
-      : BaseImpl(val)
-    {
-    }
-
-    explicit NumValueMultiRangeValidatorAdapter(ValueType&& val)
-      : BaseImpl(std::move(val))
-    {
-    }
-
-    NumValueMultiRangeValidatorAdapter(const NumValueMultiRangeValidatorAdapter&) = default;
-    NumValueMultiRangeValidatorAdapter(NumValueMultiRangeValidatorAdapter&&) = default;
-    NumValueMultiRangeValidatorAdapter& operator=(const NumValueMultiRangeValidatorAdapter&) = default;
-    NumValueMultiRangeValidatorAdapter& operator=(NumValueMultiRangeValidatorAdapter&&) = default;
 
     bool valid() const
     {
@@ -70,7 +53,6 @@ private:
         template <typename TRange>
         bool operator()(bool val) const
         {
-            static_cast<void>(val);
             static_assert(comms::util::isTuple<TRange>(), "TRange must be a tuple");
             static_assert(std::tuple_size<TRange>::value == 2, "Tuple with 2 elements is expected");
             using MinVal = typename std::tuple_element<0, TRange>::type;

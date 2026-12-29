@@ -179,7 +179,7 @@ private:
 template <typename TFunc>
 class BasicVariantExecHelper
 {
-    static_assert(std::is_lvalue_reference<TFunc>::value || std::is_rvalue_reference<TFunc>::value,
+    static_assert(std::is_lvalue_reference_v<TFunc> || std::is_rvalue_reference_v<TFunc>,
         "Wrong type of template parameter");
 public:
     template <typename U>
@@ -203,7 +203,7 @@ private:
 template <typename TFunc>
 class BasicVariantConstExecHelper
 {
-    static_assert(std::is_lvalue_reference<TFunc>::value || std::is_rvalue_reference<TFunc>::value,
+    static_assert(std::is_lvalue_reference_v<TFunc> || std::is_rvalue_reference_v<TFunc>,
         "Wrong type of template parameter");
 public:
     template <typename U>
@@ -256,9 +256,9 @@ public:
           m_storage(storage),
           m_verBase(verBase)
     {
-        using IterType = typename std::decay<decltype(iter)>::type;
+        using IterType = std::decay_t<decltype(iter)>;
         using IterCategory = typename std::iterator_traits<IterType>::iterator_category;
-        static_assert(std::is_base_of<std::random_access_iterator_tag, IterCategory>::value,
+        static_assert(std::is_base_of_v<std::random_access_iterator_tag, IterCategory>,
             "Variant field only supports read with random access iterators");
 
         m_es = comms::ErrorStatus::NumOfErrorStatuses;
@@ -295,9 +295,8 @@ public:
 
 private:
     template <typename TField, typename... TParams>
-    void updateMemberVersionInternal(TField& field, NoVersionDependencyTag<TParams...>)
+    void updateMemberVersionInternal([[maybe_unused]] TField& field, NoVersionDependencyTag<TParams...>)
     {
-        static_cast<void>(field);
     }
 
     template <typename TField, typename... TParams>
@@ -706,8 +705,7 @@ public:
     void currentFieldExec(TFunc&& func)
     {
         if (!currentFieldValid()) {
-            static constexpr bool Invalid_field_execution = false;
-            static_cast<void>(Invalid_field_execution);
+            [[maybe_unused]] static constexpr bool Invalid_field_execution = false;
             COMMS_ASSERT(Invalid_field_execution);
             return;
         }
@@ -719,8 +717,7 @@ public:
     void currentFieldExec(TFunc&& func) const
     {
         if (!currentFieldValid()) {
-            static constexpr bool Invalid_field_execution = false;
-            static_cast<void>(Invalid_field_execution);
+            [[maybe_unused]] static constexpr bool Invalid_field_execution = false;
             COMMS_ASSERT(Invalid_field_execution);
             return;
         }
@@ -877,9 +874,8 @@ private:
     }
 
     template <typename... TParams>
-    bool setVersionInternal(VersionType version, NoVersionDependencyTag<TParams...>)
+    bool setVersionInternal([[maybe_unused]] VersionType version, NoVersionDependencyTag<TParams...>)
     {
-        static_cast<void>(version);
         return false;
     }
 

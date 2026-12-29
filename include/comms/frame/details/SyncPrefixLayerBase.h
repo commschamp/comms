@@ -41,8 +41,14 @@ public:
     using Base = TopBase;
 };
 
+struct SyncPrefixLayerDetectBase {};
+
 template <typename TField, typename TNextLayer, typename... TOptions>
-using SyncPrefixLayerBase = typename SyncPrefixLayerBaseHelper<TField, TNextLayer, TOptions...>::Base;
+struct SyncPrefixLayerBase :
+    public SyncPrefixLayerBaseHelper<TField, TNextLayer, TOptions...>::Base,
+    public SyncPrefixLayerDetectBase
+{
+};
 
 } // namespace details
 

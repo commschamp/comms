@@ -43,8 +43,14 @@ public:
     using Base = TopBase;
 };
 
+struct MsgSizeLayerDetectBase {};
+
 template <typename TField, typename TNextLayer, typename... TOptions>
-using MsgSizeLayerBase = typename MsgSizeLayerBaseHelper<TField, TNextLayer, TOptions...>::Base;
+struct MsgSizeLayerBase :
+    public MsgSizeLayerBaseHelper<TField, TNextLayer, TOptions...>::Base,
+    public MsgSizeLayerDetectBase
+{
+};
 
 } // namespace details
 
