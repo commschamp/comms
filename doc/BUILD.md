@@ -45,20 +45,8 @@ Generate Makefile-s with **cmake** and use Visual Studio compiler to build.
 ```
 $> cd /path/to/comms
 $> mkdir build && cd build
-$> cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/some/install/dir \
-    -G "NMake Makefiles"
-$> nmake install
-```
-
-### Using Clang Compiler
-Please use c++14 standard with clang compiler.
-
-```
-$> cd /path/to/comms/sources
-$> mkdir build && cd build
-$> CC=clang CXX=clang++ cmake -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_INSTALL_PREFIX=/some/install/dir -DCMAKE_CXX_STANDARD=14 ..
-$> make install
+$> cmake .. -G "Visual Studio 17 2022" -A x64 -DCMAKE_INSTALL_PREFIX=/some/install/dir
+$> cmake --build . --config Release --target install
 ```
 
 ## Building Documentation
